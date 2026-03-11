@@ -1,5 +1,5 @@
 import {BaseConnection} from '@databases/shared';
-import sql, {SQL} from '@databases/sql';
+import sql, {type SQL} from '@databases/sql';
 import {Connection as IConnection} from './types/Queryable';
 import PgDriver from './PgDriver';
 import Transaction from './Transaction';

@@ -7,11 +7,11 @@ vi.setConfig({testTimeout: 30_000});
 const BATCH_COUNT = 10;
 const BATCH_SIZE = 1000;
 
-// setting pool size to 1 to test connections are properly released
-const db = connect({poolSize: 1, bigIntMode: 'number'});
+test(`streaming`, async () => {
+  const db = connect({poolSize: 1, bigIntMode: 'number'});
 
-const allValues: number[] = [];
-beforeAll(async () => {
+  const allValues: number[] = [];
+
   await db.query(sql`CREATE SCHEMA streaming_test`);
   await db.query(
     sql`CREATE TABLE streaming_test.values (id BIGINT NOT NULL PRIMARY KEY);`,
@@ -31,8 +31,22 @@ beforeAll(async () => {
       )};
     `);
   }
-});
-afterAll(async () => {
+
+  // Run it a few times to check connections are handled correctly
+  for (let i = 0; i < 3; i++) {
+    const results: number[] = [];
+    const stream: ReadableStream<any> = db.queryStream(
+      sql`SELECT * FROM streaming_test.values`,
+      {batchSize: 100},
+    );
+
+    // @ts-expect-error - ReadableStream is iterable, but TypeScript doesn't always know that.
+    for await (const {id} of stream) {
+      results.push(id);
+    }
+
+    expect(results).toEqual(allValues);
+  }
   await db.dispose();
 });
 

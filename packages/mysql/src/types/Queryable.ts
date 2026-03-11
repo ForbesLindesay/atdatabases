@@ -1,12 +1,11 @@
 import {QueryableType} from '@databases/shared';
-import {SQL, SQLQuery} from '@databases/sql';
+import {type SQL, type SQLQuery} from '@databases/sql';
 import TransactionOptions from './TransactionOptions';
-import QueryStreamOptions from './QueryStreamOptions';
 
 export default interface Queryable {
   readonly type: QueryableType;
   readonly sql: SQL;
-  query(query: SQLQuery): Promise<any[]>;
+  query<T>(query: SQLQuery<T>): Promise<T[]>;
   query(query: SQLQuery[]): Promise<any[][]>;
   queryStream(
     query: SQLQuery,
@@ -56,6 +55,7 @@ export interface Connection extends Queryable {
 export interface ConnectionPool extends Queryable {
   readonly type: QueryableType.ConnectionPool;
   task<T>(fn: (connection: Connection) => Promise<T>): Promise<T>;
+  queryStream<T>(query: SQLQuery<T>): ReadableStream<T>;
 
   dispose(): Promise<void>;
 }

@@ -1,5 +1,5 @@
 import startContainer, {
-  Options as WithContainerOptions,
+  WithContainerOptions,
   killOldContainers,
 } from '@databases/with-container';
 import {ChildProcess} from 'child_process';
@@ -29,7 +29,7 @@ const DEFAULT_MYSQL_PASSWORD =
   process.env.MYSQL_TEST_PASSWORD || config.test.mySqlPassword;
 const DEFAULT_MYSQL_DB = process.env.MYSQL_TEST_DB || config.test.mySqlDb;
 
-export interface Options extends Omit<
+export interface MySqlTestOptions extends Omit<
   WithContainerOptions,
   'internalPort' | 'enableDebugInstructions' | 'testConnection'
 > {
@@ -102,7 +102,7 @@ export async function waitForConnection(
 }
 
 export async function killDatabase(
-  options: Partial<Options> = {},
+  options: Partial<MySqlTestOptions> = {},
 ): Promise<void> {
   await killOldContainers({
     debug: DEFAULT_MYSQL_DEBUG,
@@ -112,10 +112,10 @@ export async function killDatabase(
 }
 
 export default async function getDatabase(
-  options: Partial<Options> = {},
+  options: Partial<MySqlTestOptions> = {},
 ): Promise<{
   proc: ChildProcess;
-  databaseURL: string;
+  databaseURL: `mysql://${string}`;
   kill: () => Promise<void>;
 }> {
   const {
@@ -124,7 +124,7 @@ export default async function getDatabase(
     mysqlDb,
     environment,
     ...rawOptions
-  }: Options = {
+  }: MySqlTestOptions = {
     debug: DEFAULT_MYSQL_DEBUG,
     image: DEFAULT_IMAGE,
     containerName: DEFAULT_CONTAINER_NAME,
@@ -152,7 +152,8 @@ export default async function getDatabase(
     enableDebugInstructions: `To view logs, run with MYSQL_TEST_DEBUG=true environment variable.`,
   });
 
-  const databaseURL = `mysql://${mysqlUser}:${mysqlPassword}@localhost:${externalPort}/${mysqlDb}`;
+  const databaseURL =
+    `mysql://${mysqlUser}:${mysqlPassword}@localhost:${externalPort}/${mysqlDb}` as const;
 
   await waitForConnection(databaseURL, rawOptions.connectTimeoutSeconds);
 

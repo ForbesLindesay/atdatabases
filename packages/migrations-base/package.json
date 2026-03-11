@@ -15,7 +15,7 @@
     "assert-never": "^1.2.1",
     "deep-equal": "^2.0.4",
     "interrogator": "^2.0.0",
-    "is-interactive": "^1.0.0",
+    "is-interactive": "^2.0.0",
     "parameter-reducers": "^2.0.0",
     "semver": "^7.3.2"
   },

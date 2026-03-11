@@ -11,10 +11,11 @@ import {
 } from '@databases/migrations-base';
 import type {ConnectionPool, Queryable, Transaction} from '@databases/pg';
 import {createJiti} from 'jiti';
+import pkg from '../package.json' with {type: 'json'};
 
 const jiti = createJiti(import.meta.url);
 
-const packageVersion: string = require('../package.json').version;
+const packageVersion: string = pkg.version;
 if (typeof packageVersion !== 'string')
   throw new Error('Missing package version');
 

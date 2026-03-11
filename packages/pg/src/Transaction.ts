@@ -1,5 +1,5 @@
 import {BaseTransaction} from '@databases/shared';
-import sql, {SQL, SQLQuery} from '@databases/sql';
+import sql, {type SQL, type SQLQuery} from '@databases/sql';
 import {Transaction as ITransaction} from './types/Queryable';
 import PgDriver from './PgDriver';
 import AdvisoryLockKey from './types/AdvisoryLockKey';

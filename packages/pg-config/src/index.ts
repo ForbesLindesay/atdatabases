@@ -1,5 +1,5 @@
 import {cosmiconfig, cosmiconfigSync} from 'cosmiconfig';
-import PgConfig, {PgConfigSchema} from './PgConfig';
+import {type PgConfig, PgConfigSchema} from './PgConfig';
 
 const asyncExplorer = cosmiconfig('pg');
 const syncExplorer = cosmiconfigSync('pg');

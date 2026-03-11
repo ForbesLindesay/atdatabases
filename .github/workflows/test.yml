@@ -20,18 +20,7 @@ jobs:
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org
-      - name: Get yarn cache directory path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-        id: step_3
-      - name: Enable Cache
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ${{ steps.step_3.outputs.dir }}
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-24.x-${{ hashFiles('yarn.lock') }}-2
-      - run: yarn install --prefer-offline
+      - run: npm install
       - name: Enable Cache
         uses: actions/cache@v4
         with:
@@ -120,7 +109,7 @@ jobs:
             packages/websql/tsconfig.tsbuildinfo
             packages/websql-core/tsconfig.tsbuildinfo
             packages/with-container/tsconfig.tsbuildinfo
-          key: v3-build-output-${{ hashFiles('yarn.lock', 'packages/bigquery/src',
+          key: v3-build-output-${{ hashFiles('package-lock.json', 'packages/bigquery/src',
             'packages/cache/src', 'packages/connection-pool/src',
             'packages/dataloader/src', 'packages/escape-identifier/src',
             'packages/expo/src', 'packages/lock/src',
@@ -144,8 +133,8 @@ jobs:
             'packages/websql/src', 'packages/websql-core/src',
             'packages/with-container/src') }}
           restore-keys: v3-build-output-
-      - run: yarn build
-      - run: yarn test:packed-packages
+      - run: node --run build
+      - run: node --run test:packed-packages
       - name: "Save output: build"
         uses: actions/upload-artifact@v4
         with:
@@ -169,24 +158,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           registry-url: https://registry.npmjs.org
-      - name: Get yarn cache directory path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-        id: step_3
-      - name: Enable Cache
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ${{ steps.step_3.outputs.dir }}
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-${{ matrix.node }}-${{ hashFiles('yarn.lock') }}-2
-      - run: yarn install --prefer-offline
+      - run: npm install
       - name: "Load output: ${{ fromJSON(needs.build.outputs.output) }}"
         uses: actions/download-artifact@v4
         with:
           name: ${{ fromJSON(needs.build.outputs.output) }}
           path: packages/
-      - run: yarn test:node
+      - run: node --run test:node
   test_pg:
     needs:
       - build
@@ -209,24 +187,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           registry-url: https://registry.npmjs.org
-      - name: Get yarn cache directory path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-        id: step_3
-      - name: Enable Cache
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ${{ steps.step_3.outputs.dir }}
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-${{ matrix.node }}-${{ hashFiles('yarn.lock') }}-2
-      - run: yarn install --prefer-offline
+      - run: npm install
       - name: "Load output: ${{ fromJSON(needs.build.outputs.output) }}"
         uses: actions/download-artifact@v4
         with:
           name: ${{ fromJSON(needs.build.outputs.output) }}
           path: packages/
-      - run: yarn test:pg
+      - run: node --run test:pg
         env:
           PG_TEST_IMAGE: postgres:${{ matrix.pg }}
           PG_TEST_DEBUG: "TRUE"
@@ -251,24 +218,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           registry-url: https://registry.npmjs.org
-      - name: Get yarn cache directory path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-        id: step_3
-      - name: Enable Cache
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ${{ steps.step_3.outputs.dir }}
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-${{ matrix.node }}-${{ hashFiles('yarn.lock') }}-2
-      - run: yarn install --prefer-offline
+      - run: npm install
       - name: "Load output: ${{ fromJSON(needs.build.outputs.output) }}"
         uses: actions/download-artifact@v4
         with:
           name: ${{ fromJSON(needs.build.outputs.output) }}
           path: packages/
-      - run: yarn test:mysql
+      - run: node --run test:mysql
         env:
           MYSQL_TEST_IMAGE: mysql:${{ matrix.mysql }}
   prettier:
@@ -279,19 +235,8 @@ jobs:
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org
-      - name: Get yarn cache directory path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-        id: step_3
-      - name: Enable Cache
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ${{ steps.step_3.outputs.dir }}
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-24.x-${{ hashFiles('yarn.lock') }}-2
-      - run: yarn install --prefer-offline
-      - run: yarn prettier:check
+      - run: npm install
+      - run: node --run prettier:check
   lint:
     needs:
       - build
@@ -302,21 +247,10 @@ jobs:
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org
-      - name: Get yarn cache directory path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-        id: step_3
-      - name: Enable Cache
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ${{ steps.step_3.outputs.dir }}
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-24.x-${{ hashFiles('yarn.lock') }}-2
-      - run: yarn install --prefer-offline
+      - run: npm install
       - name: "Load output: ${{ fromJSON(needs.build.outputs.output) }}"
         uses: actions/download-artifact@v4
         with:
           name: ${{ fromJSON(needs.build.outputs.output) }}
           path: packages/
-      - run: yarn tslint
+      - run: node --run tslint

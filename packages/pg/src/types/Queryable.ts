@@ -1,5 +1,5 @@
 import {QueryableType} from '@databases/shared';
-import {SQL, SQLQuery} from '@databases/sql';
+import type {SQL, SQLQuery} from '@databases/sql';
 import TransactionOptions from './TransactionOptions';
 import AdvisoryLockKey from './AdvisoryLockKey';
 import QueryStreamOptions from './QueryStreamOptions';

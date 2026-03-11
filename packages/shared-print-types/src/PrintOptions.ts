@@ -4,6 +4,8 @@ import pluralize from 'pluralize';
 import FileName from './FileName';
 import IdentifierName from './IdentifierName';
 
+const {plural, singular} = pluralize;
+
 function parseTemplate(str: string) {
   const variables = [];
   const result: ((values: Record<string, string>) => string)[] = [];

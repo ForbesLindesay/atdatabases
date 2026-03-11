@@ -114,16 +114,17 @@ export default class BaseConnectionPool<
   async query(query: SQLQuery): Promise<any[]>;
   async query(query: SQLQuery[]): Promise<any[][]>;
   async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
-    assertSql(query);
     this._throwIfDisposed();
     if (Array.isArray(query)) {
       if (query.length === 0) return [];
+      for (const q of query) assertSql(q);
       return this._withDriverFromPool(
         queryInternal,
         query,
         executeAndReturnAll,
       );
     } else {
+      assertSql(query);
       return this._withDriverFromPool(
         queryInternal,
         splitSqlQuery(query),

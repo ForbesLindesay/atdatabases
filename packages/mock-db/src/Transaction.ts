@@ -1,5 +1,5 @@
 import {BaseTransaction} from '@databases/shared';
-import sql, {SQL} from '@databases/sql/web';
+import sql, {type SQL} from '@databases/sql/web';
 import {Transaction as ITransaction} from './types/Queryable';
 import MockDbDriver from './Driver';
 

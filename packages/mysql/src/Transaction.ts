@@ -1,5 +1,5 @@
 import {BaseTransaction} from '@databases/shared';
-import sql, {SQL} from '@databases/sql';
+import sql, {type SQL} from '@databases/sql';
 import {Transaction as ITransaction} from './types/Queryable';
 import MySqlDriver from './MySqlDriver';
 

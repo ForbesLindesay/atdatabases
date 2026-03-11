@@ -33,10 +33,6 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
   query(query: SQLQuery | SQLQuery[]) {
     return runQuery(query, this._database);
   }
-
-  /**
-   * @deprecated use queryStream
-   */
   queryStream(query: SQLQuery): IterableIterator<any> {
     return runQueryStream(query, this._database);
   }

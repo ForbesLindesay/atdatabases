@@ -1,4 +1,4 @@
-import {sql, SQLQuery, Queryable} from '@databases/mysql';
+import type {SQL, SQLQuery, Queryable} from '@databases/mysql';
 
 export interface SelectQuery<TRecord> {
   all(): Promise<TRecord[]>;
@@ -137,7 +137,7 @@ class SelectQueryImplementation<
   private _selectFields: SQLQuery | undefined;
 
   constructor(
-    private readonly _sql: typeof sql,
+    private readonly _sql: SQL,
     private readonly _tableID: SQLQuery,
     private readonly _where: SQLQuery,
     public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>,

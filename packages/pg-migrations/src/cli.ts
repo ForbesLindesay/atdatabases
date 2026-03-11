@@ -3,4 +3,7 @@
 import {getCommandLineInterface} from '@databases/migrations-base';
 import PostgresCommandLineConfig from './PostgresCommandLineConfig';
 
-getCommandLineInterface(PostgresCommandLineConfig)(process.argv.slice(2));
+const cli: (argv: readonly string[]) => void = getCommandLineInterface(
+  PostgresCommandLineConfig,
+);
+export default cli;

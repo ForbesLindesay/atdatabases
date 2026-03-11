@@ -75,14 +75,15 @@ export default class BaseTransaction<
   async query(query: SQLQuery): Promise<any[]>;
   async query(query: SQLQuery[]): Promise<any[][]>;
   async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
-    assertSql(query);
     this._throwIfDisposed();
     await this._lock.acquireLock();
     try {
       if (Array.isArray(query)) {
         if (query.length === 0) return [];
+        for (const q of query) assertSql(q);
         return await this._driver.executeAndReturnAll(query);
       } else {
+        assertSql(query);
         return await this._driver.executeAndReturnLast(splitSqlQuery(query));
       }
     } finally {

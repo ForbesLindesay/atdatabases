@@ -82,10 +82,10 @@ export default class BaseConnection<
   async query(query: SQLQuery): Promise<any[]>;
   async query(query: SQLQuery[]): Promise<any[][]>;
   async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
-    assertSql(query);
     this._throwIfDisposed();
     if (Array.isArray(query)) {
       if (query.length === 0) return [];
+      for (const q of query) assertSql(q);
       await this._lock.acquireLock();
       try {
         return await queryInternal(this._driver, query, executeAndReturnAll);
@@ -93,6 +93,7 @@ export default class BaseConnection<
         this._lock.releaseLock();
       }
     } else {
+      assertSql(query);
       await this._lock.acquireLock();
       try {
         return await queryInternal(

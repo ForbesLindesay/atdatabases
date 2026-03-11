@@ -63,7 +63,7 @@ function printParameters(
   }
 }
 
-type PreparedCommand = {
+interface PreparedCommand {
   description: string;
   printHelp: <TMigration, TParameters>(
     config: CommandLineInterfaceConfig<TMigration, TParameters>,
@@ -72,7 +72,7 @@ type PreparedCommand = {
     config: CommandLineInterfaceConfig<TMigration, TParameters>,
     args: string[],
   ) => Promise<void>;
-};
+}
 function prepareCommand(
   description: string,
   printHelp: <TMigration, TParameters>(
@@ -87,7 +87,7 @@ function prepareCommand(
     run: async <TMigration, TParameters>(
       config: CommandLineInterfaceConfig<TMigration, TParameters>,
       args: string[],
-    ) => {
+    ): Promise<void> => {
       const parsedArgs = parse(
         startChain()
           .addParam(parameterParser)
@@ -162,7 +162,14 @@ function prepareCommand(
   };
 }
 
-export const commands: Record<string, PreparedCommand> = {
+export interface Commands {
+  apply: PreparedCommand;
+  'ignore-error': PreparedCommand;
+  'mark-applied': PreparedCommand;
+  'mark-unapplied': PreparedCommand;
+  'restore-from-db': PreparedCommand;
+}
+export const commands: Commands = {
   apply: prepareCommand(
     'Apply any pending migration',
     (config) => {

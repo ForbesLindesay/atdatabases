@@ -13,7 +13,6 @@ export function queueTimeoutError(): Error {
     `CONNECTION_POOL:QUEUE_TIMEOUT`,
   );
 }
-
 export function doubleReleaseError(): Error {
   return poolError(
     'Release called on client which has already been released to the pool.',

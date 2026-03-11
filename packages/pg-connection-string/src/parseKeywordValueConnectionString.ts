@@ -7,6 +7,8 @@ import Configuration, {
   ConfigurationOptions,
 } from './Configuration';
 
+export type {Configuration, ConfigurationOptions};
+
 export function isKeywordValueConnectionString(str: string): boolean {
   return /^\s*[a-z_]+\s*\=/.test(str);
 }
