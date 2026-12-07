@@ -9,12 +9,7 @@ import {
 import Driver from './Driver';
 import QueryableType from './QueryableType';
 import {Lock, createLock} from '@databases/lock';
-import {assertSql} from './utils';
-
-type QueryStreamOptions<TDriver extends Driver<any, any>> =
-  TDriver extends Driver<any, infer TQueryStreamOptions>
-    ? TQueryStreamOptions
-    : unknown;
+import {assertSql, queryStreamInternal, QueryStreamOptions} from './utils';
 
 export default class BaseTransaction<
   TTransaction extends Disposable,
@@ -98,20 +93,13 @@ export default class BaseTransaction<
     this._parentContext.addPostCommitStep(fn);
   }
 
-  async *queryStream(
+  queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): AsyncGenerator<any, void, unknown> {
+  ): ReadableStream<any> {
     assertSql(query);
     this._throwIfDisposed();
-    await this._lock.acquireLock();
-    try {
-      for await (const record of this._driver.queryStream(query, options)) {
-        yield record;
-      }
-    } finally {
-      this._lock.releaseLock();
-    }
+    return queryStreamInternal(this._driver, this._lock, query, options);
   }
 
   async dispose() {

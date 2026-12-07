@@ -2,7 +2,7 @@
 
 import {Readable} from 'stream';
 import {SQLQuery, FormatConfig} from '@databases/sql/web';
-import {Driver} from '@databases/shared';
+import {Driver, StreamSource} from '@databases/shared';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';
 import QueryStreamOptions from './types/QueryStreamOptions';
@@ -113,17 +113,12 @@ export default class MockDbDriver implements Driver<
     return await this._executeQuery(queries[queries.length - 1]);
   }
 
-  queryNodeStream(
+  queryStream(
     _query: SQLQuery,
-    _options: {highWaterMark?: number},
-  ): Readable {
-    throw new Error(`Not implemented by mock-db`);
-  }
-
-  async *queryStream(
-    _query: SQLQuery,
+    onClose: () => void,
     _options: QueryStreamOptions = {},
-  ): AsyncGenerator<any, void, unknown> {
+  ): StreamSource {
+    onClose();
     throw new Error(`Not implemented by mock-db`);
   }
 }

@@ -11,8 +11,9 @@ import QueryableType from './QueryableType';
 import BaseTransaction from './BaseTransaction';
 import BaseConnection from './BaseConnection';
 import BaseConnectionPool, {PoolOptions} from './BaseConnectionPool';
+import StreamSource from './types/StreamSource';
 
-export type {Lock};
+export type {StreamSource, Lock};
 
 export type {SQLQuery, PoolOptions};
 

@@ -1,3 +1,4 @@
+import {Readable} from 'stream';
 import connect, {sql, Queryable} from '..';
 
 jest.setTimeout(10000);
@@ -46,9 +47,12 @@ function addTests(
     const results = await withConnection(async (db) => {
       const results = await new Promise<any[]>((resolve, reject) => {
         const results: number[] = [];
-        db.queryNodeStream(sql`SELECT * FROM streaming_test.values`, {
-          highWaterMark: 100,
-        })
+        Readable.fromWeb(
+          db.queryStream(sql`SELECT * FROM streaming_test.values`, {
+            highWaterMark: 100,
+          }) as any,
+          {objectMode: true},
+        )
           .on('data', (data) => results.push(data.id))
           .on('error', reject)
           .on('end', () => resolve(results));

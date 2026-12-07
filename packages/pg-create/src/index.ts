@@ -40,7 +40,7 @@ async function runCommand(
           ),
         );
       } else {
-        output.forEach((c) => process[c.kind].write(c.chunk));
+        output.forEach((c) => process[c.kind].write(c.chunk as any));
         process.exit(code || 1);
       }
     });

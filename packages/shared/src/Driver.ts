@@ -1,6 +1,10 @@
 import type {SQLQuery} from '@databases/sql';
+import StreamSource from './types/StreamSource';
 
-export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
+export default interface Driver<
+  TTransactionOptions,
+  TQueryStreamOptions extends {readonly highWaterMark?: number},
+> {
   /**
    * How long to wait when aquiring a lock on a connection or transaction.
    * This can help catch cases where you attempt to query using a connection
@@ -20,8 +24,9 @@ export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
   executeAndReturnLast(queries: SQLQuery[]): Promise<any[]>;
   queryStream(
     query: SQLQuery,
+    onClose: () => void,
     options: TQueryStreamOptions | undefined,
-  ): AsyncGenerator<any, void, unknown>;
+  ): StreamSource;
 
   shouldRetryTransactionFailure(
     options: TTransactionOptions | undefined,

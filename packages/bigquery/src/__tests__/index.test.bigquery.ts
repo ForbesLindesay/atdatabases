@@ -1,4 +1,5 @@
 // import {BigQueryInt} from '@google-cloud/bigquery';
+import {Readable} from 'stream';
 import connect, {
   sql,
   BigQueryTableType,
@@ -353,8 +354,11 @@ test(`modern stream`, async () => {
 test(`node.js stream`, async () => {
   let i = 0;
   await new Promise<void>((resolve, reject) => {
-    db.queryNodeStream(
-      sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
+    Readable.fromWeb(
+      db.queryStream(
+        sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
+      ) as any,
+      {objectMode: true},
     )
       .on(`data`, (row) => {
         i++;

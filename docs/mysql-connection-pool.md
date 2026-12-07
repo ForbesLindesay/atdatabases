@@ -59,10 +59,6 @@ Dispose the connection pool. Once this is called, any subsequent queries will fa
 
 This is a shorthand for getting a connection, and then calling `.query` on the connection. See [`Connection.query`](mysql-connection.md) for details.
 
-### `ConnectionPool.queryStream(SQLQuery): AsyncIterable<any>`
+### `ConnectionPool.queryStream(SQLQuery): ReadableStream<any>`
 
 This is a shorthand for getting a connection, and then calling `.queryStream` on the connection. See [`Connection.queryStream`](mysql-connection.md) for details.
-
-### `ConnectionPool.queryNodeStream(SQLQuery): ReadableStream`
-
-This is a shorthand for getting a connection, and then calling `.queryNodeStream` on the connection. See [`Connection.queryNodeStream`](mysql-connection.md) for details.

@@ -1,4 +1,3 @@
-import {Readable} from 'stream';
 import assertNever from 'assert-never';
 import sql, {SQLQuery} from '@databases/sql';
 import {Dataset, TableMetadata} from '@google-cloud/bigquery';
@@ -135,15 +134,8 @@ export default class BigQueryDatasetImplementation implements BigQueryDataset {
   queryStream(
     query: SQLQuery,
     options: BigQueryStreamOptions = {},
-  ): AsyncGenerator<any, void, unknown> {
+  ): ReadableStream<any> {
     return this._driver.queryStream(query, options, this._createQueryJob);
-  }
-
-  queryNodeStream(
-    query: SQLQuery,
-    options: BigQueryStreamOptions = {},
-  ): Readable {
-    return this._driver.queryNodeStream(query, options, this._createQueryJob);
   }
 
   async createTable(

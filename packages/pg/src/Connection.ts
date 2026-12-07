@@ -10,10 +10,4 @@ export default class Connection
   implements IConnection
 {
   public readonly sql = sql;
-  queryNodeStream(
-    query: SQLQuery,
-    options: {highWaterMark?: number} = {},
-  ): Readable {
-    return this._driver.queryNodeStream(query, options);
-  }
 }

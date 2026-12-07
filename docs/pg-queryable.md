@@ -51,26 +51,14 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Queryable.queryStream(SQLQuery): AsyncIterable<any>`
+### `Queryable.queryStream(SQLQuery): ReadableStream<any>`
 
-Run an SQL Query and get an async iterable of the results. e.g.
+Run an SQL Query and get a readable stream of the results. e.g.
 
 ```js
 for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {
   console.log(result);
 }
-```
-
-### `Queryable.queryNodeStream(SQLQuery): ReadableStream`
-
-Run an SQL Query and get a node.js readable stream of the results. e.g.
-
-```js
-const Stringifier = require('newline-json').Stringifier;
-
-db.queryNodeStream(sql`SELECT * FROM massive_table`)
-  .pipe(new Stringifier())
-  .pipe(process.stdout);
 ```
 
 ### `Queryable.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`

@@ -226,7 +226,7 @@ SELECT * FROM users WHERE id = ? /*application='my-app'*/
 
 See [`@databases/sql-commenter`](sql-commenter.md) for more details, including how to add request context.
 
-`prepareQuery` is **not** currently applied to `queryStream`/`queryNodeStream`.
+`prepareQuery` is **not** currently applied to `queryStream`
 
 ## Logging in production
 

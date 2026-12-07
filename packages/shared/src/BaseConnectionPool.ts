@@ -12,17 +12,15 @@ import {
   executeAndReturnAll,
   executeAndReturnLast,
   queryInternal,
+  QueryStreamOptions,
   taskInternal,
   txInternal,
 } from './utils';
+import StreamSource from './types/StreamSource';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
   TDriver extends Driver<infer TTransactionOptions, any>
     ? TTransactionOptions
-    : unknown;
-type QueryStreamOptions<TDriver extends Driver<any, any>> =
-  TDriver extends Driver<any, infer TQueryStreamOptions>
-    ? TQueryStreamOptions
     : unknown;
 
 const returnFalse = () => false;
@@ -137,23 +135,34 @@ export default class BaseConnectionPool<
     await fn();
   }
 
-  async *queryStream(
+  queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): AsyncGenerator<any, void, unknown> {
+  ): ReadableStream<any> {
     assertSql(query);
     this._throwIfDisposed();
-    const poolRecord = await this._pool.getConnection();
-    try {
-      for await (const record of poolRecord.connection.queryStream(
-        query,
-        options,
-      )) {
-        yield record;
-      }
-    } finally {
-      poolRecord.dispose();
-    }
+
+    let source: StreamSource;
+    return new ReadableStream(
+      {
+        start: async (controller) => {
+          const poolRecord = await this._pool.getConnection();
+          source = poolRecord.connection.queryStream(
+            query,
+            () => poolRecord.dispose(),
+            options,
+          );
+          return source.start(controller);
+        },
+        pull(controller) {
+          return source.pull(controller);
+        },
+        cancel() {
+          return source.cancel();
+        },
+      },
+      {highWaterMark: options?.highWaterMark},
+    );
   }
 
   async dispose() {

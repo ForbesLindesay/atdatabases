@@ -10,7 +10,4 @@ export default class Transaction
   implements ITransaction
 {
   public readonly sql = sql;
-  queryNodeStream(query: SQLQuery, options?: QueryStreamOptions): Readable {
-    return this._driver.queryNodeStream(query, options);
-  }
 }

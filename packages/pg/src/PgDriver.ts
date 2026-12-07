@@ -3,7 +3,7 @@
 import {Readable} from 'stream';
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';
 import {SQLQuery, isSqlQuery} from '@databases/sql';
-import {Driver} from '@databases/shared';
+import {Driver, StreamSource} from '@databases/shared';
 import PgClient from './types/PgClient';
 import {isolationLevelToString} from './types/IsolationLevel';
 import TransactionOptions from './types/TransactionOptions';
@@ -290,10 +290,11 @@ export default class PgDriver implements Driver<
     return await this._executeQuery(queries[queries.length - 1]);
   }
 
-  queryNodeStream(
+  queryStream(
     query: SQLQuery,
-    options: {highWaterMark?: number},
-  ): Readable {
+    onClose: () => void,
+    {batchSize = 16}: QueryStreamOptions = {},
+  ): StreamSource {
     this._throwPendingIdleError();
     this._canRecycleConnection = false;
     if (!isSqlQuery(query)) {
@@ -302,120 +303,44 @@ export default class PgDriver implements Driver<
       );
     }
     const q = query.format(pgFormat);
-    const c = new Cursor(q.text, q.values);
-    let closed = false;
-    let reading = false;
-    const stream = new Readable({
-      ...options,
-      // defau† to `false` in node 12 but true in node 14
-      autoDestroy: true,
-      objectMode: true,
-      read(this: Readable, count: number) {
-        if (reading) return;
-        reading = true;
-        const read = () => {
-          c.read(count, (err: Error | null, rows: any[]) => {
-            if (err) {
-              this.emit('error', err);
-              return;
-            }
-            if (!rows.length) {
-              closed = true;
-              this.push(null);
-              return;
-            }
-            let keepReading = true;
-            for (const row of rows) {
-              keepReading = keepReading && this.push(row);
-            }
-            if (keepReading) {
-              read();
-            } else {
-              reading = false;
-            }
-          });
-        };
-        read();
-      },
-      destroy(err, callback) {
-        if (closed) {
-          callback(err);
-          return;
-        }
-        closed = true;
-        c.close((err2: Error | null) => {
-          callback(err ?? err2);
-        });
-      },
-    });
-    void this.client.query(c);
-    return stream;
-  }
+    const cursor = new Cursor(q.text, q.values);
 
-  async *queryStream(
-    query: SQLQuery,
-    {batchSize = 16, signal}: QueryStreamOptions = {},
-  ): AsyncGenerator<any, void, unknown> {
-    this._throwPendingIdleError();
-    this._canRecycleConnection = false;
-    if (!isSqlQuery(query)) {
-      throw new Error(
-        'Invalid query, you must use @databases/sql to create your queries.',
-      );
-    }
-    if (signal?.aborted) {
-      throw new Error('Aborted');
-    }
-    const q = query.format(pgFormat);
-    const c = new Cursor(q.text, q.values);
-    void this.client.query(c);
-
-    const read = async () => {
-      return await new Promise<any[]>((resolve, reject) => {
-        c.read(batchSize, (err: Error | null, rows: any[]) => {
-          if (err) reject(err);
-          else resolve(rows);
-        });
-      });
-    };
-
-    let aborted = false;
-    const abort = () => {
-      if (aborted) return;
-      aborted = true;
-      c.close(() => {
-        // ignore
-      });
-    };
-    signal?.addEventListener('abort', abort);
-
-    try {
-      let nextPagePromise;
-      let ended = false;
-      while (!ended) {
-        const page = await (nextPagePromise ?? read());
-        if (page.length !== 0) {
-          nextPagePromise = read();
-          nextPagePromise.catch((ex) => {
-            // this error gets picked up later, so don't report the unhandled rejection
-          });
-          ended = false;
-        } else {
-          nextPagePromise = undefined;
-          ended = true;
-        }
-        for (const row of page) {
-          if (signal?.aborted) {
-            throw new Error('Aborted');
-          }
-          yield row;
-        }
+    let isClosed = false;
+    let controller: ReadableStreamDefaultController<any>;
+    const onPull = (err: Error | null, rows: any[]) => {
+      if (isClosed) return;
+      if (err) {
+        isClosed = true;
+        onClose();
+        controller.error(err);
+        return;
       }
-      aborted = true;
-    } finally {
-      signal?.removeEventListener('abort', abort);
-      abort();
-    }
+      for (const row of rows) {
+        controller.enqueue(row);
+      }
+      if (!rows.length) {
+        isClosed = true;
+        onClose();
+        controller.close();
+      }
+    };
+    return {
+      start: (c) => {
+        controller = c;
+        return this.client.query(cursor);
+      },
+      pull() {
+        cursor.read(batchSize, onPull);
+      },
+      cancel() {
+        if (isClosed) return;
+        isClosed = true;
+        onClose();
+        cursor.close(() => {
+          // ignore
+        });
+      },
+    };
   }
 }
 

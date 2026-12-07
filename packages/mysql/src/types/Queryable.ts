@@ -12,8 +12,7 @@ export default interface Queryable {
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions,
-  ): AsyncIterable<any>;
-  queryNodeStream(query: SQLQuery, options?: QueryStreamOptions): Readable;
+  ): ReadableStream<any>;
   task<T>(fn: (connection: Connection | Transaction) => Promise<T>): Promise<T>;
   tx<T>(
     fn: (connection: Transaction) => Promise<T>,

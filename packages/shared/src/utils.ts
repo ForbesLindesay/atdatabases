@@ -1,7 +1,9 @@
+import {Lock} from '@databases/lock';
 import type {SQLQuery} from '@databases/sql';
 import {isSqlQuery} from '@databases/sql/web';
 import type Driver from './Driver';
 import {ConnectionFactory, Disposable, TransactionFactory} from './Factory';
+import StreamSource from './types/StreamSource';
 
 export function assertSql(query: SQLQuery | SQLQuery[]) {
   if (Array.isArray(query)) {
@@ -108,4 +110,33 @@ export async function txInternal<
     }
     return result;
   }
+}
+
+export type QueryStreamOptions<TDriver extends Driver<any, any>> =
+  TDriver extends Driver<any, infer TQueryStreamOptions>
+    ? TQueryStreamOptions
+    : unknown;
+export function queryStreamInternal<TDriver extends Driver<any, any>>(
+  driver: TDriver,
+  lock: Lock,
+  query: SQLQuery,
+  options?: QueryStreamOptions<TDriver>,
+): ReadableStream<any> {
+  let source: StreamSource;
+  return new ReadableStream(
+    {
+      start: async (controller) => {
+        await lock.acquireLock();
+        source = driver.queryStream(query, () => lock.releaseLock(), options);
+        return source.start(controller);
+      },
+      pull(controller) {
+        return source.pull(controller);
+      },
+      cancel() {
+        return source.cancel();
+      },
+    },
+    {highWaterMark: options?.highWaterMark},
+  );
 }

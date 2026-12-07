@@ -8,8 +8,8 @@ import {
   sql,
   SQLQuery,
 } from '@databases/pg';
-import AbortSignal from '@databases/pg/lib/types/AbortSignal';
 import TransactionOptions from '@databases/pg/lib/types/TransactionOptions';
+import QueryStreamOptions from '@databases/pg/src/types/QueryStreamOptions';
 
 export default class Cluster implements Queryable {
   public readonly type: QueryableType = QueryableType.Cluster;
@@ -56,26 +56,12 @@ export default class Cluster implements Queryable {
 
   queryStream(
     query: SQLQuery,
-    options: {batchSize?: number | undefined; signal?: AbortSignal | undefined},
-  ): AsyncIterable<any> {
+    options?: QueryStreamOptions,
+  ): ReadableStream<any> {
     if (isQueryWriteable(query)) {
       return this._primary.queryStream(query, options);
     } else {
       return this._getReplica().queryStream(query, options);
-    }
-  }
-
-  queryNodeStream(
-    query: SQLQuery,
-    options?: {
-      highWaterMark?: number | undefined;
-      batchSize?: number | undefined;
-    },
-  ): Readable {
-    if (isQueryWriteable(query)) {
-      return this._primary.queryNodeStream(query, options);
-    } else {
-      return this._getReplica().queryNodeStream(query, options);
     }
   }
 

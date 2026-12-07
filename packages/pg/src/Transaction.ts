@@ -27,10 +27,4 @@ export default class Transaction
   async tryAdvisoryTxLockShared(key: AdvisoryLockKey): Promise<boolean> {
     return await this._advisoryLock(sql`pg_try_advisory_xact_lock_shared`, key);
   }
-  queryNodeStream(
-    query: SQLQuery,
-    options: {highWaterMark?: number} = {},
-  ): Readable {
-    return this._driver.queryNodeStream(query, options);
-  }
 }
