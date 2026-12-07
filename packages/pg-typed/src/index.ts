@@ -57,9 +57,7 @@ export type UnorderedSelectQueryMethods =
   | 'orderByDesc'
   | 'andWhere';
 export type SelectQueryMethods =
-  | UnorderedSelectQueryMethods
-  | 'first'
-  | 'limit';
+  UnorderedSelectQueryMethods | 'first' | 'limit';
 export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
   toSql(): SQLQuery;
 
@@ -485,9 +483,10 @@ export function or<TRecord>(
   return new WhereCombinedCondition(conditions, 'OR');
 }
 
-class SelectQueryImplementation<TRecord>
-  implements SelectQuery<TRecord, SelectQueryMethods>
-{
+class SelectQueryImplementation<TRecord> implements SelectQuery<
+  TRecord,
+  SelectQueryMethods
+> {
   private _distinctColumnNames: string[] | undefined;
   private readonly _orderByQueries: {
     columnName: string;
@@ -553,8 +552,8 @@ class SelectQueryImplementation<TRecord>
               `,`,
             )})`
           : distinctColumnNames
-          ? sql`DISTINCT`
-          : null,
+            ? sql`DISTINCT`
+            : null,
         selectFields
           ? sql.join(
               selectFields.map((f) => sql.ident(f)),
@@ -565,8 +564,8 @@ class SelectQueryImplementation<TRecord>
         whereCondition === `TRUE`
           ? null
           : whereCondition === `FALSE`
-          ? sql`WHERE FALSE`
-          : sql`WHERE ${whereCondition}`,
+            ? sql`WHERE FALSE`
+            : sql`WHERE ${whereCondition}`,
         orderByQueries.length
           ? sql`ORDER BY ${sql.join(
               orderByQueries.map((q) =>
@@ -704,15 +703,12 @@ type BulkRecord<TParameters, TKey extends keyof TParameters> = {
   readonly [key in Exclude<keyof TParameters, TKey>]?: undefined;
 };
 
-type BulkInsertFields<
-  TInsertParameters,
-  TKey extends keyof TInsertParameters,
-> =
+type BulkInsertFields<TInsertParameters, TKey extends keyof TInsertParameters> =
   | TKey
   | {
-      readonly [K in keyof TInsertParameters]: undefined extends TInsertParameters[K]
-        ? never
-        : K;
+      readonly [
+        K in keyof TInsertParameters
+      ]: undefined extends TInsertParameters[K] ? never : K;
     }[keyof TInsertParameters];
 
 type BulkInsertRecord<
@@ -800,8 +796,8 @@ class Table<TRecord, TInsertParameters> {
     return query === `TRUE`
       ? this._underlyingDb.sql`TRUE`
       : query === `FALSE`
-      ? this._underlyingDb.sql`FALSE`
-      : query;
+        ? this._underlyingDb.sql`FALSE`
+        : query;
   }
 
   async bulkInsert<
@@ -992,8 +988,7 @@ class Table<TRecord, TInsertParameters> {
 
   private async _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
     onConflict:
-      | null
-      | ((columnNames: Array<keyof TRecordsToInsert[number]>) => SQLQuery),
+      null | ((columnNames: Array<keyof TRecordsToInsert[number]>) => SQLQuery),
     ...rows: TRecordsToInsert
   ): Promise<TRecord[]> {
     if (rows.length === 0) return [];
@@ -1042,10 +1037,12 @@ class Table<TRecord, TInsertParameters> {
       : readonly ({
           readonly [key in keyof TInsertParameters]: TInsertParameters[key];
         } & {
-          readonly [key in Exclude<
-            keyof TRecordsToInsert[number],
-            keyof TInsertParameters
-          >]: never;
+          readonly [
+            key in Exclude<
+              keyof TRecordsToInsert[number],
+              keyof TInsertParameters
+            >
+          ]: never;
         })[]
   ): Promise<{
     -readonly [key in keyof TRecordsToInsert]: TRecord;
@@ -1069,10 +1066,12 @@ class Table<TRecord, TInsertParameters> {
     ...rows: keyof TRecordsToInsert[number] extends keyof TInsertParameters
       ? TRecordsToInsert
       : readonly ({[key in keyof TInsertParameters]: TInsertParameters[key]} & {
-          [key in Exclude<
-            keyof TRecordsToInsert[number],
-            keyof TInsertParameters
-          >]: never;
+          [
+            key in Exclude<
+              keyof TRecordsToInsert[number],
+              keyof TInsertParameters
+            >
+          ]: never;
         })[]
   ): Promise<{-readonly [key in keyof TRecordsToInsert]: TRecord}> {
     const getOption = (
@@ -1086,25 +1085,28 @@ class Table<TRecord, TInsertParameters> {
     const doNotSet = getOption('doNotSet');
 
     const {sql} = this._underlyingDb;
-    return this._insert((columnNames) => {
-      let updateKeys: readonly (string | number | symbol)[] = columnNames;
-      if (set) {
-        updateKeys = set;
-      }
-      if (doNotSet) {
-        const keysNotToSet = new Set<string | number | symbol>(doNotSet);
-        updateKeys = updateKeys.filter((key) => !keysNotToSet.has(key));
-      }
-      return sql`ON CONFLICT (${sql.join(
-        conflictKeys.map((k) => sql.ident(k)),
-        sql`, `,
-      )}) DO UPDATE SET ${sql.join(
-        updateKeys.map(
-          (key) => sql`${sql.ident(key)}=EXCLUDED.${sql.ident(key)}`,
-        ),
-        sql`, `,
-      )}`;
-    }, ...rows) as any;
+    return this._insert(
+      (columnNames) => {
+        let updateKeys: readonly (string | number | symbol)[] = columnNames;
+        if (set) {
+          updateKeys = set;
+        }
+        if (doNotSet) {
+          const keysNotToSet = new Set<string | number | symbol>(doNotSet);
+          updateKeys = updateKeys.filter((key) => !keysNotToSet.has(key));
+        }
+        return sql`ON CONFLICT (${sql.join(
+          conflictKeys.map((k) => sql.ident(k)),
+          sql`, `,
+        )}) DO UPDATE SET ${sql.join(
+          updateKeys.map(
+            (key) => sql`${sql.ident(key)}=EXCLUDED.${sql.ident(key)}`,
+          ),
+          sql`, `,
+        )}`;
+      },
+      ...rows,
+    ) as any;
   }
 
   async insertOrIgnore<TRecordsToInsert extends readonly TInsertParameters[]>(
@@ -1113,10 +1115,12 @@ class Table<TRecord, TInsertParameters> {
       : readonly ({
           readonly [key in keyof TInsertParameters]: TInsertParameters[key];
         } & {
-          readonly [key in Exclude<
-            keyof TRecordsToInsert[number],
-            keyof TInsertParameters
-          >]: never;
+          readonly [
+            key in Exclude<
+              keyof TRecordsToInsert[number],
+              keyof TInsertParameters
+            >
+          ]: never;
         })[]
   ): Promise<TRecord[]> {
     const {sql} = this._underlyingDb;

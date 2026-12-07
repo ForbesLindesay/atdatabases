@@ -68,12 +68,7 @@ export interface PseudoType extends TypeBase {
 }
 
 export type Type =
-  | ArrayType
-  | BaseType
-  | CompositeType
-  | DomainType
-  | EnumType
-  | PseudoType;
+  ArrayType | BaseType | CompositeType | DomainType | EnumType | PseudoType;
 
 export default async function getTypes(
   connection: Queryable,

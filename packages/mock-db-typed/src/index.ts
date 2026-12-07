@@ -129,9 +129,9 @@ export function greaterThan<T>(value: T) {
   );
 }
 
-class SelectQueryImplementation<TRecord>
-  implements OrderedSelectQuery<TRecord>
-{
+class SelectQueryImplementation<
+  TRecord,
+> implements OrderedSelectQuery<TRecord> {
   public readonly orderByQueries: SQLQuery[] = [];
   public limitCount: number | undefined;
   private _selectFields: SQLQuery | undefined;
@@ -245,8 +245,7 @@ class Table<TRecord, TInsertParameters> {
 
   private async _insert(
     onConflict:
-      | null
-      | ((columnNames: Array<keyof TInsertParameters>) => SQLQuery),
+      null | ((columnNames: Array<keyof TInsertParameters>) => SQLQuery),
     ...rows: readonly TInsertParameters[]
   ): Promise<void> {
     if (rows.length === 0) return;

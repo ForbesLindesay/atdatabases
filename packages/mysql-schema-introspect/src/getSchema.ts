@@ -33,16 +33,14 @@ export default async function getSchema(
   ]);
 
   return {
-    tables: tables.map(
-      (t): TableDetails => ({
-        ...t,
-        columns: allColumns.filter(
-          (c) => c.schemaName === t.schemaName && c.tableName === t.tableName,
-        ),
-        constraints: allConstraints.filter(
-          (c) => c.schemaName === t.schemaName && c.tableName === t.tableName,
-        ),
-      }),
-    ),
+    tables: tables.map((t): TableDetails => ({
+      ...t,
+      columns: allColumns.filter(
+        (c) => c.schemaName === t.schemaName && c.tableName === t.tableName,
+      ),
+      constraints: allConstraints.filter(
+        (c) => c.schemaName === t.schemaName && c.tableName === t.tableName,
+      ),
+    })),
   };
 }

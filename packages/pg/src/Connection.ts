@@ -2,7 +2,7 @@ import {Readable} from 'stream';
 import {BaseConnection} from '@databases/shared';
 import sql, {SQLQuery} from '@databases/sql';
 import {Connection as IConnection} from './types/Queryable';
-import PgDriver from './Driver';
+import PgDriver from './PgDriver';
 import Transaction from './Transaction';
 
 export default class Connection

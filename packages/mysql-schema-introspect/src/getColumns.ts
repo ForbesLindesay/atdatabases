@@ -60,18 +60,16 @@ export default async function getColumns(
   `);
 
   return columns
-    .map(
-      (c: any): Column => ({
-        schemaName: c.schema_name,
-        tableName: c.table_name,
-        columnName: c.column_name,
-        ordinalPosition: c.ordinal_position,
-        default: c.column_default,
-        isNullable: c.is_nullable === 'YES',
-        type: getColumnType(c),
-        comment: c.column_comment,
-        isPrimaryKey: c.column_key === 'PRI',
-      }),
-    )
+    .map((c: any): Column => ({
+      schemaName: c.schema_name,
+      tableName: c.table_name,
+      columnName: c.column_name,
+      ordinalPosition: c.ordinal_position,
+      default: c.column_default,
+      isNullable: c.is_nullable === 'YES',
+      type: getColumnType(c),
+      comment: c.column_comment,
+      isPrimaryKey: c.column_key === 'PRI',
+    }))
     .map((t) => ColumnSchema.parse(t));
 }

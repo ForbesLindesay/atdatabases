@@ -2,7 +2,7 @@ import {Readable} from 'stream';
 import {BaseTransaction} from '@databases/shared';
 import sql, {SQLQuery} from '@databases/sql';
 import {Transaction as ITransaction} from './types/Queryable';
-import PgDriver from './Driver';
+import PgDriver from './PgDriver';
 import AdvisoryLockKey from './types/AdvisoryLockKey';
 
 export default class Transaction

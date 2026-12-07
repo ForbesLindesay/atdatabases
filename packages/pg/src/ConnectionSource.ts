@@ -1,5 +1,5 @@
 import {ConnectionOptions} from 'tls';
-import PgDriver from './Driver';
+import PgDriver from './PgDriver';
 import definePrecondition from './definePrecondition';
 import TypeOverrides from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
