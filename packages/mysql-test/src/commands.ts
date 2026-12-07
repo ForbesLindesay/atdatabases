@@ -225,4 +225,4 @@ export function help(command?: string) {
       console.info(`For detailed help about a specific command, use: mysql-test help <command>`);
       break;
   }
-}
+};

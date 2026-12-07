@@ -37,16 +37,14 @@ export default async function getTables(
   `);
 
   return tables
-    .map(
-      (t: any): Table => ({
-        schemaName: t.schema_name,
-        tableName: t.table_name,
-        tableType: t.table_type,
-        // Views always have a comment of "VIEW", but that isn't very helpful.
-        comment:
-          t.table_type === TableType.BaseTable ? t.table_comment ?? '' : '',
-      }),
-    )
+    .map((t: any): Table => ({
+      schemaName: t.schema_name,
+      tableName: t.table_name,
+      tableType: t.table_type,
+      // Views always have a comment of "VIEW", but that isn't very helpful.
+      comment:
+        t.table_type === TableType.BaseTable ? (t.table_comment ?? '') : '',
+    }))
     .map((t) => TableSchema.parse(t));
 }
 

@@ -129,9 +129,9 @@ export function greaterThan<T>(value: T) {
   );
 }
 
-class SelectQueryImplementation<TRecord>
-  implements OrderedSelectQuery<TRecord>
-{
+class SelectQueryImplementation<
+  TRecord,
+> implements OrderedSelectQuery<TRecord> {
   public readonly orderByQueries: SQLQuery[] = [];
   public limitCount: number | undefined;
   private _selectFields: SQLQuery | undefined;
@@ -246,10 +246,12 @@ class Table<TRecord, TInsertParameters> {
     ...rows: keyof TRecordsToInsert[number] extends keyof TInsertParameters
       ? TRecordsToInsert
       : readonly ({[key in keyof TInsertParameters]: TInsertParameters[key]} & {
-          [key in Exclude<
-            keyof TRecordsToInsert[number],
-            keyof TInsertParameters
-          >]: never;
+          [
+            key in Exclude<
+              keyof TRecordsToInsert[number],
+              keyof TInsertParameters
+            >
+          ]: never;
         })[]
   ): Promise<void> {
     if (rows.length === 0) return;
@@ -383,8 +385,7 @@ export interface MySqlTypedOptions {
 
   // TODO: easy aliasing of fields and easy parsing of fields using a similar API to the serializeValue?
 }
-export interface MySqlTypedOptionsWithDefaultConnection
-  extends MySqlTypedOptions {
+export interface MySqlTypedOptionsWithDefaultConnection extends MySqlTypedOptions {
   defaultConnection: Queryable;
 }
 

@@ -29,8 +29,8 @@ export default async function getSchema(
   const schemaName = query.schemaName
     ? query.schemaName
     : query.schemaID
-    ? await getSchemaName(connection, query.schemaID)
-    : (await getSearchPath(connection))[0];
+      ? await getSchemaName(connection, query.schemaID)
+      : (await getSearchPath(connection))[0];
   if (!schemaName) {
     throw new Error('No schema found');
   }
@@ -52,14 +52,10 @@ export default async function getSchema(
 
   return {
     types,
-    classes: classes.map(
-      (cls): ClassDetails => ({
-        ...cls,
-        attributes: allAttributes.filter((att) => att.classID === cls.classID),
-        constraints: allConstraints.filter(
-          (con) => con.classID === cls.classID,
-        ),
-      }),
-    ),
+    classes: classes.map((cls): ClassDetails => ({
+      ...cls,
+      attributes: allAttributes.filter((att) => att.classID === cls.classID),
+      constraints: allConstraints.filter((con) => con.classID === cls.classID),
+    })),
   };
 }

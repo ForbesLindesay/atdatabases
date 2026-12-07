@@ -6,10 +6,7 @@ import EnvironmentVariables from './EnvironmentVariables';
 
 export interface ConfigurationOptions {
   unrecognisedOptionMode:
-    | 'ignore'
-    | 'warn'
-    | 'error'
-    | ((key: string, value: string) => void);
+    'ignore' | 'warn' | 'error' | ((key: string, value: string) => void);
   invalidOptionMode: 'ignore' | 'warn' | 'error';
   env: {
     readonly [key: string]: string | undefined;

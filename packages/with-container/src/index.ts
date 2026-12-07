@@ -29,8 +29,10 @@ export interface Options {
   ) => Promise<boolean>;
 }
 
-export interface NormalizedOptions
-  extends Pick<Options, Exclude<keyof Options, 'defaultExternalPort'>> {
+export interface NormalizedOptions extends Pick<
+  Options,
+  Exclude<keyof Options, 'defaultExternalPort'>
+> {
   detached: boolean;
   externalPort: number;
 }

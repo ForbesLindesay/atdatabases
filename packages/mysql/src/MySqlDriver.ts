@@ -17,9 +17,10 @@ const mysqlFormat: FormatConfig = {
   formatValue: (value) => ({placeholder: '?', value}),
 };
 
-export default class MySqlDriver
-  implements Driver<TransactionOptions, QueryStreamOptions>
-{
+export default class MySqlDriver implements Driver<
+  TransactionOptions,
+  QueryStreamOptions
+> {
   public readonly acquireLockTimeoutMilliseconds: number;
   public readonly client: MySqlClient;
   private readonly _handlers: EventHandlers;

@@ -12,7 +12,7 @@ import TypeOverrides, {
   getTypeResolver,
 } from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
-import PgDriver from './Driver';
+import PgDriver from './PgDriver';
 import createConnectionSource, {PgOptions} from './ConnectionSource';
 import definePrecondition from './definePrecondition';
 import {SQLErrorCode} from '@databases/pg-errors';
