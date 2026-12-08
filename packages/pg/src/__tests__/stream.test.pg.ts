@@ -70,11 +70,10 @@ function addTests(
     passing = false;
     const results = await withConnection(async (db) => {
       const results: number[] = [];
+      // tslint:disable-next-line
       for await (const {id} of db.queryStream(
         sql`SELECT * FROM streaming_test.values`,
-        {
-          batchSize: 100,
-        },
+        {batchSize: 100},
       )) {
         results.push(id);
       }

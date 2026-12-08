@@ -324,9 +324,9 @@ export default class PgDriver implements Driver<
       }
     };
     return {
-      start: (c) => {
+      start: async (c) => {
         controller = c;
-        return this.client.query(cursor);
+        await this.client.query(cursor);
       },
       pull() {
         cursor.read(batchSize, onPull);

@@ -49,6 +49,7 @@ test('node streaming', async () => {
 
 test('await streaming', async () => {
   const results: number[] = [];
+  // tslint:disable-next-line
   for await (const {id} of db.queryStream(
     sql`SELECT * FROM streaming_test_values`,
     {

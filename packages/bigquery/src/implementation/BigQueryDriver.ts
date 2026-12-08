@@ -88,7 +88,7 @@ export default class BigQueryDriver {
         },
         async pull(controller) {
           const results = await handleError(
-            async () => await job.getQueryResults(currentPage!),
+            async () => await job.getQueryResults(currentPage),
             text,
           );
           if (isCancelled) return;

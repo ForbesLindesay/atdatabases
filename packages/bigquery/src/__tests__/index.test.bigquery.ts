@@ -342,6 +342,7 @@ test(`query with parameter`, async () => {
 
 test(`modern stream`, async () => {
   let i = 0;
+  // tslint:disable-next-line
   for await (const row of db.queryStream(
     sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
   )) {
