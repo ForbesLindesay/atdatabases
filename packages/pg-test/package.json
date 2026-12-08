@@ -2,11 +2,19 @@
   "name": "@databases/pg-test",
   "version": "0.0.0",
   "description": "",
-  "main": "./lib/index.js",
-  "types": "./lib/index.d.ts",
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./jest/globalSetup": "./lib/jest/globalSetup.js",
+    "./jest/globalTeardown": "./lib/jest/globalTeardown.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "pg-test": "./lib/cli.js"
   },
+  "types": "./lib/index.d.ts",
   "dependencies": {
     "@databases/pg-config": "^0.0.0",
     "@databases/with-container": "^0.0.0",
@@ -17,19 +25,22 @@
     "parameter-reducers": "^2.0.0",
     "type-assertions": "^1.1.0"
   },
-  "scripts": {},
-  "repository": "https://github.com/ForbesLindesay/atdatabases/tree/master/packages/pg-test",
-  "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  },
   "devDependencies": {
     "@types/ms": "^0.7.31"
   },
+  "engines": {
+    "node": ">= 22.23.5"
+  },
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ForbesLindesay/atdatabases.git",
+    "directory": "packages/pg-test"
+  },
   "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
   "homepage": "https://www.atdatabases.org/docs/pg-test",
-  "files": [
-    "lib/",
-    "jest/"
-  ]
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
 }

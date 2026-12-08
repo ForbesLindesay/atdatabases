@@ -2,7 +2,13 @@
   "name": "@databases/sqlite-sync",
   "version": "0.0.0",
   "description": "",
-  "main": "./lib/index.js",
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
   "types": "./lib/index.d.ts",
   "dependencies": {
     "@databases/escape-identifier": "^0.0.0",
@@ -11,15 +17,19 @@
     "@types/better-sqlite3": "^7.6.13",
     "better-sqlite3": "^12.8.0"
   },
+  "engines": {
+    "node": ">= 22.23.5"
+  },
   "scripts": {},
-  "repository": "https://github.com/ForbesLindesay/atdatabases/tree/master/packages/sqlite-sync",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ForbesLindesay/atdatabases.git",
+    "directory": "packages/sqlite-sync"
+  },
   "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
-  "license": "MIT",
+  "homepage": "https://www.atdatabases.org/docs/sqlite-sync",
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://www.atdatabases.org/docs/sqlite-sync",
-  "files": [
-    "lib/"
-  ]
+  "license": "MIT"
 }

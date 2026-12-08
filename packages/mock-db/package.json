@@ -2,7 +2,13 @@
   "name": "@databases/mock-db",
   "version": "0.0.0",
   "description": "",
-  "main": "./lib/index.js",
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
   "types": "./lib/index.d.ts",
   "dependencies": {
     "@babel/code-frame": "^7.0.0",
@@ -15,16 +21,20 @@
     "assert-never": "^1.2.1",
     "cuid": "^2.1.8"
   },
+  "devDependencies": {},
+  "engines": {
+    "node": ">= 22.23.5"
+  },
   "scripts": {},
-  "repository": "https://github.com/ForbesLindesay/atdatabases/tree/master/packages/mock-db",
-  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ForbesLindesay/atdatabases.git",
+    "directory": "packages/mock-db"
+  },
+  "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
+  "homepage": "https://www.atdatabases.org/docs/pg",
   "publishConfig": {
     "access": "public"
   },
-  "devDependencies": {},
-  "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
-  "homepage": "https://www.atdatabases.org/docs/pg",
-  "files": [
-    "lib/"
-  ]
+  "license": "MIT"
 }

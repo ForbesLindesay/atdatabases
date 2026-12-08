@@ -2,7 +2,13 @@
   "name": "@databases/pg-bulk",
   "version": "0.0.0",
   "description": "",
-  "main": "./lib/index.js",
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
   "types": "./lib/index.d.ts",
   "dependencies": {},
   "devDependencies": {
@@ -11,15 +17,19 @@
   "peerDependencies": {
     "@databases/pg": "*"
   },
+  "engines": {
+    "node": ">= 22.23.5"
+  },
   "scripts": {},
-  "repository": "https://github.com/ForbesLindesay/atdatabases/tree/master/packages/pg-bulk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ForbesLindesay/atdatabases.git",
+    "directory": "packages/pg-bulk"
+  },
   "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
-  "license": "MIT",
+  "homepage": "https://www.atdatabases.org/docs/pg-bulk",
   "publishConfig": {
     "access": "public"
   },
-  "files": [
-    "lib/"
-  ],
-  "homepage": "https://www.atdatabases.org/docs/pg-bulk"
+  "license": "MIT"
 }
