@@ -1,6 +1,6 @@
-import {Connection, sql} from '../../';
+import {Transaction, sql} from '@databases/pg';
 
-export default async function applyMigration(db: Connection): Promise<void> {
+export default async function applyMigration(db: Transaction): Promise<void> {
   await db.query(sql`
     CREATE TABLE users (
       id BIGSERIAL NOT NULL PRIMARY KEY,

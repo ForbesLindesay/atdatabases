@@ -1,7 +1,7 @@
 import {spawnSync, SpawnSyncOptions} from 'child_process';
 import connect, {sql} from '@databases/pg';
 
-// We are using sucrase to compile TypeScript on the fly, and each of these tests
+// We are using jiti to compile TypeScript on the fly, and each of these tests
 // is starting a fresh node process and creating, then destroying a fresh database
 // connection, which makes them feel slow overall, even though each individual test
 // isn't actually that slow.
@@ -19,11 +19,6 @@ function output(proc: ReturnType<typeof spawnSync>) {
   ].join('\n');
 }
 function run(params: string[], options: Partial<SpawnSyncOptions> = {}) {
-  // const proc = spawnSync(
-  //   'node',
-  //   ['--require', 'sucrase/register', 'cli', ...params],
-  //   {cwd: `${__dirname}/..`, env, timeout: 2000, ...options},
-  // );
   const proc = spawnSync('node', ['../lib/cli', ...params], {
     cwd: `${__dirname}/..`,
     env,

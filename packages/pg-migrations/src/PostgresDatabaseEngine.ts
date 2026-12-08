@@ -9,7 +9,14 @@ import {
   DirectoryContext,
   IDirectoryContext,
 } from '@databases/migrations-base';
-import {ConnectionPool, Queryable, Transaction} from '@databases/pg';
+import type {ConnectionPool, Queryable, Transaction} from '@databases/pg';
+import {createJiti} from 'jiti';
+
+const jiti = createJiti(__filename);
+
+const packageVersion: string = require('../package.json').version;
+if (typeof packageVersion !== 'string')
+  throw new Error('Missing package version');
 
 export interface MigrationsConfig {
   migrationsDirectory: string;
@@ -34,34 +41,15 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
     this.directory = new DirectoryContext(
       config.migrationsDirectory,
       // load migration:
-      (
-        migrationFileName: string,
-      ): Result<Migration, MigrationWithNoValidExport> => {
-        switch (extname(migrationFileName)) {
-          case '.sql':
-            return Result.ok(async (db: Transaction) => {
-              await db.query(db.sql.file(migrationFileName));
-            });
-          case '.js':
-          case '.mjs':
-          case '.jsx':
-            return getExport(require(migrationFileName), migrationFileName);
-          case '.ts':
-          case '.tsx':
-            return getExport(require(migrationFileName), migrationFileName);
-          default:
-            throw new Error(
-              `Unsupported extension "${extname(migrationFileName)}"`,
-            );
-        }
-      },
+      async (migrationFileName: string) =>
+        await this.loadMigration(migrationFileName),
     );
   }
 
   readonly databaseName = 'Postgres';
   readonly packageName = '@databases/pg-migrations';
   readonly cliName = 'pg-migrations';
-  readonly packageVersion: string = require('../package.json').version;
+  readonly packageVersion: string = packageVersion;
 
   async checkDatabaseVersion(): Promise<Result<void, DatabaseVersionError>> {
     const [major, minor] = await getPgVersion(this._connection);
@@ -201,21 +189,26 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
     });
   }
 
-  loadMigration(
+  async loadMigration(
     migrationFileName: string,
-  ): Result<Migration, MigrationWithNoValidExport> {
+  ): Promise<Result<Migration, MigrationWithNoValidExport>> {
     switch (extname(migrationFileName)) {
       case '.sql':
         return Result.ok(async (db: Transaction) => {
           await db.query([db.sql.file(migrationFileName)]);
         });
       case '.js':
+      case '.cjs':
       case '.mjs':
       case '.jsx':
-        return getExport(require(migrationFileName), migrationFileName);
       case '.ts':
       case '.tsx':
-        return getExport(require(migrationFileName), migrationFileName);
+      case '.mts':
+      case '.cts':
+        return getExport(
+          await jiti.import(migrationFileName),
+          migrationFileName,
+        );
       default:
         throw new Error(
           `Unsupported extension "${extname(migrationFileName)}"`,

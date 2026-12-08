@@ -7,8 +7,18 @@ function notNull<T>(value: T): value is Exclude<T, null | undefined> {
   return value != null;
 }
 
-const IGNORED_EXTENSIONS = ['.d.ts'];
-const INCLUDED_EXTENSIONS = ['.sql', '.js', '.mjs', '.jsx', '.ts', '.tsx'];
+const IGNORED_EXTENSIONS = ['.d.ts', '.d.mts', '.d.cts'];
+const INCLUDED_EXTENSIONS = [
+  '.sql',
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.jsx',
+  '.mts',
+  '.cts',
+  '.ts',
+  '.tsx',
+];
 
 export default async function readMigrationsDir(
   migrationsDirectory: IDirectoryContext,
