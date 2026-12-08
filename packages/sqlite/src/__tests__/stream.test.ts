@@ -25,6 +25,7 @@ test('streaming', async () => {
     `);
   }
   const results = [];
+  // tslint:disable-next-line
   for await (const row of db.queryStream(sql`SELECT * FROM stream_values`)) {
     results.push(row.id);
   }
