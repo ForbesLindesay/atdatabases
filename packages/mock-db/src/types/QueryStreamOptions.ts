@@ -1,4 +1,16 @@
 export default interface QueryStreamOptions {
-  batchSize?: number;
-  highWaterMark?: number;
+  /**
+   * The high water mark determines how many records we can
+   * buffer from the database before attempting to slow down
+   * the stream to wait for the consumer to catch up.
+   *
+   * @default 256
+   */
+  readonly highWaterMark?: number;
+}
+
+export function getStreamHighWaterMark(
+  options: QueryStreamOptions | undefined,
+) {
+  return options?.highWaterMark ?? 256;
 }

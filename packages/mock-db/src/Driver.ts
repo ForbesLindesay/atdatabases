@@ -114,10 +114,10 @@ export default class MockDbDriver implements Driver<
 
   queryStream(
     _query: SQLQuery,
-    onClose: () => void,
+    onClose: (canReuse: boolean) => void,
     _options: QueryStreamOptions = {},
   ): StreamSource {
-    onClose();
+    onClose(true);
     throw new Error(`Not implemented by mock-db`);
   }
 }

@@ -15,6 +15,7 @@ import PgDriver from './PgDriver';
 import createConnectionSource, {PgOptions} from './ConnectionSource';
 import definePrecondition from './definePrecondition';
 import {SQLErrorCode} from '@databases/pg-errors';
+import {DEFAULT_BATCH_SIZE} from './types/QueryStreamOptions';
 
 const factories: Factory<PgDriver, Connection, Transaction> = {
   createTransaction(driver, transactionParentContext) {
@@ -22,6 +23,11 @@ const factories: Factory<PgDriver, Connection, Transaction> = {
   },
   createConnection(driver) {
     return new Connection(driver, factories);
+  },
+  getStreamHighWaterMark(options) {
+    return (
+      options?.highWaterMark ?? (options?.batchSize ?? DEFAULT_BATCH_SIZE) * 2
+    );
   },
 };
 

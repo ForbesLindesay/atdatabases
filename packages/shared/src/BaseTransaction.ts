@@ -9,7 +9,8 @@ import {
 import Driver from './Driver';
 import QueryableType from './QueryableType';
 import {Lock, createLock} from '@databases/lock';
-import {assertSql, queryStreamInternal, QueryStreamOptions} from './utils';
+import {assertSql, queryStreamInternal} from './utils';
+import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 export default class BaseTransaction<
   TTransaction extends Disposable,
@@ -99,7 +100,13 @@ export default class BaseTransaction<
   ): ReadableStream<any> {
     assertSql(query);
     this._throwIfDisposed();
-    return queryStreamInternal(this._driver, this._lock, query, options);
+    return queryStreamInternal(
+      this._driver,
+      this._factories,
+      this._lock,
+      query,
+      options,
+    );
   }
 
   async dispose() {

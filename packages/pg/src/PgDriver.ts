@@ -1,13 +1,15 @@
 /* tslint:disable:no-void-expression */
 
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';
-import {SQLQuery, isSqlQuery} from '@databases/sql';
+import {SQLQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
 import PgClient from './types/PgClient';
 import {isolationLevelToString} from './types/IsolationLevel';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';
-import QueryStreamOptions from './types/QueryStreamOptions';
+import QueryStreamOptions, {
+  DEFAULT_BATCH_SIZE,
+} from './types/QueryStreamOptions';
 import pgFormat from './format';
 const {codeFrameColumns} = require('@babel/code-frame');
 const Cursor = require('pg-cursor');
@@ -291,26 +293,26 @@ export default class PgDriver implements Driver<
 
   queryStream(
     query: SQLQuery,
-    onClose: () => void,
-    {batchSize = 16}: QueryStreamOptions = {},
+    onClose: (canReuse: boolean) => void,
+    {batchSize = DEFAULT_BATCH_SIZE}: QueryStreamOptions = {},
   ): StreamSource {
-    this._throwPendingIdleError();
-    this._canRecycleConnection = false;
-    if (!isSqlQuery(query)) {
-      throw new Error(
-        'Invalid query, you must use @databases/sql to create your queries.',
-      );
+    if (this._idleError) {
+      const err = this._idleError;
+      this._idleError = null;
+      onClose(false);
+      throw err;
     }
     const q = query.format(pgFormat);
     const cursor = new Cursor(q.text, q.values);
 
+    let isPulling = false;
     let isClosed = false;
     let controller: ReadableStreamDefaultController<any>;
     const onPull = (err: Error | null, rows: any[]) => {
       if (isClosed) return;
       if (err) {
         isClosed = true;
-        onClose();
+        onClose(false);
         controller.error(err);
         return;
       }
@@ -319,24 +321,28 @@ export default class PgDriver implements Driver<
       }
       if (!rows.length) {
         isClosed = true;
-        onClose();
+        onClose(true);
         controller.close();
       }
+      isPulling = false;
     };
     return {
       start: async (c) => {
         controller = c;
-        await this.client.query(cursor);
+        // This does not actually return a promise when given a cursor
+        void this.client.query(cursor);
       },
       pull() {
+        if (isPulling) return;
+        isPulling = true;
         cursor.read(batchSize, onPull);
       },
-      cancel() {
+      cancel: async () => {
         if (isClosed) return;
         isClosed = true;
-        onClose();
+        onClose(false);
         cursor.close(() => {
-          // ignore
+          // ignore any error here
         });
       },
     };

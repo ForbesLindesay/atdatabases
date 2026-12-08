@@ -9,10 +9,10 @@ import {
   executeAndReturnLast,
   queryInternal,
   queryStreamInternal,
-  QueryStreamOptions,
   txInternal,
 } from './utils';
 import {Lock, createLock} from '@databases/lock';
+import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
   TDriver extends Driver<infer TTransactionOptions, any>
@@ -116,7 +116,13 @@ export default class BaseConnection<
   ): ReadableStream<any> {
     assertSql(query);
     this._throwIfDisposed();
-    return queryStreamInternal(this._driver, this._lock, query, options);
+    return queryStreamInternal(
+      this._driver,
+      this._factories,
+      this._lock,
+      query,
+      options,
+    );
   }
 
   async dispose() {

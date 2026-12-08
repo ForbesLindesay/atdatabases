@@ -1,3 +1,6 @@
+import Driver from './Driver';
+import {QueryStreamOptions} from './types/QueryStreamOptions';
+
 export interface TransactionParentContext {
   addPostCommitStep: (fn: () => Promise<void>) => void;
 }
@@ -5,7 +8,15 @@ export interface TransactionParentContext {
 export interface Disposable {
   dispose(): Promise<void>;
 }
-export interface TransactionFactory<TDriver, TTransaction extends Disposable> {
+export interface StreamFactory<TDriver extends Driver<any, any>> {
+  getStreamHighWaterMark(
+    options: QueryStreamOptions<TDriver> | undefined,
+  ): number;
+}
+export interface TransactionFactory<
+  TDriver extends Driver<any, any>,
+  TTransaction extends Disposable,
+> extends StreamFactory<TDriver> {
   createTransaction(
     driver: TDriver,
     ctx: TransactionParentContext,
@@ -15,7 +26,7 @@ export interface ConnectionFactory<TDriver, TConnection extends Disposable> {
   createConnection(driver: TDriver): TConnection;
 }
 export default interface Factory<
-  TDriver,
+  TDriver extends Driver<any, any>,
   TConnection extends Disposable,
   TTransaction extends Disposable,
 >

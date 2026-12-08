@@ -1,5 +1,7 @@
 import {Readable} from 'stream';
 import connect, {sql, Queryable} from '..';
+import QueryStreamOptions from '../types/QueryStreamOptions';
+import {randomInt} from 'crypto';
 
 jest.setTimeout(10000);
 const BATCH_COUNT = 10;
@@ -34,58 +36,108 @@ afterAll(async () => {
   await db.dispose();
 });
 
+async function gatherResults(stream: ReadableStream<{id: number}>) {
+  const results: number[] = [];
+  // tslint:disable-next-line
+  for await (const {id} of stream) {
+    results.push(id);
+  }
+  return results;
+}
+async function gatherNodeResults(stream: ReadableStream<{id: number}>) {
+  const results: number[] = [];
+  await new Promise<void>((resolve, reject) => {
+    Readable.fromWeb(stream as any, {objectMode: true})
+      .on('data', (data) => results.push(data.id))
+      .on('error', reject)
+      .on('end', resolve);
+  });
+  return results;
+}
 let passing = true;
 function addTests(
   name: string,
   withConnection: <T>(fn: (db: Queryable) => Promise<T>) => Promise<T>,
 ) {
-  test(`${name} - node streaming`, async () => {
+  const doTest = async (
+    gatherResults: (stream: ReadableStream<{id: number}>) => Promise<number[]>,
+    options?: QueryStreamOptions,
+  ) => {
     if (!passing) {
       throw new Error('An earlier test already failed');
     }
     passing = false;
-    const results = await withConnection(async (db) => {
-      const results = await new Promise<any[]>((resolve, reject) => {
-        const results: number[] = [];
-        Readable.fromWeb(
-          db.queryStream(sql`SELECT * FROM streaming_test.values`, {
-            highWaterMark: 100,
-          }) as any,
-          {objectMode: true},
-        )
-          .on('data', (data) => results.push(data.id))
-          .on('error', reject)
-          .on('end', () => resolve(results));
-      });
-      return results;
-    });
+    const results = await withConnection(
+      async (db) =>
+        await gatherResults(
+          db.queryStream(sql`SELECT * FROM streaming_test.values`, options),
+        ),
+    );
+    expect(results.length).toEqual(allValues.length);
     expect(results).toEqual(allValues);
+    passing = true;
+  };
+  test(`${name} - await streaming limited number of results`, async () => {
+    if (!passing) {
+      throw new Error('An earlier test already failed');
+    }
+    passing = false;
+    for (let i = 0; i < 100; i++) {
+      const results: number[] = [];
+      await withConnection(async (db) => {
+        for await (const {id} of db.queryStream(
+          sql`SELECT * FROM streaming_test.values`,
+          {batchSize: 10, highWaterMark: 10},
+        )) {
+          results.push(id);
+          if (results.length === 100) {
+            break;
+          }
+        }
+      });
+      expect(results.length).toEqual(100);
+      expect(results).toEqual(allValues.slice(0, 100));
+    }
     passing = true;
   });
-
   test(`${name} - await streaming`, async () => {
-    if (!passing) {
-      throw new Error('An earlier test already failed');
-    }
-    passing = false;
-    const results = await withConnection(async (db) => {
-      const results: number[] = [];
-      // tslint:disable-next-line
-      for await (const {id} of db.queryStream(
-        sql`SELECT * FROM streaming_test.values`,
-        {batchSize: 100},
-      )) {
-        results.push(id);
-      }
-      return results;
+    await doTest(gatherResults);
+    await doTest(gatherResults, {
+      batchSize: 1,
+      highWaterMark: 0,
     });
-    expect(results).toEqual(allValues);
-    passing = true;
+    await doTest(gatherResults, {
+      batchSize: 100_000,
+      highWaterMark: 100_000,
+    });
+    for (let i = 0; i < 100; i++) {
+      await doTest(gatherResults, {
+        batchSize: randomInt(1, 10_000),
+        highWaterMark: randomInt(0, 10_000),
+      });
+    }
+  });
+  test(`${name} - node streaming`, async () => {
+    await doTest(gatherNodeResults);
+    await doTest(gatherNodeResults, {
+      batchSize: 1,
+      highWaterMark: 0,
+    });
+    await doTest(gatherNodeResults, {
+      batchSize: 100_000,
+      highWaterMark: 100_000,
+    });
+    for (let i = 0; i < 100; i++) {
+      await doTest(gatherNodeResults, {
+        batchSize: randomInt(1, 10_000),
+        highWaterMark: randomInt(0, 10_000),
+      });
+    }
   });
 }
+
+addTests('ConnectionPool', (fn) => fn(db));
 
 addTests('Connection', (fn) => db.task((connection) => fn(connection)));
 
 addTests('Transaction', (fn) => db.tx((transaction) => fn(transaction)));
-
-addTests('ConnectionPool', (fn) => fn(db));

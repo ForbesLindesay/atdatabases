@@ -6,6 +6,7 @@ import Transaction from './Transaction';
 import {ConnectionPool as IConnectionPool} from './types/Queryable';
 import EventHandlers from './types/EventHandlers';
 import MySqlDriver from './MySqlDriver';
+import {getStreamHighWaterMark} from './types/QueryStreamOptions';
 
 const factories: Factory<MySqlDriver, Connection, Transaction> = {
   createTransaction(driver, transactionParentContext) {
@@ -14,6 +15,7 @@ const factories: Factory<MySqlDriver, Connection, Transaction> = {
   createConnection(driver) {
     return new Connection(driver, factories);
   },
+  getStreamHighWaterMark,
 };
 
 interface MySqlConnectionOptions {

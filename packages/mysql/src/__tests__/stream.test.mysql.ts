@@ -3,7 +3,7 @@ import connect, {sql} from '..';
 
 jest.setTimeout(30000);
 
-const db = connect();
+const db = connect({poolSize: 1});
 
 afterAll(async () => {
   await db.dispose();
@@ -48,15 +48,15 @@ test('node streaming', async () => {
 });
 
 test('await streaming', async () => {
-  const results: number[] = [];
-  // tslint:disable-next-line
-  for await (const {id} of db.queryStream(
-    sql`SELECT * FROM streaming_test_values`,
-    {
-      highWaterMark: 1,
-    },
-  )) {
-    results.push(id);
+  for (const highWaterMark of [0, 1, 10, 100, 1_000, 100_000]) {
+    const results: number[] = [];
+    // tslint:disable-next-line
+    for await (const {id} of db.queryStream(
+      sql`SELECT * FROM streaming_test_values`,
+      {highWaterMark},
+    )) {
+      results.push(id);
+    }
+    expect(results).toEqual(allValues);
   }
-  expect(results).toEqual(allValues);
 });

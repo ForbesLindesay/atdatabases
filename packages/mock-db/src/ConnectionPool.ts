@@ -7,6 +7,7 @@ import {ConnectionPool as IConnectionPool} from './types/Queryable';
 
 import MockDbDriver from './Driver';
 import MockDbOptions from './types/MockDbOptions';
+import {getStreamHighWaterMark} from './types/QueryStreamOptions';
 
 const factories: Factory<MockDbDriver, Connection, Transaction> = {
   createTransaction(driver, transactionParentContext) {
@@ -15,6 +16,7 @@ const factories: Factory<MockDbDriver, Connection, Transaction> = {
   createConnection(driver) {
     return new Connection(driver, factories);
   },
+  getStreamHighWaterMark,
 };
 
 const getConnectionPoolOptions = ({

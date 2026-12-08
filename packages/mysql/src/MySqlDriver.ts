@@ -176,7 +176,11 @@ export default class MySqlDriver implements Driver<
     return await this._executeQuery(queries[queries.length - 1]);
   }
 
-  queryStream(query: SQLQuery, onClose: () => void): StreamSource {
+  queryStream(
+    query: SQLQuery,
+    onClose: (canReuse: boolean) => void,
+    _options: QueryStreamOptions,
+  ): StreamSource {
     const {text, values} = query.format(mysqlFormat);
 
     const connection: CoreConnection = (this.client as any).connection;
@@ -193,7 +197,7 @@ export default class MySqlDriver implements Driver<
         stream.on('error', (e) => {
           if (isClosed) return;
           isClosed = true;
-          onClose();
+          onClose(false);
           try {
             handleError(e, query, {text, values}, handlers);
           } catch (ex) {
@@ -203,7 +207,7 @@ export default class MySqlDriver implements Driver<
         stream.on('end', () => {
           if (isClosed) return;
           isClosed = true;
-          onClose();
+          onClose(true);
           controller.close();
         });
       },
@@ -213,7 +217,7 @@ export default class MySqlDriver implements Driver<
       cancel() {
         if (isClosed) return;
         isClosed = true;
-        onClose();
+        onClose(false);
         connection.resume();
       },
     };

@@ -12,11 +12,11 @@ import {
   executeAndReturnAll,
   executeAndReturnLast,
   queryInternal,
-  QueryStreamOptions,
   taskInternal,
   txInternal,
 } from './utils';
 import StreamSource from './types/StreamSource';
+import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
   TDriver extends Driver<infer TTransactionOptions, any>
@@ -149,7 +149,8 @@ export default class BaseConnectionPool<
           const poolRecord = await this._pool.getConnection();
           source = poolRecord.connection.queryStream(
             query,
-            () => poolRecord.dispose(),
+            (canReuse) =>
+              canReuse ? poolRecord.release() : poolRecord.dispose(),
             options,
           );
           return source.start(controller);
@@ -161,7 +162,7 @@ export default class BaseConnectionPool<
           return source.cancel();
         },
       },
-      {highWaterMark: options?.highWaterMark},
+      {highWaterMark: this._factories.getStreamHighWaterMark(options)},
     );
   }
 
