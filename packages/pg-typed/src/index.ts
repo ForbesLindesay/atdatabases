@@ -1495,19 +1495,3 @@ function getTableSerializeValue(
       }
     : (_, value) => value;
 }
-
-module.exports = Object.assign(defineTables, {
-  default: defineTables,
-  anyOf,
-  allOf,
-  not,
-  inQueryResults,
-  lessThan,
-  jsonPath,
-  caseInsensitive,
-  greaterThan,
-  and,
-  or,
-  isNoResultFoundError,
-  isMultipleResultsFoundError,
-});

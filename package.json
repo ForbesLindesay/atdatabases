@@ -8,11 +8,7 @@
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
     "postinstall": "node scripts/postinstall",
-    "prebuild": "wsrun --stages --exclude-missing -x @databases/website build",
-    "build": "tsc --build scripts",
-    "postbuild": "node scripts/publint.mjs",
-    "build:watch": "yarn build --watch",
-    "prerelease": "yarn build:all",
+    "build": "wsrun --stages --exclude-missing -x @databases/website build && tsc --build scripts && node scripts/publint.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
     "pretest": "yarn build",

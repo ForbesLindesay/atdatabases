@@ -190,6 +190,3 @@ export default async function run(
   }
   console.warn('Failed to create the database ' + chalk.cyan(dbConnection));
 }
-
-module.exports = run;
-module.exports.default = run;

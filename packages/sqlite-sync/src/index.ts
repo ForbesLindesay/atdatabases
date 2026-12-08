@@ -82,12 +82,6 @@ export default function connect(
 ): DatabaseConnection {
   return new DatabaseConnectionImplementation(filename, options);
 }
-module.exports = Object.assign(connect, {
-  default: connect,
-  IN_MEMORY,
-  sql,
-  isSqlQuery,
-});
 
 function runQuery(query: SQLQuery | SQLQuery[], database: Database) {
   if (Array.isArray(query)) {

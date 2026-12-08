@@ -300,8 +300,3 @@ export default sql;
 export function isSqlQuery(query: unknown): query is SQLQuery {
   return query instanceof SQLQuery;
 }
-
-module.exports = sql;
-module.exports.default = sql;
-module.exports.isSqlQuery = isSqlQuery;
-module.exports.SQLItemType = SQLItemType;

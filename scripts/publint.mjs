@@ -28,20 +28,25 @@ const results = await Promise.all(
   }),
 );
 
+let errorCount = 0;
+let packagesWithErrorsCount = 0;
 for (const {messages, pkg} of results) {
   const relevantMessages = messages.filter(
     (m) => m.code !== `CJS_WITH_ESMODULE_DEFAULT_EXPORT`,
   );
   if (relevantMessages.length === 0) continue;
 
-  hasErrors = true;
+  packagesWithErrorsCount++;
   console.log(`\n${pkg.name}`);
   for (const message of relevantMessages) {
+    errorCount++;
     console.log(`[${message.code}] ${formatMessage(message, pkg)}`);
   }
 }
 
-if (hasErrors) {
-  console.error('\npublint found errors in one or more packages.');
+if (packagesWithErrorsCount) {
+  console.error(
+    `\npublint found ${errorCount.toLocaleString()} errors in ${packagesWithErrorsCount.toLocaleString()} packages.`,
+  );
   process.exitCode = 1;
 }

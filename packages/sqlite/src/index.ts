@@ -143,13 +143,6 @@ export default function connect(
 ): DatabaseConnection {
   return new DatabaseConnectionImplementation(filename, options);
 }
-module.exports = Object.assign(connect, {
-  default: connect,
-  DatabaseConnectionMode,
-  IN_MEMORY,
-  sql,
-  isSqlQuery,
-});
 
 async function runQuery(
   query: SQLQuery,

@@ -50,7 +50,3 @@ export default async function setup(
     await kill();
   });
 }
-
-module.exports = setup;
-module.exports.default = setup;
-module.exports.killers = killers;

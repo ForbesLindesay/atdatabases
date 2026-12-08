@@ -48,14 +48,3 @@ export default function createConnectionPool(
         };
   return new ConnectionPoolImplementation(options);
 }
-
-module.exports = Object.assign(createConnectionPool, {
-  default: createConnectionPool,
-  sql,
-  isSqlQuery,
-  QueryableType,
-  IsolationLevel,
-  isTransaction,
-  isConnection,
-  isConnectionPool,
-});

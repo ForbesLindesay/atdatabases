@@ -370,9 +370,3 @@ function getDateTimeParser(
       };
   }
 }
-
-module.exports = Object.assign(createConnectionPool, {
-  default: createConnectionPool,
-  sql,
-  isSqlQuery,
-});

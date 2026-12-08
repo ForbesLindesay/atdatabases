@@ -21,8 +21,3 @@ const sql: SQL = Object.assign(sqlBase, {
 });
 
 export default sql;
-
-module.exports = sql;
-module.exports.default = sql;
-module.exports.isSqlQuery = isSqlQuery;
-module.exports.SQLItemType = SQLItemType;
