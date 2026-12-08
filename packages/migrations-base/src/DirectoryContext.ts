@@ -64,9 +64,9 @@ export default class DirectoryContext<
     await promises.unlink(this._resolve(filename));
   }
 
-  loadMigration(
+  async loadMigration(
     filename: string,
   ): Promise<Result<TMigration, MigrationWithNoValidExport>> {
-    return this._loadMigration(this._resolve(filename));
+    return await this._loadMigration(this._resolve(filename));
   }
 }
