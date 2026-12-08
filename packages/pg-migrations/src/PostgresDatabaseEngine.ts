@@ -41,33 +41,8 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
     this.directory = new DirectoryContext(
       config.migrationsDirectory,
       // load migration:
-      async (
-        migrationFileName: string,
-      ): Promise<Result<Migration, MigrationWithNoValidExport>> => {
-        switch (extname(migrationFileName)) {
-          case '.sql':
-            return Result.ok(async (db: Transaction) => {
-              await db.query(db.sql.file(migrationFileName));
-            });
-          case '.js':
-          case '.mjs':
-          case '.jsx':
-            return getExport(
-              await import(migrationFileName),
-              migrationFileName,
-            );
-          case '.ts':
-          case '.tsx':
-            return getExport(
-              await import(migrationFileName),
-              migrationFileName,
-            );
-          default:
-            throw new Error(
-              `Unsupported extension "${extname(migrationFileName)}"`,
-            );
-        }
-      },
+      async (migrationFileName: string) =>
+        await this.loadMigration(migrationFileName),
     );
   }
 
@@ -223,14 +198,13 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
           await db.query([db.sql.file(migrationFileName)]);
         });
       case '.js':
+      case '.cjs':
       case '.mjs':
       case '.jsx':
-        return getExport(
-          await jiti.import(migrationFileName),
-          migrationFileName,
-        );
       case '.ts':
       case '.tsx':
+      case '.mts':
+      case '.cts':
         return getExport(
           await jiti.import(migrationFileName),
           migrationFileName,
