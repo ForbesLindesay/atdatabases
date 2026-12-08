@@ -1,3 +1,4 @@
+// @ts-expect-error
 import './custom-styles.css';
 import {GlobalStyles} from 'twin.macro';
 import {useRouter} from 'next/router';

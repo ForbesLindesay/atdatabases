@@ -1,4 +1,3 @@
-import {Readable} from 'stream';
 import {QueryableType} from '@databases/shared';
 import {SQL, SQLQuery} from '@databases/sql';
 import TransactionOptions from './TransactionOptions';
@@ -12,8 +11,7 @@ export default interface Queryable {
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions,
-  ): AsyncIterable<any>;
-  queryNodeStream(query: SQLQuery, options?: QueryStreamOptions): Readable;
+  ): ReadableStream<any>;
   task<T>(fn: (connection: Connection | Transaction) => Promise<T>): Promise<T>;
   tx<T>(
     fn: (connection: Transaction) => Promise<T>,

@@ -1,11 +1,9 @@
 /* tslint:disable:no-void-expression */
 
-import {Readable} from 'stream';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
-import {SQLQuery, FormatConfig, isSqlQuery} from '@databases/sql';
-import {Driver} from '@databases/shared';
+import {SQLQuery, FormatConfig} from '@databases/sql';
+import {Driver, StreamSource} from '@databases/shared';
 import {Connection as MySqlClient} from 'mysql2/promise';
-import pushToAsyncIterable from '@databases/push-to-async-iterable';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';
 import {CoreConnection} from './raw';
@@ -178,61 +176,51 @@ export default class MySqlDriver implements Driver<
     return await this._executeQuery(queries[queries.length - 1]);
   }
 
-  queryStream(query: SQLQuery, options?: QueryStreamOptions) {
-    if (!isSqlQuery(query)) {
-      throw new Error(
-        'Invalid query, you must use @databases/sql to create your queries.',
-      );
-    }
+  queryStream(
+    query: SQLQuery,
+    onClose: (canReuse: boolean) => void,
+    _options: QueryStreamOptions,
+  ): StreamSource {
     const {text, values} = query.format(mysqlFormat);
-    const highWaterMark = (options && options.highWaterMark) || 5;
 
     const connection: CoreConnection = (this.client as any).connection;
-    return pushToAsyncIterable<any>((handlers) => {
-      const stream = connection.query(text, values);
-      stream.on('result', handlers.onData);
-      stream.on('error', handlers.onError);
-      stream.on('end', handlers.onEnd);
-      return {
-        dispose: () => {
-          connection.resume();
-        },
-        pause: () => {
-          connection.pause();
-        },
-        resume: () => {
-          connection.resume();
-        },
-        highWaterMark,
-      };
-    });
-  }
-
-  queryNodeStream(query: SQLQuery, options?: QueryStreamOptions): Readable {
-    if (!isSqlQuery(query)) {
-      throw new Error(
-        'Invalid query, you must use @databases/sql to create your queries.',
-      );
-    }
-    const {text, values} = query.format(mysqlFormat);
-    const connection: CoreConnection = (this.client as any).connection;
-    const result = connection.query(text, values).stream(options);
-    // tslint:disable-next-line:no-unbound-method
-    const on = result.on;
     const handlers = this._handlers;
-    return Object.assign(result, {
-      on(event: string, cb: (...args: any[]) => void) {
-        if (event !== 'error') return on.call(this, event, cb);
-        return on.call(this, event, (ex) => {
-          // TODO: consider using https://github.com/Vincit/db-errors
+    let isClosed = false;
+    return {
+      start(controller) {
+        const stream = connection.query(text, values);
+        stream.on('result', (result) => {
+          if (isClosed) return;
+          if (!controller.desiredSize) connection.pause();
+          controller.enqueue(result);
+        });
+        stream.on('error', (e) => {
+          if (isClosed) return;
+          isClosed = true;
+          onClose(false);
           try {
-            handleError(ex, query, {text, values}, handlers);
+            handleError(e, query, {text, values}, handlers);
           } catch (ex) {
-            cb(ex);
+            controller.error(ex);
           }
         });
+        stream.on('end', () => {
+          if (isClosed) return;
+          isClosed = true;
+          onClose(true);
+          controller.close();
+        });
       },
-    }) as any;
+      pull() {
+        connection.resume();
+      },
+      cancel() {
+        if (isClosed) return;
+        isClosed = true;
+        onClose(false);
+        connection.resume();
+      },
+    };
   }
 }
 

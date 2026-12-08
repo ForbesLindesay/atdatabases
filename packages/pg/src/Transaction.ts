@@ -1,4 +1,3 @@
-import {Readable} from 'stream';
 import {BaseTransaction} from '@databases/shared';
 import sql, {SQLQuery} from '@databases/sql';
 import {Transaction as ITransaction} from './types/Queryable';
@@ -26,11 +25,5 @@ export default class Transaction
   }
   async tryAdvisoryTxLockShared(key: AdvisoryLockKey): Promise<boolean> {
     return await this._advisoryLock(sql`pg_try_advisory_xact_lock_shared`, key);
-  }
-  queryNodeStream(
-    query: SQLQuery,
-    options: {highWaterMark?: number} = {},
-  ): Readable {
-    return this._driver.queryNodeStream(query, options);
   }
 }

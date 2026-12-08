@@ -2,17 +2,11 @@ import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import splitSqlQuery from '@databases/split-sql-query';
 import {FormatConfig, isSqlQuery, SQLQuery} from '@databases/sql';
 import {Job, QueryResultsOptions} from '@google-cloud/bigquery';
-import {Readable} from 'stream';
-import BigQueryStreamOptions from '../types/BigQueryStreamOptions';
+import BigQueryStreamOptions, {
+  DEFAULT_PAGE_SIZE,
+  getStreamHighWaterMark,
+} from '../types/BigQueryStreamOptions';
 const {codeFrameColumns} = require('@babel/code-frame');
-
-const DEFAULT_PAGE_SIZE = 1000;
-
-interface BigQueryPage {
-  isEmpty: () => boolean;
-  shift: () => any;
-  nextPage: undefined | (() => Promise<BigQueryPage>);
-}
 
 const bqFormat: FormatConfig = {
   escapeIdentifier: (str) => escapeMySqlIdentifier(str),
@@ -20,48 +14,6 @@ const bqFormat: FormatConfig = {
 };
 
 export type CreateQueryJob = (q: {query: string; params: any}) => Promise<Job>;
-
-class BigQueryResultsStream extends Readable {
-  constructor(getFirstPage: () => Promise<BigQueryPage>) {
-    let reading = false;
-    let currentPage: BigQueryPage | undefined;
-    super({
-      objectMode: true,
-      read() {
-        (async () => {
-          if (reading) {
-            return;
-          }
-          reading = true;
-          let more = true;
-          while (more) {
-            if (!currentPage) {
-              currentPage = await getFirstPage();
-            }
-            if (currentPage.isEmpty()) {
-              if (currentPage.nextPage) {
-                currentPage = await currentPage.nextPage();
-                if (currentPage.isEmpty()) {
-                  this.push(null);
-                  return;
-                }
-              } else {
-                this.push(null);
-                return;
-              }
-            }
-            while (!currentPage.isEmpty()) {
-              more = this.push(currentPage.shift());
-            }
-          }
-          reading = false;
-        })().catch((e) => {
-          this.destroy(e);
-        });
-      },
-    });
-  }
-}
 
 export default class BigQueryDriver {
   private readonly _options: QueryResultsOptions;
@@ -109,92 +61,63 @@ export default class BigQueryDriver {
     return results;
   }
 
-  private async _getFirstPage(
-    query: SQLQuery,
-    options: BigQueryStreamOptions,
-    createQueryJob: CreateQueryJob,
-  ) {
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
-    const {text, values} = query.format(bqFormat);
-    const getNextPage = async (
-      job: Job,
-      query: QueryResultsOptions,
-    ): Promise<BigQueryPage> => {
-      const results = await handleError(
-        async () => await job.getQueryResults(query),
-        text,
-      );
-      const records = results[0];
-      const nextQuery = results[1] as any;
-      let i = 0;
-      return {
-        isEmpty() {
-          return i === records.length;
-        },
-        shift() {
-          return records[i++];
-        },
-        nextPage: nextQuery ? () => getNextPage(job, nextQuery) : undefined,
-      };
-    };
-    const job = await handleError(
-      async () => await createQueryJob({query: text, params: values}),
-      text,
-    );
-    return await getNextPage(job, {
-      ...this._options,
-      autoPaginate: false,
-      maxResults: options.pageSize ?? DEFAULT_PAGE_SIZE,
-    });
-  }
   queryStream(
     query: SQLQuery,
     options: BigQueryStreamOptions,
     createQueryJob: CreateQueryJob,
-  ): AsyncGenerator<any, void, unknown> {
-    const getFirstPage = async () =>
-      await this._getFirstPage(query, options, createQueryJob);
-    let currentPage: BigQueryPage | undefined;
-    return {
-      async next(): Promise<IteratorResult<any, void>> {
-        if (!currentPage) {
-          currentPage = await getFirstPage();
-        }
-        if (currentPage.isEmpty()) {
-          if (currentPage.nextPage) {
-            currentPage = await currentPage.nextPage();
-            if (currentPage.isEmpty()) {
-              return {done: true, value: undefined};
-            }
-          } else {
-            return {done: true, value: undefined};
-          }
-        }
-        return {done: false, value: currentPage.shift()};
-      },
-      async return(): Promise<IteratorResult<any, void>> {
-        return {done: true, value: undefined};
-      },
-      async throw(e): Promise<IteratorResult<any, void>> {
-        throw e;
-      },
-      [Symbol.asyncIterator](): AsyncGenerator<any, void, unknown> {
-        // tslint:disable-next-line no-invalid-this
-        return this;
-      },
+  ): ReadableStream<any> {
+    if (!isSqlQuery(query)) {
+      throw new Error('Expected query to be an SQLQuery');
+    }
+    const pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
+    const highWaterMark = getStreamHighWaterMark(options);
+    const {text, values} = query.format(bqFormat);
+    let job: Job;
+    let currentPage: QueryResultsOptions = {
+      ...this._options,
+      autoPaginate: false,
+      maxResults: pageSize,
     };
-  }
-
-  queryNodeStream(
-    query: SQLQuery,
-    options: BigQueryStreamOptions,
-    createQueryJob: CreateQueryJob,
-  ): Readable {
-    const getFirstPage = async () =>
-      await this._getFirstPage(query, options, createQueryJob);
-    return new BigQueryResultsStream(getFirstPage);
+    let isCancelled = false;
+    return new ReadableStream(
+      {
+        async start() {
+          job = await handleError(
+            async () => await createQueryJob({query: text, params: values}),
+            text,
+          );
+        },
+        async pull(controller) {
+          const results = await handleError(
+            async () => await job.getQueryResults(currentPage),
+            text,
+          );
+          if (isCancelled) return;
+          const records = results[0];
+          if (records.length) {
+            if (options.emitBatches) {
+              controller.enqueue(records);
+            } else {
+              for (const record of records) {
+                controller.enqueue(record);
+              }
+            }
+          }
+          const nextPage = results[1];
+          if (nextPage) {
+            currentPage = nextPage;
+          } else {
+            controller.close();
+          }
+        },
+        cancel() {
+          isCancelled = true;
+        },
+      },
+      {
+        highWaterMark,
+      },
+    );
   }
 }
 

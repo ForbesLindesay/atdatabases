@@ -67,12 +67,12 @@ jobs:
             packages/pg-schema-print-types/lib
             packages/pg-test/lib
             packages/pg-typed/lib
-            packages/push-to-async-iterable/lib
             packages/queue/lib
             packages/shared/lib
             packages/shared-print-types/lib
             packages/split-sql-query/lib
             packages/sql/lib
+            packages/sql-commenter/lib
             packages/sqlite/lib
             packages/sqlite-sync/lib
             packages/validate-unicode/lib
@@ -110,12 +110,12 @@ jobs:
             packages/pg-schema-print-types/.last_build
             packages/pg-test/.last_build
             packages/pg-typed/.last_build
-            packages/push-to-async-iterable/.last_build
             packages/queue/.last_build
             packages/shared/.last_build
             packages/shared-print-types/.last_build
             packages/split-sql-query/.last_build
             packages/sql/.last_build
+            packages/sql-commenter/.last_build
             packages/sqlite/.last_build
             packages/sqlite-sync/.last_build
             packages/validate-unicode/.last_build
@@ -138,10 +138,10 @@ jobs:
             'packages/pg-errors/src', 'packages/pg-migrations/src',
             'packages/pg-schema-cli/src', 'packages/pg-schema-introspect/src',
             'packages/pg-schema-print-types/src', 'packages/pg-test/src',
-            'packages/pg-typed/src', 'packages/push-to-async-iterable/src',
-            'packages/queue/src', 'packages/shared/src',
-            'packages/shared-print-types/src', 'packages/split-sql-query/src',
-            'packages/sql/src', 'packages/sqlite/src',
+            'packages/pg-typed/src', 'packages/queue/src',
+            'packages/shared/src', 'packages/shared-print-types/src',
+            'packages/split-sql-query/src', 'packages/sql/src',
+            'packages/sql-commenter/src', 'packages/sqlite/src',
             'packages/sqlite-sync/src', 'packages/validate-unicode/src',
             'packages/websql/src', 'packages/websql-core/src',
             'packages/with-container/src') }}

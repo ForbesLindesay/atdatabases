@@ -8,17 +8,15 @@ import {
   executeAndReturnAll,
   executeAndReturnLast,
   queryInternal,
+  queryStreamInternal,
   txInternal,
 } from './utils';
 import {Lock, createLock} from '@databases/lock';
+import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
   TDriver extends Driver<infer TTransactionOptions, any>
     ? TTransactionOptions
-    : unknown;
-type QueryStreamOptions<TDriver extends Driver<any, any>> =
-  TDriver extends Driver<any, infer TQueryStreamOptions>
-    ? TQueryStreamOptions
     : unknown;
 
 export default class BaseConnection<
@@ -112,20 +110,19 @@ export default class BaseConnection<
     await fn();
   }
 
-  async *queryStream(
+  queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): AsyncGenerator<any, void, unknown> {
+  ): ReadableStream<any> {
     assertSql(query);
     this._throwIfDisposed();
-    await this._lock.acquireLock();
-    try {
-      for await (const record of this._driver.queryStream(query, options)) {
-        yield record;
-      }
-    } finally {
-      this._lock.releaseLock();
-    }
+    return queryStreamInternal(
+      this._driver,
+      this._factories,
+      this._lock,
+      query,
+      options,
+    );
   }
 
   async dispose() {

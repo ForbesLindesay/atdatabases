@@ -1,4 +1,5 @@
 import type {SQLQuery} from '@databases/sql';
+import StreamSource from './types/StreamSource';
 
 export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
   /**
@@ -20,8 +21,9 @@ export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
   executeAndReturnLast(queries: SQLQuery[]): Promise<any[]>;
   queryStream(
     query: SQLQuery,
+    onClose: (canReuse: boolean) => void,
     options: TQueryStreamOptions | undefined,
-  ): AsyncGenerator<any, void, unknown>;
+  ): StreamSource;
 
   shouldRetryTransactionFailure(
     options: TTransactionOptions | undefined,

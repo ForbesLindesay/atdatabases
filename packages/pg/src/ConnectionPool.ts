@@ -1,9 +1,8 @@
 import {BaseConnectionPool, Factory, PoolOptions} from '@databases/shared';
-import sql, {SQLQuery} from '@databases/sql';
+import sql from '@databases/sql';
 import {escapePostgresIdentifier} from '@databases/escape-identifier';
 import Connection from './Connection';
 import Transaction from './Transaction';
-import {PassThrough, Readable} from 'stream';
 import PgClient from './types/PgClient';
 import {ConnectionPool as IConnectionPool} from './types/Queryable';
 import TypeOverrides, {
@@ -16,6 +15,7 @@ import PgDriver from './PgDriver';
 import createConnectionSource, {PgOptions} from './ConnectionSource';
 import definePrecondition from './definePrecondition';
 import {SQLErrorCode} from '@databases/pg-errors';
+import {DEFAULT_BATCH_SIZE} from './types/QueryStreamOptions';
 
 const factories: Factory<PgDriver, Connection, Transaction> = {
   createTransaction(driver, transactionParentContext) {
@@ -23,6 +23,11 @@ const factories: Factory<PgDriver, Connection, Transaction> = {
   },
   createConnection(driver) {
     return new Connection(driver, factories);
+  },
+  getStreamHighWaterMark(options) {
+    return (
+      options?.highWaterMark ?? (options?.batchSize ?? DEFAULT_BATCH_SIZE) * 2
+    );
   },
 };
 
@@ -190,43 +195,4 @@ export default class ConnectionPool
   }
   public readonly parseComposite = parseComposite;
   public readonly parseArray = parseArray;
-
-  queryNodeStream(
-    query: SQLQuery,
-    options: {highWaterMark?: number} = {},
-  ): Readable {
-    this._throwIfDisposed();
-    const stream = new PassThrough({
-      objectMode: true,
-    });
-    this._pool
-      .getConnection()
-      .then(async (driver) => {
-        let released = false;
-        const connectionStream = driver.connection.queryNodeStream(
-          query,
-          options,
-        );
-        connectionStream.pipe(stream);
-        connectionStream.on('error', () => {
-          if (!released) {
-            released = true;
-            driver.dispose();
-          }
-          stream.emit('error', stream);
-        });
-        connectionStream.on('close', () => {
-          if (!released) {
-            released = true;
-            driver.release();
-          }
-          stream.emit('close');
-        });
-        stream.on('close', () => {
-          connectionStream.destroy();
-        });
-      })
-      .catch((ex) => stream.emit('error', ex));
-    return stream;
-  }
 }

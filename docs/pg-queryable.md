@@ -51,9 +51,9 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Queryable.queryStream(SQLQuery): AsyncIterable<any>`
+### `Queryable.queryStream(SQLQuery, options?): ReadableStream<any>`
 
-Run an SQL Query and get an async iterable of the results. e.g.
+Run an SQL Query and get a readable stream of the results. e.g.
 
 ```js
 for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {
@@ -61,17 +61,21 @@ for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {
 }
 ```
 
-### `Queryable.queryNodeStream(SQLQuery): ReadableStream`
-
-Run an SQL Query and get a node.js readable stream of the results. e.g.
+You can pass `{emitBatches: true}` to get each batch of records as an array, which can be more efficient than processing one record at a time:
 
 ```js
-const Stringifier = require('newline-json').Stringifier;
-
-db.queryNodeStream(sql`SELECT * FROM massive_table`)
-  .pipe(new Stringifier())
-  .pipe(process.stdout);
+for await (const batch of db.queryStream(sql`SELECT * FROM massive_table`, {
+  emitBatches: true,
+})) {
+  console.log(batch); // an array of records
+}
 ```
+
+#### Options
+
+- `batchSize` - the number of records to fetch in each round trip to the database (defaults to `128`)
+- `highWaterMark` - the number of records to buffer before pausing the stream to wait for the consumer to catch up (defaults to `2 * batchSize`, or `2` if `emitBatches` is `true`)
+- `emitBatches` - emit each batch as an array of records, rather than emitting individual records (defaults to `false`)
 
 ### `Queryable.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`
 

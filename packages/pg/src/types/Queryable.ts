@@ -1,9 +1,8 @@
-import {Readable} from 'stream';
 import {QueryableType} from '@databases/shared';
 import {SQL, SQLQuery} from '@databases/sql';
-import AbortSignal from './AbortSignal';
 import TransactionOptions from './TransactionOptions';
 import AdvisoryLockKey from './AdvisoryLockKey';
+import QueryStreamOptions from './QueryStreamOptions';
 
 export default interface Queryable {
   readonly type: QueryableType;
@@ -12,15 +11,12 @@ export default interface Queryable {
   query(query: SQLQuery[]): Promise<any[][]>;
   queryStream(
     query: SQLQuery,
-    {batchSize, signal}: {batchSize?: number; signal?: AbortSignal},
-  ): AsyncIterable<any>;
-  queryNodeStream(
+    options: QueryStreamOptions & {readonly emitBatches: true},
+  ): ReadableStream<any[]>;
+  queryStream(
     query: SQLQuery,
-    options?: {
-      highWaterMark?: number;
-      batchSize?: number;
-    },
-  ): Readable;
+    options?: QueryStreamOptions,
+  ): ReadableStream<any>;
   task<T>(fn: (connection: Connection | Transaction) => Promise<T>): Promise<T>;
   tx<T>(
     fn: (connection: Transaction) => Promise<T>,

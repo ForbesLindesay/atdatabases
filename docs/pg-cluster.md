@@ -38,9 +38,9 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Cluster.queryStream(SQLQuery): AsyncIterable<any>`
+### `Cluster.queryStream(SQLQuery, options?): ReadableStream<any>`
 
-Run an SQL Query and get an async iterable of the results. e.g.
+Run an SQL Query and get a readable stream of the results. e.g.
 
 ```js
 for await (const record of cluster.queryStream(
@@ -52,20 +52,7 @@ for await (const record of cluster.queryStream(
 
 Write queries are executed in the primary connection, and read-only queries are executed in the replica connections.
 
-### `Cluster.queryNodeStream(SQLQuery): ReadableStream`
-
-Run an SQL Query and get a node.js readable stream of the results. e.g.
-
-```js
-const Stringifier = require('newline-json').Stringifier;
-
-cluster
-  .queryNodeStream(sql`SELECT * FROM massive_table`)
-  .pipe(new Stringifier())
-  .pipe(process.stdout);
-```
-
-Write queries are executed in the primary connection, and read-only queries are executed in the replica connections.
+See [`Queryable.queryStream`](pg-queryable.md) for more details and examples.
 
 ### `Cluster.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`
 

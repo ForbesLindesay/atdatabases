@@ -12,6 +12,7 @@
     "skipLibCheck": true,
     "jsx": "preserve",
     "lib": ["es2020", "dom"],
-    "pretty": true
+    "pretty": true,
+    "types": ["node", "jest"]
   }
 }

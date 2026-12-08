@@ -1,8 +1,9 @@
+import {Readable} from 'stream';
 import connect, {sql} from '..';
 
 jest.setTimeout(30000);
 
-const db = connect();
+const db = connect({poolSize: 1});
 
 afterAll(async () => {
   await db.dispose();
@@ -33,9 +34,12 @@ beforeAll(async () => {
 test('node streaming', async () => {
   const results = await new Promise<any[]>((resolve, reject) => {
     const results: number[] = [];
-    db.queryNodeStream(sql`SELECT * FROM streaming_test_values`, {
-      highWaterMark: 1,
-    })
+    Readable.fromWeb(
+      db.queryStream(sql`SELECT * FROM streaming_test_values`, {
+        highWaterMark: 1,
+      }) as any,
+      {objectMode: true},
+    )
       .on('data', (data) => results.push(data.id))
       .on('error', reject)
       .on('end', () => resolve(results));
@@ -44,14 +48,15 @@ test('node streaming', async () => {
 });
 
 test('await streaming', async () => {
-  const results: number[] = [];
-  for await (const {id} of db.queryStream(
-    sql`SELECT * FROM streaming_test_values`,
-    {
-      highWaterMark: 1,
-    },
-  )) {
-    results.push(id);
+  for (const highWaterMark of [0, 1, 10, 100, 1_000, 100_000]) {
+    const results: number[] = [];
+    // tslint:disable-next-line
+    for await (const {id} of db.queryStream(
+      sql`SELECT * FROM streaming_test_values`,
+      {highWaterMark},
+    )) {
+      results.push(id);
+    }
+    expect(results).toEqual(allValues);
   }
-  expect(results).toEqual(allValues);
 });

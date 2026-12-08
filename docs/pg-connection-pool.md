@@ -64,10 +64,8 @@ Dispose the connection pool. Once this is called, any subsequent queries will fa
 
 This is a shorthand for getting a connection, and then calling `.query` on the connection. See [`Connection.query`](pg-connection.md) for details.
 
-### `ConnectionPool.queryStream(SQLQuery): AsyncIterable<any>`
+### `ConnectionPool.queryStream(SQLQuery, options?): ReadableStream<any>`
 
-This is a shorthand for getting a connection, and then calling `.queryStream` on the connection. See [`Connection.queryStream`](pg-connection.md) for details.
+This is a shorthand for getting a connection, and then calling `.queryStream` on the connection.
 
-### `ConnectionPool.queryNodeStream(SQLQuery): ReadableStream`
-
-This is a shorthand for getting a connection, and then calling `.queryNodeStream` on the connection. See [`Connection.queryNodeStream`](pg-connection.md) for details.
+See [`Queryable.queryStream`](pg-queryable.md) for more details and examples.
