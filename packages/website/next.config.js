@@ -1,8 +1,6 @@
 // See https://github.com/vercel/next.js/issues/22813
 module.exports = {
-  future: {
-    webpack5: true,
-  },
+  output: 'export',
   webpack: (config, {isServer, dev}) => {
     // config.module.rules = config.module.rules.map((rule) => {
     //   if (rule.use?.loader && rule.use.loader === 'next-babel-loader') {
