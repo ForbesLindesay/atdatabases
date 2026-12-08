@@ -37,3 +37,4 @@ website/build
 # Local Netlify folder
 .netlify
 *.tgz
+tsconfig.tsbuildinfo
