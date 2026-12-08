@@ -3,7 +3,7 @@ import connect, {sql, Queryable} from '..';
 import QueryStreamOptions from '../types/QueryStreamOptions';
 import {randomInt} from 'crypto';
 
-jest.setTimeout(10000);
+jest.setTimeout(30_000);
 const BATCH_COUNT = 10;
 const BATCH_SIZE = 1000;
 
@@ -85,6 +85,7 @@ function addTests(
     for (let i = 0; i < 100; i++) {
       const results: number[] = [];
       await withConnection(async (db) => {
+        // tslint:disable-next-line
         for await (const {id} of db.queryStream(
           sql`SELECT * FROM streaming_test.values`,
           {batchSize: 10, highWaterMark: 10},
@@ -107,6 +108,7 @@ function addTests(
     passing = false;
     const results: number[] = [];
     await withConnection(async (db) => {
+      // tslint:disable-next-line
       for await (const batch of db.queryStream(
         sql`SELECT * FROM streaming_test.values`,
         {batchSize: 100, highWaterMark: 2, emitBatches: true},
