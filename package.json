@@ -41,15 +41,15 @@
       {
         "displayName": "pg",
         "testRegex": "/__tests__/.+\\.test\\.pg\\.(tsx?)$",
-        "globalSetup": "./packages/pg-test/jest/globalSetup",
-        "globalTeardown": "./packages/pg-test/jest/globalTeardown",
+        "globalSetup": "./packages/pg-test/lib/jest/globalSetup.js",
+        "globalTeardown": "./packages/pg-test/lib/jest/globalTeardown.js",
         "preset": "ts-jest"
       },
       {
         "displayName": "mysql",
         "testRegex": "/__tests__/.+\\.test\\.mysql\\.(tsx?)$",
-        "globalSetup": "./packages/mysql-test/jest/globalSetup",
-        "globalTeardown": "./packages/mysql-test/jest/globalTeardown",
+        "globalSetup": "./packages/mysql-test/lib/jest/globalSetup.js",
+        "globalTeardown": "./packages/mysql-test/lib/jest/globalTeardown.js",
         "preset": "ts-jest"
       },
       {
