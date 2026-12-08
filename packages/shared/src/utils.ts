@@ -11,7 +11,7 @@ import {
 import StreamSource from './types/StreamSource';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
-export function assertSql(query: SQLQuery | SQLQuery[]) {
+export function assertSql(query: SQLQuery | SQLQuery[]): void {
   if (Array.isArray(query)) {
     for (const q of query) {
       if (!isSqlQuery(q)) {

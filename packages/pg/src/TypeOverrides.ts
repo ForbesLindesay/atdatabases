@@ -87,7 +87,9 @@ export default class TypeOverrides {
     this._complexOverrides = config.overrides;
   }
 
-  async prepareOverrides(resolveTypeID: (typeName: string) => Promise<number>) {
+  async prepareOverrides(
+    resolveTypeID: (typeName: string) => Promise<number>,
+  ): Promise<void> {
     let overrides: TypeOverridesMap | TypeOverridesObject | undefined;
     if (typeof this._complexOverrides === 'function') {
       overrides = await this._complexOverrides({

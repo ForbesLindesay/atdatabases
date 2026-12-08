@@ -1,6 +1,6 @@
 import {DataType} from '@databases/mysql-schema-introspect';
 
-const DefaultTypeScriptMapping = new Map<DataType, string>([
+const DefaultTypeScriptMapping: ReadonlyMap<DataType, string> = new Map([
   [DataType.bigint, `(string | number | BigInt)`],
   // [DataType.binary, `unknown`],
   // [DataType.bit, `unknown`],

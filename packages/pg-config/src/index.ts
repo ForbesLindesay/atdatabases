@@ -18,8 +18,8 @@ function parseResult(result: null | {config: unknown}): PgConfig {
   return PgConfigSchema.parse(result ? result.config : {});
 }
 
-export const DEFAULT_CONFIG = PgConfigSchema.parse({});
-export default PgConfig;
+export const DEFAULT_CONFIG: PgConfig = PgConfigSchema.parse({});
+export type {PgConfig as default};
 
 export {
   PgTypesDomainTypeMode,

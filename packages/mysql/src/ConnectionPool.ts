@@ -1,5 +1,5 @@
 import {BaseConnectionPool, Factory, PoolOptions} from '@databases/shared';
-import sql from '@databases/sql';
+import sql, {SQL} from '@databases/sql';
 import {createConnection} from 'mysql2/promise';
 import Connection from './Connection';
 import Transaction from './Transaction';
@@ -98,7 +98,7 @@ export default class ConnectionPool
   extends BaseConnectionPool<Connection, Transaction, MySqlDriver>
   implements IConnectionPool
 {
-  public readonly sql = sql;
+  public readonly sql: SQL = sql;
   constructor(
     srcConfig: MySqlConnectionOptions,
     poolOptions: Omit<

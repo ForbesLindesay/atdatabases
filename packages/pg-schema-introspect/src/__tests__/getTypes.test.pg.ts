@@ -292,7 +292,7 @@ test('get built in types', async () => {
     ``,
     `import DataTypeID from '@databases/pg-data-type-id';`,
     ``,
-    `const DefaultTypeScriptMapping = new Map([`,
+    `const DefaultTypeScriptMapping: ReadonlyMap<DataTypeID, string> = new Map([`,
     ...typeMappingLines.sort(),
     `]);`,
     ``,

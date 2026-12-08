@@ -14,30 +14,30 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
   ): PgConfig['types'][Literal<TKey>] {
     return (this._config as any)[key] ?? DEFAULT_CONFIG.types[key];
   }
-  public getSchemaJsonFileName() {
+  public getSchemaJsonFileName(): PgConfig['types']['schemaJsonFileName'] {
     if (this._config.schemaJsonFileName !== undefined) {
       return this._config.schemaJsonFileName;
     } else {
       return DEFAULT_CONFIG.types.schemaJsonFileName;
     }
   }
-  public get domainTypeMode() {
+  public get domainTypeMode(): PgConfig['types']['domainTypeMode'] {
     return this._v('domainTypeMode');
   }
-  public get enumTypeMode() {
+  public get enumTypeMode(): PgConfig['types']['enumTypeMode'] {
     return this._v('enumTypeMode');
   }
-  public get primaryKeyTypeMode() {
+  public get primaryKeyTypeMode(): PgConfig['types']['primaryKeyTypeMode'] {
     return this._v('primaryKeyTypeMode');
   }
 
-  public get columnTypeOverrides() {
+  public get columnTypeOverrides(): PgConfig['types']['columnTypeOverrides'] {
     return this._v('columnTypeOverrides');
   }
-  public get typeOverrides() {
+  public get typeOverrides(): PgConfig['types']['typeOverrides'] {
     return this._v('typeOverrides');
   }
-  public get requireExplicitDefaults() {
+  public get requireExplicitDefaults(): PgConfig['types']['requireExplicitDefaults'] {
     return this._v('requireExplicitDefaults');
   }
 
@@ -118,7 +118,7 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
         }
     }
   }
-  getTemplateValues(id: TypeID): any {
+  getTemplateValues(id: TypeID): Record<string, string> {
     switch (id.type) {
       case 'schema':
       case 'serializeValue':

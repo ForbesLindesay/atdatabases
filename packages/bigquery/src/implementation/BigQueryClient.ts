@@ -1,4 +1,4 @@
-import sql, {SQLQuery} from '@databases/sql';
+import sql, {SQLQuery, SQL} from '@databases/sql';
 import {BigQuery} from '@google-cloud/bigquery';
 import BigQueryClient from '../types/BigQueryClient';
 import BigQueryDriver from './BigQueryDriver';
@@ -7,7 +7,7 @@ import BigQueryDataset from '../types/BigQueryDataset';
 import BigQueryStreamOptions from '../types/BigQueryStreamOptions';
 
 export default class BigQueryClientImplementation implements BigQueryClient {
-  public readonly sql = sql;
+  public readonly sql: SQL = sql;
   private readonly _client: BigQuery;
   private readonly _driver: BigQueryDriver;
   constructor(client: BigQuery, driver: BigQueryDriver) {

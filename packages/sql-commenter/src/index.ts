@@ -92,7 +92,7 @@ function keyValueDeserialization(rawPair: string): [string, string] {
  * @throws if any value is not a string, any key is an empty string, or any
  * key contains invalid unicode (an unpaired UTF-16 surrogate).
  */
-export function serializeComment(comment: ContextComment) {
+export function serializeComment(comment: ContextComment): string {
   const content = Object.entries(comment)
     .filter(
       <A, B>(p: [A, B]): p is [A, Exclude<B, undefined>] => p[1] !== undefined,

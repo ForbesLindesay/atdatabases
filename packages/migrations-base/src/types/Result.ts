@@ -28,6 +28,6 @@ export function fail<TError>(reason: TError): {
   return {ok: false, reason};
 }
 
-const Result = {ok, fail};
+const Result: {ok: typeof ok; fail: typeof fail} = {ok, fail};
 
 export default Result;

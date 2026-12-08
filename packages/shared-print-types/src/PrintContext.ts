@@ -248,13 +248,13 @@ export default class PrintContext<TypeID> {
     return this._pushDeclaration(id, 'value', declaration);
   }
 
-  public writeFile(filename: FileName, content: string) {
+  public writeFile(filename: FileName, content: string): void {
     if (this._rawFiles.has(filename)) {
       throw new Error(`Cannot write the same file multiple times: ${filename}`);
     }
     this._rawFiles.set(filename, content);
   }
-  public getFiles() {
+  public getFiles(): {filename: FileName; content: string}[] {
     return [
       ...[...this._files.values()].map((file) => ({
         filename: file.file,

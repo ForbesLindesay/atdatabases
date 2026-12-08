@@ -4,6 +4,7 @@ import {
   getIgnoreTest,
   PrintContext,
   writeFiles,
+  FileName,
 } from '@databases/shared-print-types';
 import MySqlPrintOptions from './MySqlPrintOptions';
 import printSchemaInner from './printers/printSchema';
@@ -40,7 +41,10 @@ function getPrinter(unfilteredSchema: Schema, options: Options) {
   return context;
 }
 
-export function printSchema(schema: Schema, options: Options = {}) {
+export function printSchema(
+  schema: Schema,
+  options: Options = {},
+): {filename: FileName; content: string}[] {
   return getPrinter(schema, options).getFiles();
 }
 
@@ -48,7 +52,7 @@ export async function writeSchema(
   schema: Schema,
   directory: string,
   options: Options = {},
-) {
+): Promise<void> {
   await writeFiles({
     context: getPrinter(schema, options),
     directory,

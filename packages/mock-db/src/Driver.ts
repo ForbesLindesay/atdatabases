@@ -43,34 +43,34 @@ export default class MockDbDriver implements Driver<
     // no-op
   }
 
-  async canRecycleConnectionAfterError(_err: Error) {
+  async canRecycleConnectionAfterError(_err: Error): Promise<boolean> {
     return true;
   }
 
-  async beginTransaction(_options?: TransactionOptions) {
+  async beginTransaction(_options?: TransactionOptions): Promise<void> {
     await execute(this.client, `BEGIN TRANSACTION`);
   }
-  async commitTransaction() {
+  async commitTransaction(): Promise<void> {
     await execute(this.client, `COMMIT TRANSACTION`);
   }
-  async rollbackTransaction() {
+  async rollbackTransaction(): Promise<void> {
     await execute(this.client, `ROLLBACK TRANSACTION`);
   }
   async shouldRetryTransactionFailure(
     _transactionOptions: TransactionOptions | undefined,
     _ex: Error,
     _failureCount: number,
-  ) {
+  ): Promise<boolean> {
     return false;
   }
 
-  async createSavepoint(_savepointName: string) {
+  async createSavepoint(_savepointName: string): Promise<void> {
     throw new Error(`Savepoints are not supported by mock-db`);
   }
-  async releaseSavepoint(_savepointName: string) {
+  async releaseSavepoint(_savepointName: string): Promise<void> {
     throw new Error(`Savepoints are not supported by mock-db`);
   }
-  async rollbackToSavepoint(_savepointName: string) {
+  async rollbackToSavepoint(_savepointName: string): Promise<void> {
     throw new Error(`Savepoints are not supported by mock-db`);
   }
 

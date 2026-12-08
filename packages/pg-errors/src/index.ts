@@ -1,7 +1,8 @@
 import SQLError from './SQLError';
 import SQLErrorCode, {SQLErrorCodes} from './SQLErrorCode';
 
-export {SQLError, SQLErrorCode};
+export type {SQLError};
+export {SQLErrorCode};
 
 export function isSQLError(error: any): error is SQLError {
   return (

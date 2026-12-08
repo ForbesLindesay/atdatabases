@@ -180,7 +180,7 @@ class FieldQuery<T> {
 
     return sql`${columnName} = ${toValue(q)}`;
   }
-  static getSpecial<T>(q: T | FieldQuery<T>) {
+  static getSpecial<T>(q: T | FieldQuery<T>): SpecialFieldQuery<T> | undefined {
     if (q && q instanceof FieldQuery) {
       return q.__special;
     } else {
@@ -975,7 +975,7 @@ class Table<TRecord, TInsertParameters> {
       TRecord,
       TWhereColumns[number]
     >[];
-  }) {
+  }): Promise<void> {
     if (whereConditions.length === 0) {
       return;
     }

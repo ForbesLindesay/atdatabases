@@ -32,7 +32,7 @@ export default function createConnectionSource(
   {hosts, ssl, ...partialOptions}: PgOptions,
   handlers: EventHandlers,
   acquireLockTimeoutMilliseconds: number,
-) {
+): () => Promise<PgDriver> {
   const options = {
     ...partialOptions,
     ...hosts[0],

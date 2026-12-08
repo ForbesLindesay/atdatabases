@@ -50,14 +50,14 @@ export default class MySqlDriver implements Driver<
   onAddingToPool(
     removeFromPool: undefined | (() => void),
     idleErrorEventHandler: undefined | ((err: Error) => void),
-  ) {
+  ): void {
     this._removeFromPool = removeFromPool;
     this._idleErrorEventHandler = idleErrorEventHandler;
   }
-  onActive() {
+  onActive(): void {
     this.client.removeListener('error', this._onIdleError);
   }
-  onIdle() {
+  onIdle(): void {
     this.client.on('error', this._onIdleError);
   }
 
@@ -69,7 +69,7 @@ export default class MySqlDriver implements Driver<
     }
   }
 
-  async canRecycleConnectionAfterError(_err: Error) {
+  async canRecycleConnectionAfterError(_err: Error): Promise<boolean> {
     if (!this._canRecycleConnection) return false;
     try {
       let timeout: any | undefined;
@@ -91,7 +91,7 @@ export default class MySqlDriver implements Driver<
     }
   }
 
-  async beginTransaction(options?: TransactionOptions) {
+  async beginTransaction(options?: TransactionOptions): Promise<void> {
     const parameters = [];
     if (options) {
       if (options.readOnly) {
@@ -109,10 +109,10 @@ export default class MySqlDriver implements Driver<
       await execute(this.client, `BEGIN`);
     }
   }
-  async commitTransaction() {
+  async commitTransaction(): Promise<void> {
     await execute(this.client, `COMMIT`);
   }
-  async rollbackTransaction(err: Error) {
+  async rollbackTransaction(err: Error): Promise<void> {
     try {
       await execute(this.client, `ROLLBACK`);
     } catch (ex) {
@@ -124,17 +124,17 @@ export default class MySqlDriver implements Driver<
     _transactionOptions: TransactionOptions | undefined,
     _ex: Error,
     _failureCount: number,
-  ) {
+  ): Promise<boolean> {
     return false;
   }
 
-  async createSavepoint(savepointName: string) {
+  async createSavepoint(savepointName: string): Promise<void> {
     await execute(this.client, `SAVEPOINT ${savepointName}`);
   }
-  async releaseSavepoint(savepointName: string) {
+  async releaseSavepoint(savepointName: string): Promise<void> {
     await execute(this.client, `RELEASE SAVEPOINT ${savepointName}`);
   }
-  async rollbackToSavepoint(savepointName: string) {
+  async rollbackToSavepoint(savepointName: string): Promise<void> {
     await execute(this.client, `ROLLBACK TO SAVEPOINT ${savepointName}`);
   }
 

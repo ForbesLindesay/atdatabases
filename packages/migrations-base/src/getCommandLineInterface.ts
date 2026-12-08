@@ -63,6 +63,16 @@ function printParameters(
   }
 }
 
+type PreparedCommand = {
+  description: string;
+  printHelp: <TMigration, TParameters>(
+    config: CommandLineInterfaceConfig<TMigration, TParameters>,
+  ) => void;
+  run: <TMigration, TParameters>(
+    config: CommandLineInterfaceConfig<TMigration, TParameters>,
+    args: string[],
+  ) => Promise<void>;
+};
 function prepareCommand(
   description: string,
   printHelp: <TMigration, TParameters>(
@@ -70,7 +80,7 @@ function prepareCommand(
   ) => void,
   parameterParser: ParameterReducer<MigrationCommandParameters>,
   command: Command<void, MigrationError>,
-) {
+): PreparedCommand {
   return {
     description,
     printHelp,
@@ -152,7 +162,7 @@ function prepareCommand(
   };
 }
 
-export const commands = {
+export const commands: Record<string, PreparedCommand> = {
   apply: prepareCommand(
     'Apply any pending migration',
     (config) => {
@@ -349,13 +359,11 @@ function printAllHelp<TMigration, TParameters>(
 
 export default function getCommandLineInterface<TMigration, TParameters>(
   config: CommandLineInterfaceConfig<TMigration, TParameters>,
-) {
-  return (argv: readonly string[]) => {
+): (argv: readonly string[]) => void {
+  return (argv) => {
     const [commandName, ...params] = argv;
     const commandMethod =
-      commandName in commands
-        ? commands[commandName as keyof typeof commands]
-        : null;
+      commandName in commands ? commands[commandName] : null;
     if (commandMethod) {
       if (params.includes('--help') || params.includes('-h')) {
         commandMethod.printHelp(config);
@@ -369,9 +377,7 @@ export default function getCommandLineInterface<TMigration, TParameters>(
     } else if (commandName === 'help') {
       const subCommand = params[0];
       const commandMethod =
-        subCommand in commands
-          ? commands[subCommand as keyof typeof commands]
-          : null;
+        subCommand in commands ? commands[subCommand] : null;
       if (commandMethod) {
         commandMethod.printHelp(config);
         process.exit(0);
