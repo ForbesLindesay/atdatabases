@@ -38,7 +38,7 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Cluster.queryStream(SQLQuery): ReadableStream<any>`
+### `Cluster.queryStream(SQLQuery, options?): ReadableStream<any>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 
@@ -51,6 +51,8 @@ for await (const record of cluster.queryStream(
 ```
 
 Write queries are executed in the primary connection, and read-only queries are executed in the replica connections.
+
+See [`Queryable.queryStream`](pg-queryable.md) for more details and examples.
 
 ### `Cluster.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`
 

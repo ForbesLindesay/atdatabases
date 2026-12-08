@@ -50,7 +50,7 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Queryable.queryStream(SQLQuery): ReadableStream<any>`
+### `Queryable.queryStream(SQLQuery, options?): ReadableStream<any>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 
@@ -59,6 +59,10 @@ for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {
   console.log(result);
 }
 ```
+
+#### Options
+
+- `highWaterMark` - the number of records to buffer before pausing the stream to wait for the consumer to catch up (defaults to `256`)
 
 ### `Queryable.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`
 

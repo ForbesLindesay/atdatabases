@@ -29,7 +29,7 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Connection.queryStream(SQLQuery): ReadableStream<any>`
+### `Connection.queryStream(SQLQuery, options?): ReadableStream<any>`
 
 Run an SQL Query and get an readable stream of the results. e.g.
 
@@ -38,6 +38,8 @@ for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {
   console.log(result);
 }
 ```
+
+See [`Queryable.queryStream`](pg-queryable.md) for more details and examples.
 
 ### `Connection.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`
 

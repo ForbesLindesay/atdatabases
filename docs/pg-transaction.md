@@ -31,7 +31,7 @@ resultA[0].a + resultB[0].b;
 // => 4
 ```
 
-### `Transaction.queryStream(SQLQuery): ReadableStream<any>`
+### `Transaction.queryStream(SQLQuery, options?): ReadableStream<any>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 
@@ -40,6 +40,8 @@ for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {
   console.log(result);
 }
 ```
+
+See [`Queryable.queryStream`](pg-queryable.md) for more details and examples.
 
 ### `Transaction.tx<T>(fn: (tx: Transaction) => Promise<T>, options?): Promise<T>`
 
@@ -67,7 +69,6 @@ This method exists to mimic the API in `ConnectionPool.task`. It does not alloca
 ### `Transaction.addPostCommitStep(fn): Promise<void>`
 
 Queue `fn` to be called after the top-level transaction is successfully committed. If this transaction is nested inside another transaction, `fn` will not be called until the outer most transaction has been committed. This can be used to clear caches after updating values.
-
 
 ### `Transaction.advisoryTxLock(key): Promise<void>`
 
