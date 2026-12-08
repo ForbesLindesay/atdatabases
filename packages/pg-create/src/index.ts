@@ -78,7 +78,7 @@ async function whenStarted<T>(fn: () => Promise<T>): Promise<T> {
 
 export default async function run(
   dbConnection: string | undefined = process.env.DATABASE_URL,
-) {
+): Promise<void> {
   if (!dbConnection) {
     console.warn(
       'You must set the DATABASE_URL envrionemnt variable in .env for databases to create the database.',

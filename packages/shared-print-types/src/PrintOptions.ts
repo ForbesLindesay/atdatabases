@@ -6,7 +6,7 @@ import IdentifierName from './IdentifierName';
 
 function parseTemplate(str: string) {
   const variables = [];
-  const result: ((values: any) => string)[] = [];
+  const result: ((values: Record<string, string>) => string)[] = [];
   let inVariables = false;
   for (const part of str.split('{{')) {
     if (inVariables) {
@@ -60,14 +60,15 @@ function parseTemplate(str: string) {
   }
   return {
     variables,
-    applyTemplate: (value: any) => result.map((r) => r(value)).join(''),
+    applyTemplate: (value: Record<string, string>) =>
+      result.map((r) => r(value)).join(''),
   };
 }
 
 export default interface PrintOptions<TypeID> {
   getExportPriority(id: TypeID): number;
 
-  getTemplateValues(id: TypeID): any;
+  getTemplateValues(id: TypeID): Record<string, string>;
   getExportNameTemplate(id: TypeID): string;
   getFilenameTemplate(id: TypeID): string;
 }

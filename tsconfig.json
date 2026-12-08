@@ -3,6 +3,8 @@
     "target": "es2019",
     "module": "commonjs",
     "declaration": true,
+    "isolatedDeclarations": true,
+    "isolatedModules": true,
     "sourceMap": true,
     "strict": true,
     "noUnusedLocals": true,

@@ -2,62 +2,65 @@
  * This file handles 33.14 from https://www.postgresql.org/docs/13/libpq-envars.html
  */
 
-const EnvironmentVariables = new Map([
-  ['PGHOST', 'host'],
+import type Configuration from './Configuration';
 
-  ['PGHOSTADDR', 'hostaddr'],
+const EnvironmentVariables: [envVar: string, configKey: keyof Configuration][] =
+  [
+    ['PGHOST', 'host'],
 
-  ['PGPORT', 'port'],
+    ['PGHOSTADDR', 'hostaddr'],
 
-  ['PGDATABASE', 'dbname'],
+    ['PGPORT', 'port'],
 
-  ['PGUSER', 'user'],
+    ['PGDATABASE', 'dbname'],
 
-  ['PGPASSWORD', 'password'],
+    ['PGUSER', 'user'],
 
-  ['PGPASSFILE', 'passfile'],
+    ['PGPASSWORD', 'password'],
 
-  ['PGCHANNELBINDING', 'channel_binding'],
+    ['PGPASSFILE', 'passfile'],
 
-  ['PGSERVICE', 'service'],
+    ['PGCHANNELBINDING', 'channel_binding'],
 
-  // PGSERVICEFILE specifies the name of the per-user connection service file. If not set, it defaults to ~/.pg_service.conf (see Section 33.16).
+    ['PGSERVICE', 'service'],
 
-  ['PGOPTIONS', 'options'],
+    // PGSERVICEFILE specifies the name of the per-user connection service file. If not set, it defaults to ~/.pg_service.conf (see Section 33.16).
 
-  ['PGAPPNAME', 'application_name'],
+    ['PGOPTIONS', 'options'],
 
-  // This environment variable is deprecated in favor of the PGSSLMODE variable; setting both variables suppresses the effect of this one.
-  // ['PGREQUIRESSL', 'requiressl'],
+    ['PGAPPNAME', 'application_name'],
 
-  ['PGSSLMODE', 'sslmode'],
+    // This environment variable is deprecated in favor of the PGSSLMODE variable; setting both variables suppresses the effect of this one.
+    // ['PGREQUIRESSL', 'requiressl'],
 
-  ['PGSSLCOMPRESSION', 'sslcompression'],
+    ['PGSSLMODE', 'sslmode'],
 
-  ['PGSSLCERT', 'sslcert'],
+    ['PGSSLCOMPRESSION', 'sslcompression'],
 
-  ['PGSSLKEY', 'sslkey'],
+    ['PGSSLCERT', 'sslcert'],
 
-  ['PGSSLROOTCERT', 'sslrootcert'],
+    ['PGSSLKEY', 'sslkey'],
 
-  ['PGSSLCRL', 'sslcrl'],
+    ['PGSSLROOTCERT', 'sslrootcert'],
 
-  ['PGREQUIREPEER', 'requirepeer'],
+    ['PGSSLCRL', 'sslcrl'],
 
-  ['PGSSLMINPROTOCOLVERSION', 'ssl_min_protocol_version'],
+    ['PGREQUIREPEER', 'requirepeer'],
 
-  ['PGSSLMAXPROTOCOLVERSION', 'ssl_min_protocol_version'],
+    ['PGSSLMINPROTOCOLVERSION', 'ssl_min_protocol_version'],
 
-  ['PGGSSENCMODE', 'gssencmode'],
+    ['PGSSLMAXPROTOCOLVERSION', 'ssl_min_protocol_version'],
 
-  ['PGKRBSRVNAME', 'krbsrvname'],
+    ['PGGSSENCMODE', 'gssencmode'],
 
-  ['PGGSSLIB', 'gsslib'],
+    ['PGKRBSRVNAME', 'krbsrvname'],
 
-  ['PGCONNECT_TIMEOUT', 'connect_timeout'],
+    ['PGGSSLIB', 'gsslib'],
 
-  ['PGCLIENTENCODING', 'client_encoding'],
+    ['PGCONNECT_TIMEOUT', 'connect_timeout'],
 
-  ['PGTARGETSESSIONATTRS', 'target_session_attrs'],
-] as const);
+    ['PGCLIENTENCODING', 'client_encoding'],
+
+    ['PGTARGETSESSIONATTRS', 'target_session_attrs'],
+  ];
 export default EnvironmentVariables;

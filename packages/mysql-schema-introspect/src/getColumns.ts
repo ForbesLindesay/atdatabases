@@ -1,12 +1,25 @@
 import * as t from 'funtypes';
 import {Queryable, sql} from '@databases/mysql';
-import getColumnType, {ColumnTypeSchema} from './getColumnType';
+import getColumnType, {ColumnType, ColumnTypeSchema} from './getColumnType';
 import {TableQuery, tableQuery} from './getTables';
 
 export interface ColumnQuery extends Omit<TableQuery, 'type'> {
   columnName?: string;
 }
-const ColumnSchema = t.Object({
+export interface Column {
+  schemaName: string;
+  tableName: string;
+  columnName: string;
+  ordinalPosition: number;
+
+  isPrimaryKey: boolean;
+  isNullable: boolean;
+  default: string | null;
+  type: ColumnType;
+
+  comment: string;
+}
+const ColumnSchema: t.Runtype<Column> = t.Object({
   schemaName: t.String,
   tableName: t.String,
   columnName: t.String,
@@ -19,7 +32,6 @@ const ColumnSchema = t.Object({
 
   comment: t.String,
 });
-export type Column = t.Static<typeof ColumnSchema>;
 export default async function getColumns(
   connection: Queryable,
   query: ColumnQuery,

@@ -4,7 +4,8 @@ import getColumns, {Column} from './getColumns';
 import getConstraints, {Constraint} from './getConstraints';
 import getTables, {Table} from './getTables';
 
-export {connect, Queryable, ConnectionPool, sql};
+export {connect, sql};
+export type {Queryable, ConnectionPool};
 
 export interface SchemaQuery {
   schemaName?: string;

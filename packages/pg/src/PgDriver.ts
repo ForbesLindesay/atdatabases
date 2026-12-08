@@ -85,15 +85,15 @@ export default class PgDriver implements Driver<
   onAddingToPool(
     removeFromPool: undefined | (() => void),
     idleErrorEventHandler: undefined | ((err: Error) => void),
-  ) {
+  ): void {
     this._removeFromPool = removeFromPool;
     this._idleErrorEventHandler = idleErrorEventHandler;
   }
 
-  onActive() {
+  onActive(): void {
     this._isIdle = false;
   }
-  onIdle() {
+  onIdle(): void {
     this._isIdle = true;
   }
 
@@ -112,11 +112,11 @@ export default class PgDriver implements Driver<
     return await this._disposed;
   }
 
-  async canRecycleConnectionAfterError(_err: Error) {
+  async canRecycleConnectionAfterError(_err: Error): Promise<boolean> {
     return this._canRecycleConnection;
   }
 
-  async beginTransaction(options?: TransactionOptions) {
+  async beginTransaction(options?: TransactionOptions): Promise<void> {
     try {
       this._throwPendingIdleError();
       const parameters = [];
@@ -165,7 +165,7 @@ export default class PgDriver implements Driver<
       throw ex;
     }
   }
-  async commitTransaction() {
+  async commitTransaction(): Promise<void> {
     try {
       this._throwPendingIdleError();
       await execute(this.client, `COMMIT`);
@@ -182,7 +182,7 @@ export default class PgDriver implements Driver<
       throw err;
     }
   }
-  async rollbackTransaction(err: Error) {
+  async rollbackTransaction(err: Error): Promise<void> {
     try {
       this._throwPendingIdleError();
       await execute(this.client, `ROLLBACK`);
@@ -195,7 +195,7 @@ export default class PgDriver implements Driver<
     transactionOptions: TransactionOptions | undefined,
     ex: Error,
     failureCount: number,
-  ) {
+  ): Promise<boolean> {
     const retrySerializationFailuresCount = !transactionOptions
       ? 0
       : transactionOptions.retrySerializationFailures === true
@@ -217,7 +217,7 @@ export default class PgDriver implements Driver<
     return false;
   }
 
-  async createSavepoint(savepointName: string) {
+  async createSavepoint(savepointName: string): Promise<void> {
     try {
       this._throwPendingIdleError();
       await execute(this.client, `SAVEPOINT ${savepointName}`);
@@ -226,7 +226,7 @@ export default class PgDriver implements Driver<
       throw ex;
     }
   }
-  async releaseSavepoint(savepointName: string) {
+  async releaseSavepoint(savepointName: string): Promise<void> {
     try {
       this._throwPendingIdleError();
       await execute(this.client, `RELEASE SAVEPOINT ${savepointName}`);
@@ -235,7 +235,7 @@ export default class PgDriver implements Driver<
       throw ex;
     }
   }
-  async rollbackToSavepoint(savepointName: string) {
+  async rollbackToSavepoint(savepointName: string): Promise<void> {
     try {
       this._throwPendingIdleError();
       await execute(this.client, `ROLLBACK TO SAVEPOINT ${savepointName}`);

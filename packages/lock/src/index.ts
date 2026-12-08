@@ -205,7 +205,7 @@ export function createLock(timeoutMilliseconds?: number): Lock {
 /**
  * @deprecated use createLock
  */
-export const getLock = createLock;
+export const getLock: typeof createLock = createLock;
 
 function createLockForKey<TKey>(
   timeoutMilliseconds: number | undefined,
@@ -325,4 +325,4 @@ export function createLocksByKey<TKey = string>(
 /**
  * @deprecated use createLocksByKey
  */
-export const getLocksByKey = createLocksByKey;
+export const getLocksByKey: typeof createLocksByKey = createLocksByKey;

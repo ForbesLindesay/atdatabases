@@ -7,7 +7,8 @@ import getSchemaName from './getSchemaName';
 import getSearchPath from './getSearchPath';
 import getTypes, {Type} from './getTypes';
 
-export {connect, Queryable, ConnectionPool, sql};
+export {connect, sql};
+export type {Queryable, ConnectionPool};
 export interface SchemaQuery {
   schemaID?: number;
   schemaName?: string;

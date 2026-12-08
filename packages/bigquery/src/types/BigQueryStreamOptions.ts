@@ -20,7 +20,7 @@ export default interface BigQueryStreamOptions {
    */
   readonly emitBatches?: boolean;
 }
-export function getStreamHighWaterMark(options: BigQueryStreamOptions) {
+export function getStreamHighWaterMark(options: BigQueryStreamOptions): number {
   return (
     options.highWaterMark ??
     (options.emitBatches ? 2 : (options.pageSize ?? DEFAULT_PAGE_SIZE) * 2)

@@ -10,13 +10,15 @@ async function formatResult(src, filename) {
 (async () => {
   const result = [];
   result.push(`export enum SQLErrorCode {`);
-  Object.keys(errorCodes).forEach(name => {
+  Object.keys(errorCodes).forEach((name) => {
     result.push(`  ${name} = ${JSON.stringify(errorCodes[name])},`);
   });
   result.push(`}`);
   result.push(`export default SQLErrorCode;`);
-  result.push(`export const SQLErrorCodes = new Set([`);
-  Object.keys(errorCodes).forEach(name => {
+  result.push(
+    `export const SQLErrorCodes: ReadonlySet<SQLErrorCode> = new Set([`,
+  );
+  Object.keys(errorCodes).forEach((name) => {
     result.push(`  SQLErrorCode.${name},`);
   });
   result.push(`]);`);
@@ -25,7 +27,7 @@ async function formatResult(src, filename) {
     __dirname + '/src/SQLErrorCode.ts',
   );
   fs.writeFileSync(__dirname + '/src/SQLErrorCode.ts', src);
-})().catch(ex => {
+})().catch((ex) => {
   console.error(ex.message);
   process.exit(1);
 });

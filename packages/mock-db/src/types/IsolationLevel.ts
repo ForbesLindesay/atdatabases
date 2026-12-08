@@ -14,7 +14,7 @@ enum IsolationLevel {
 }
 export default IsolationLevel;
 
-export function isolationLevelToString(level: IsolationLevel) {
+export function isolationLevelToString(level: IsolationLevel): string {
   switch (level) {
     case IsolationLevel.READ_UNCOMMITTED:
       return 'ISOLATION LEVEL READ UNCOMMITTED';

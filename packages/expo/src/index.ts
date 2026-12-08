@@ -8,10 +8,10 @@ import {
 
 const openDatabase: websql.OpenDatabase = require('expo-sqlite').openDatabase;
 
-export type {SQLQuery};
+export type {Database, SQLQuery};
 export {sql, isSqlQuery};
 
-export default function connect(name: string) {
+export default function connect(name: string): Database {
   return new Database(
     new Promise((resolve) => {
       openDatabase(

@@ -22,7 +22,9 @@ export interface FormatConfig {
 
 const formatter = Symbol('SQL Query Formatter');
 
-const literalSeparators = new Set([
+type LiteralSeparator =
+  '' | ',' | ', ' | ' AND ' | ' OR ' | ') AND (' | ') OR (' | ';';
+const literalSeparators = new Set<LiteralSeparator>([
   '',
   ',',
   ', ',
@@ -31,9 +33,7 @@ const literalSeparators = new Set([
   ') AND (',
   ') OR (',
   ';',
-] as const);
-type LiteralSeparator =
-  typeof literalSeparators extends Set<infer T> ? T : never;
+]);
 /**
  * The representation of a SQL query. Call `compile` to turn it into a SQL
  * string with value placeholders.

@@ -61,7 +61,7 @@ export type WhereCondition<TRecord> = Partial<{
 
 export function anyOf<T>(values: {
   [Symbol.iterator](): IterableIterator<T | FieldQuery<T>>;
-}) {
+}): FieldQuery<T> {
   const valuesArray: any[] = [];
   const parts: FieldQuery<T>[] = [];
   for (const value of values) {
@@ -102,27 +102,27 @@ export function anyOf<T>(values: {
   );
 }
 
-export function not<T>(value: T | FieldQuery<T>) {
+export function not<T>(value: T | FieldQuery<T>): FieldQuery<T> {
   return new FieldQuery<T>(
     (columnName, sql, toValue) =>
       sql`NOT (${FieldQuery.query(columnName, value, sql, toValue)})`,
   );
 }
 
-export function inQueryResults(query: SQLQuery) {
+export function inQueryResults(query: SQLQuery): FieldQuery<any> {
   return new FieldQuery<any>(
     (columnName, sql) => sql`${sql.ident(columnName)} IN (${query})`,
   );
 }
 
-export function lessThan<T>(value: T) {
+export function lessThan<T>(value: T): FieldQuery<T> {
   return new FieldQuery<T>(
     (columnName, sql, toValue) =>
       sql`${sql.ident(columnName)} < ${toValue(columnName, value)}`,
   );
 }
 
-export function greaterThan<T>(value: T) {
+export function greaterThan<T>(value: T): FieldQuery<T> {
   return new FieldQuery<T>(
     (columnName, sql, toValue) =>
       sql`${sql.ident(columnName)} > ${toValue(columnName, value)}`,

@@ -2,6 +2,7 @@ import startContainer, {
   Options as WithContainerOptions,
   killOldContainers,
 } from '@databases/with-container';
+import {ChildProcess} from 'child_process';
 import {getMySqlConfigSync} from '@databases/mysql-config';
 const {createConnection} = require('mysql2');
 
@@ -40,7 +41,7 @@ export interface Options extends Omit<
 export async function waitForConnection(
   databaseURL: string,
   timeoutSeconds: number,
-) {
+): Promise<void> {
   const start = Date.now();
   const timeoutMilliseconds = timeoutSeconds * 1000;
   let lastAttempt = false;
@@ -100,7 +101,9 @@ export async function waitForConnection(
   }
 }
 
-export async function killDatabase(options: Partial<Options> = {}) {
+export async function killDatabase(
+  options: Partial<Options> = {},
+): Promise<void> {
   await killOldContainers({
     debug: DEFAULT_MYSQL_DEBUG,
     containerName: DEFAULT_CONTAINER_NAME,
@@ -108,7 +111,13 @@ export async function killDatabase(options: Partial<Options> = {}) {
   });
 }
 
-export default async function getDatabase(options: Partial<Options> = {}) {
+export default async function getDatabase(
+  options: Partial<Options> = {},
+): Promise<{
+  proc: ChildProcess;
+  databaseURL: string;
+  kill: () => Promise<void>;
+}> {
   const {
     mysqlUser,
     mysqlPassword,

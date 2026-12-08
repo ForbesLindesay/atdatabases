@@ -3,6 +3,7 @@ import startContainer, {
   killOldContainers,
 } from '@databases/with-container';
 import {getPgConfigSync} from '@databases/pg-config';
+import {ChildProcess} from 'child_process';
 import spawn = require('cross-spawn');
 
 const config = getPgConfigSync();
@@ -34,7 +35,9 @@ export interface Options extends Omit<
   pgDb: string;
 }
 
-export async function killDatabase(options: Partial<Options> = {}) {
+export async function killDatabase(
+  options: Partial<Options> = {},
+): Promise<void> {
   await killOldContainers({
     debug: DEFAULT_PG_DEBUG,
     containerName: DEFAULT_CONTAINER_NAME,
@@ -42,7 +45,13 @@ export async function killDatabase(options: Partial<Options> = {}) {
   });
 }
 
-export default async function getDatabase(options: Partial<Options> = {}) {
+export default async function getDatabase(
+  options: Partial<Options> = {},
+): Promise<{
+  proc: ChildProcess;
+  databaseURL: string;
+  kill: () => Promise<void>;
+}> {
   const {pgUser, pgDb, environment, ...rawOptions}: Options = {
     debug: DEFAULT_PG_DEBUG,
     image: DEFAULT_IMAGE,

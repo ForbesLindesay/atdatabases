@@ -7,7 +7,7 @@ import {
 } from '@databases/websql-core';
 const openDatabase: websql.OpenDatabase = require('websql');
 
-export type {SQLQuery};
+export type {Database, SQLQuery};
 export {sql, isSqlQuery};
 export const IN_MEMORY = ':memory:';
 export interface Options {
@@ -18,7 +18,7 @@ export interface Options {
 export default function connect(
   name: string = IN_MEMORY,
   options: Options = {},
-) {
+): Database {
   return new Database(
     new Promise((resolve) => {
       openDatabase(

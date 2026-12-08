@@ -1,5 +1,5 @@
 import {BaseTransaction} from '@databases/shared';
-import sql, {SQLQuery} from '@databases/sql';
+import sql, {SQL, SQLQuery} from '@databases/sql';
 import {Transaction as ITransaction} from './types/Queryable';
 import PgDriver from './PgDriver';
 import AdvisoryLockKey from './types/AdvisoryLockKey';
@@ -8,7 +8,7 @@ export default class Transaction
   extends BaseTransaction<Transaction, PgDriver>
   implements ITransaction
 {
-  public readonly sql = sql;
+  public readonly sql: SQL = sql;
   private async _advisoryLock(fn: SQLQuery, key: AdvisoryLockKey) {
     const sqlKey = Array.isArray(key) ? sql`${key[0]}, ${key[1]}` : sql`${key}`;
     const result = await this.query(sql`SELECT ${fn}(${sqlKey}) AS acquired`);

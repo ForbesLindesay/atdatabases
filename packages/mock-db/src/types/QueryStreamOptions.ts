@@ -11,6 +11,6 @@ export default interface QueryStreamOptions {
 
 export function getStreamHighWaterMark(
   options: QueryStreamOptions | undefined,
-) {
+): number {
   return options?.highWaterMark ?? 256;
 }

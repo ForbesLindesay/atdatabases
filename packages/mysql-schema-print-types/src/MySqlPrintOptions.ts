@@ -22,14 +22,14 @@ export default class MySqlPrintOptions implements PrintOptions<TypeID> {
     return this._tables.get(`${key.schemaName}.${key.tableName}`) ?? null;
   }
 
-  public get primaryKeyTypeMode() {
+  public get primaryKeyTypeMode(): MySqlConfig['types']['primaryKeyTypeMode'] {
     return this._v('primaryKeyTypeMode');
   }
 
-  public get columnTypeOverrides() {
+  public get columnTypeOverrides(): MySqlConfig['types']['columnTypeOverrides'] {
     return this._v('columnTypeOverrides');
   }
-  public get typeOverrides() {
+  public get typeOverrides(): MySqlConfig['types']['typeOverrides'] {
     return this._v('typeOverrides');
   }
 
@@ -74,7 +74,7 @@ export default class MySqlPrintOptions implements PrintOptions<TypeID> {
         return this._v('serializeValueFileName');
     }
   }
-  getTemplateValues(id: TypeID) {
+  getTemplateValues(id: TypeID): Record<string, string> {
     switch (id.type) {
       case 'schema':
       case 'serializeValue':

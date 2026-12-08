@@ -24,7 +24,7 @@ export default interface QueryStreamOptions {
 }
 export function getStreamHighWaterMark(
   options: QueryStreamOptions | undefined,
-) {
+): number {
   return (
     options?.highWaterMark ??
     (options?.emitBatches ? 2 : (options?.batchSize ?? DEFAULT_BATCH_SIZE) * 2)

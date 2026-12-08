@@ -25,13 +25,14 @@ type TransactionOptions<TDriver extends Driver<any, any>> =
 
 const returnFalse = () => false;
 
-export {PoolOptions};
+export type {PoolOptions};
 export default class BaseConnectionPool<
   TConnection extends Disposable,
   TTransaction extends Disposable,
   TDriver extends Driver<any, any>,
 > {
-  public readonly type = QueryableType.ConnectionPool;
+  public readonly type: QueryableType.ConnectionPool =
+    QueryableType.ConnectionPool;
 
   protected readonly _pool: ConnectionPool<TDriver>;
   private readonly _factories: Factory<TDriver, TConnection, TTransaction>;
@@ -47,7 +48,7 @@ export default class BaseConnectionPool<
   protected async _withDriverFromPool<TArgs extends any[], TResult>(
     fn: (driver: TDriver, ...args: TArgs) => Promise<TResult>,
     ...args: TArgs
-  ) {
+  ): Promise<TResult> {
     let releasing = false;
     const driver = await this._pool.getConnection();
     try {
@@ -74,7 +75,7 @@ export default class BaseConnectionPool<
     }
   }
 
-  protected _throwIfDisposed() {
+  protected _throwIfDisposed(): void {
     if (this._disposed) {
       throw new Error(
         'You cannot run any operations on a ConnectionPool after it has been disposed.',
@@ -166,7 +167,7 @@ export default class BaseConnectionPool<
     );
   }
 
-  async dispose() {
+  async dispose(): Promise<void> {
     this._disposed = true;
     await this._pool.drain();
   }

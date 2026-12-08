@@ -1,4 +1,4 @@
-import {getPublicApi} from '@databases/migrations-base';
+import {getPublicApi, PublicAPI} from '@databases/migrations-base';
 import connect, {
   ConnectionPool,
   Connection,
@@ -20,13 +20,7 @@ export interface Parameters extends Partial<MigrationsConfig> {
   connection: ConnectionPool;
   migrationsDirectory: string;
 }
-const {
-  applyMigrations,
-  ignoreError,
-  markMigrationAsApplied,
-  markMigrationAsUnapplied,
-  restoreMigrationFromDatabase,
-} = getPublicApi<Migration, Parameters>(
+const publicApi: PublicAPI<Parameters> = getPublicApi<Migration, Parameters>(
   ({
     connection,
     migrationsDirectory,
@@ -40,10 +34,13 @@ const {
     }),
 );
 
-export {
-  applyMigrations,
-  ignoreError,
-  markMigrationAsApplied,
-  markMigrationAsUnapplied,
-  restoreMigrationFromDatabase,
-};
+export const applyMigrations: PublicAPI<Parameters>['applyMigrations'] =
+  publicApi.applyMigrations;
+export const ignoreError: PublicAPI<Parameters>['ignoreError'] =
+  publicApi.ignoreError;
+export const markMigrationAsApplied: PublicAPI<Parameters>['markMigrationAsApplied'] =
+  publicApi.markMigrationAsApplied;
+export const markMigrationAsUnapplied: PublicAPI<Parameters>['markMigrationAsUnapplied'] =
+  publicApi.markMigrationAsUnapplied;
+export const restoreMigrationFromDatabase: PublicAPI<Parameters>['restoreMigrationFromDatabase'] =
+  publicApi.restoreMigrationFromDatabase;

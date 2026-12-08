@@ -23,12 +23,12 @@ export default class BaseConnection<
   TTransaction extends Disposable,
   TDriver extends Driver<any, any>,
 > {
-  public readonly type = QueryableType.Connection;
+  public readonly type: QueryableType.Connection = QueryableType.Connection;
 
   protected readonly _lock: Lock;
 
   private _disposed: undefined | Promise<void>;
-  protected _throwIfDisposed() {
+  protected _throwIfDisposed(): void {
     if (this._disposed) {
       throw new Error(
         'You cannot run any operations on a Connection after it has been returned to the pool.',
@@ -125,7 +125,7 @@ export default class BaseConnection<
     );
   }
 
-  async dispose() {
+  async dispose(): Promise<void> {
     return this._disposed || (this._disposed = this._lock.pool());
   }
 }
