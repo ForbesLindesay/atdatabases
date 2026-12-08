@@ -1,4 +1,3 @@
-import {Readable} from 'stream';
 import {QueryableType} from '@databases/shared';
 import {SQL, SQLQuery} from '@databases/sql';
 import TransactionOptions from './TransactionOptions';
@@ -12,7 +11,7 @@ export default interface Queryable {
   query(query: SQLQuery[]): Promise<any[][]>;
   queryStream(
     query: SQLQuery,
-    {batchSize, highWaterMark}: {batchSize?: number; highWaterMark?: number},
+    options?: QueryStreamOptions,
   ): ReadableStream<any>;
   task<T>(fn: (connection: Connection | Transaction) => Promise<T>): Promise<T>;
   tx<T>(

@@ -1,6 +1,5 @@
 /* tslint:disable:no-void-expression */
 
-import {Readable} from 'stream';
 import {SQLQuery, FormatConfig} from '@databases/sql/web';
 import {Driver, StreamSource} from '@databases/shared';
 import TransactionOptions from './types/TransactionOptions';

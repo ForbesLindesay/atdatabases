@@ -1,4 +1,3 @@
-import {Readable} from 'stream';
 import {BaseTransaction} from '@databases/shared';
 import sql, {SQLQuery} from '@databases/sql';
 import {Transaction as ITransaction} from './types/Queryable';

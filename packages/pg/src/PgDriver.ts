@@ -1,6 +1,5 @@
 /* tslint:disable:no-void-expression */
 
-import {Readable} from 'stream';
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';
 import {SQLQuery, isSqlQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';

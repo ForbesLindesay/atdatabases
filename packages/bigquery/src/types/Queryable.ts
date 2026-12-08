@@ -1,5 +1,4 @@
 import sql, {SQLQuery} from '@databases/sql';
-import {Readable} from 'stream';
 import BigQueryStreamOptions from './BigQueryStreamOptions';
 
 export default interface Queryable {

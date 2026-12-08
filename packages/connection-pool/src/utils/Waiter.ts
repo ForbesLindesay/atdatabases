@@ -12,7 +12,7 @@ export default class Waiter<T> {
     }
   }
   private _resolve: null | ((result: Promise<T> | T | Timeout) => unknown);
-  private readonly _timeout: number | undefined;
+  private readonly _timeout: ReturnType<typeof setTimeout> | undefined;
   constructor(
     resolve: (result: Promise<T> | T | Timeout) => unknown,
     timeoutMilliseconds: number,
