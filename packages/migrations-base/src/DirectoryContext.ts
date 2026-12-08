@@ -15,7 +15,7 @@ export interface IDirectoryContext<TMigration = unknown> {
   delete(filename: string): Promise<void>;
   loadMigration(
     filename: string,
-  ): Result<TMigration, MigrationWithNoValidExport>;
+  ): Promise<Result<TMigration, MigrationWithNoValidExport>>;
 }
 
 export default class DirectoryContext<
@@ -24,12 +24,12 @@ export default class DirectoryContext<
   private readonly _directory: string;
   private readonly _loadMigration: (
     filename: string,
-  ) => Result<TMigration, MigrationWithNoValidExport>;
+  ) => Promise<Result<TMigration, MigrationWithNoValidExport>>;
   constructor(
     directory: string,
     loadMigration: (
       filename: string,
-    ) => Result<TMigration, MigrationWithNoValidExport>,
+    ) => Promise<Result<TMigration, MigrationWithNoValidExport>>,
   ) {
     this._directory = directory;
     this._loadMigration = loadMigration;
@@ -66,7 +66,7 @@ export default class DirectoryContext<
 
   loadMigration(
     filename: string,
-  ): Result<TMigration, MigrationWithNoValidExport> {
+  ): Promise<Result<TMigration, MigrationWithNoValidExport>> {
     return this._loadMigration(this._resolve(filename));
   }
 }
