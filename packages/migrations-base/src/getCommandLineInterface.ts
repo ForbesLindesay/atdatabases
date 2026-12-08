@@ -363,9 +363,7 @@ export default function getCommandLineInterface<TMigration, TParameters>(
   return (argv) => {
     const [commandName, ...params] = argv;
     const commandMethod =
-      commandName in commands
-        ? commands[commandName as keyof typeof commands]
-        : null;
+      commandName in commands ? commands[commandName] : null;
     if (commandMethod) {
       if (params.includes('--help') || params.includes('-h')) {
         commandMethod.printHelp(config);
@@ -379,9 +377,7 @@ export default function getCommandLineInterface<TMigration, TParameters>(
     } else if (commandName === 'help') {
       const subCommand = params[0];
       const commandMethod =
-        subCommand in commands
-          ? commands[subCommand as keyof typeof commands]
-          : null;
+        subCommand in commands ? commands[subCommand] : null;
       if (commandMethod) {
         commandMethod.printHelp(config);
         process.exit(0);
