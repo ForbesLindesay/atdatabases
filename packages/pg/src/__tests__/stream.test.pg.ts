@@ -100,6 +100,25 @@ function addTests(
     }
     passing = true;
   });
+  test(`${name} - await streaming batches`, async () => {
+    if (!passing) {
+      throw new Error('An earlier test already failed');
+    }
+    passing = false;
+    const results: number[] = [];
+    await withConnection(async (db) => {
+      for await (const batch of db.queryStream(
+        sql`SELECT * FROM streaming_test.values`,
+        {batchSize: 100, highWaterMark: 2, emitBatches: true},
+      )) {
+        expect(batch.length).toBe(100);
+        results.push(...batch.map((r: {id: number}) => r.id));
+      }
+    });
+    expect(results.length).toEqual(allValues.length);
+    expect(results).toEqual(allValues);
+    passing = true;
+  });
   test(`${name} - await streaming`, async () => {
     await doTest(gatherResults);
     await doTest(gatherResults, {

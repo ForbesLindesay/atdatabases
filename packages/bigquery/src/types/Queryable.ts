@@ -7,6 +7,10 @@ export default interface Queryable {
   query(query: SQLQuery[]): Promise<any[][]>;
   queryStream(
     query: SQLQuery,
+    options: BigQueryStreamOptions & {readonly emitBatches: true},
+  ): ReadableStream<any[]>;
+  queryStream(
+    query: SQLQuery,
     options?: BigQueryStreamOptions,
   ): ReadableStream<any>;
 }

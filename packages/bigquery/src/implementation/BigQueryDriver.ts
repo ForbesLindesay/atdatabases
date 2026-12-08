@@ -2,10 +2,11 @@ import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import splitSqlQuery from '@databases/split-sql-query';
 import {FormatConfig, isSqlQuery, SQLQuery} from '@databases/sql';
 import {Job, QueryResultsOptions} from '@google-cloud/bigquery';
-import BigQueryStreamOptions from '../types/BigQueryStreamOptions';
+import BigQueryStreamOptions, {
+  DEFAULT_PAGE_SIZE,
+  getStreamHighWaterMark,
+} from '../types/BigQueryStreamOptions';
 const {codeFrameColumns} = require('@babel/code-frame');
-
-const DEFAULT_PAGE_SIZE = 1000;
 
 const bqFormat: FormatConfig = {
   escapeIdentifier: (str) => escapeMySqlIdentifier(str),
@@ -69,7 +70,7 @@ export default class BigQueryDriver {
       throw new Error('Expected query to be an SQLQuery');
     }
     const pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
-    const highWaterMark = options.highWaterMark ?? pageSize + 1;
+    const highWaterMark = getStreamHighWaterMark(options);
     const {text, values} = query.format(bqFormat);
     let job: Job;
     let currentPage: QueryResultsOptions = {
@@ -93,8 +94,14 @@ export default class BigQueryDriver {
           );
           if (isCancelled) return;
           const records = results[0];
-          for (const record of records) {
-            controller.enqueue(record);
+          if (records.length) {
+            if (options.emitBatches) {
+              controller.enqueue(records);
+            } else {
+              for (const record of records) {
+                controller.enqueue(record);
+              }
+            }
           }
           const nextPage = results[1];
           if (nextPage) {

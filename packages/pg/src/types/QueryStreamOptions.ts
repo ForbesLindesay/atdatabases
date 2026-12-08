@@ -12,14 +12,21 @@ export default interface QueryStreamOptions {
    * buffer from the database before attempting to slow down
    * the stream to wait for the consumer to catch up.
    *
-   * @default batchSize * 2
+   * @default emitBatches ? 2 : batchSize * 2
    */
   readonly highWaterMark?: number;
+  /**
+   * Emit an array for each batch, rather than individual records
+   *
+   * @default false
+   */
+  readonly emitBatches?: boolean;
 }
 export function getStreamHighWaterMark(
   options: QueryStreamOptions | undefined,
 ) {
   return (
-    options?.highWaterMark ?? (options?.batchSize ?? DEFAULT_BATCH_SIZE) * 2
+    options?.highWaterMark ??
+    (options?.emitBatches ? 2 : (options?.batchSize ?? DEFAULT_BATCH_SIZE) * 2)
   );
 }

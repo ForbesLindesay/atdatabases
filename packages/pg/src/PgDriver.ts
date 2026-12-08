@@ -294,7 +294,10 @@ export default class PgDriver implements Driver<
   queryStream(
     query: SQLQuery,
     onClose: (canReuse: boolean) => void,
-    {batchSize = DEFAULT_BATCH_SIZE}: QueryStreamOptions = {},
+    {
+      batchSize = DEFAULT_BATCH_SIZE,
+      emitBatches = false,
+    }: QueryStreamOptions = {},
   ): StreamSource {
     if (this._idleError) {
       const err = this._idleError;
@@ -316,13 +319,16 @@ export default class PgDriver implements Driver<
         controller.error(err);
         return;
       }
-      for (const row of rows) {
-        controller.enqueue(row);
-      }
       if (!rows.length) {
         isClosed = true;
         onClose(true);
         controller.close();
+      } else if (emitBatches) {
+        controller.enqueue(rows);
+      } else {
+        for (const row of rows) {
+          controller.enqueue(row);
+        }
       }
       isPulling = false;
     };

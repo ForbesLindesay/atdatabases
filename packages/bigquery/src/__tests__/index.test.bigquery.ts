@@ -340,6 +340,22 @@ test(`query with parameter`, async () => {
   `);
 });
 
+test(`modern stream in batches`, async () => {
+  let i = 0;
+  // tslint:disable-next-line
+  for await (const batch of db.queryStream(
+    sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
+    {emitBatches: true},
+  )) {
+    expect(batch.length).toBe(1_000);
+    for (const row of batch) {
+      i++;
+      expect(row.value).toBe(`The value is ${row.id.value}`);
+    }
+  }
+  expect(i).toBe(STREAM_ROW_COUNT);
+});
+
 test(`modern stream`, async () => {
   let i = 0;
   // tslint:disable-next-line
