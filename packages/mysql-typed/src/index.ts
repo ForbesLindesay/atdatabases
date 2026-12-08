@@ -453,12 +453,3 @@ function getTableSerializeValue(
     ? (columnName, value) => serializeValue(tableName, columnName, value)
     : (_, value) => value;
 }
-
-module.exports = Object.assign(tables, {
-  default: tables,
-  anyOf,
-  not,
-  inQueryResults,
-  lessThan,
-  greaterThan,
-});

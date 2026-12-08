@@ -2,17 +2,28 @@
   "name": "@databases/pg-connection-string",
   "version": "0.0.0",
   "description": "",
-  "main": "./lib/index.js",
+  "type": "commonjs",
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
   "types": "./lib/index.d.ts",
   "dependencies": {},
+  "engines": {
+    "node": ">= 22.23.5"
+  },
   "scripts": {},
-  "repository": "https://github.com/ForbesLindesay/atdatabases/tree/master/packages/pg-connection-string",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ForbesLindesay/atdatabases.git",
+    "directory": "packages/pg-connection-string"
+  },
   "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
-  "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
-  "files": [
-    "lib/"
-  ]
+  "license": "MIT"
 }

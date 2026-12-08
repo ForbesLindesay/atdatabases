@@ -448,18 +448,3 @@ function getSSLConfig(
     return {allowFallback: false, connectionOptions: ssl};
   }
 }
-
-module.exports = Object.assign(createConnectionPool, {
-  default: createConnectionPool,
-  pgFormat,
-  sql,
-  isSqlQuery,
-  isSQLError,
-  SQLErrorCode,
-  DataTypeID,
-  IsolationLevel,
-  QueryableType,
-  isTransaction,
-  isConnection,
-  isConnectionPool,
-});

@@ -2,11 +2,20 @@
   "name": "@databases/mysql-test",
   "version": "0.0.0",
   "description": "",
-  "main": "./lib/index.js",
-  "types": "./lib/index.d.ts",
+  "type": "commonjs",
+  "files": [
+    "lib/"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./jest/globalSetup": "./lib/jest/globalSetup.js",
+    "./jest/globalTeardown": "./lib/jest/globalTeardown.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "mysql-test": "./lib/cli.js"
   },
+  "types": "./lib/index.d.ts",
   "dependencies": {
     "@databases/mysql-config": "^0.0.0",
     "@databases/with-container": "^0.0.0",
@@ -16,19 +25,22 @@
     "parameter-reducers": "^2.0.0",
     "type-assertions": "^1.1.0"
   },
+  "devDependencies": {
+    "@types/ms": "^0.7.31"
+  },
+  "engines": {
+    "node": ">= 22.23.5"
+  },
   "scripts": {},
-  "repository": "https://github.com/ForbesLindesay/atdatabases/tree/master/packages/mysql-test",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ForbesLindesay/atdatabases.git",
+    "directory": "packages/mysql-test"
+  },
   "bugs": "https://github.com/ForbesLindesay/atdatabases/issues",
-  "license": "MIT",
+  "homepage": "https://www.atdatabases.org/docs/mysql-test",
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://www.atdatabases.org/docs/mysql-test",
-  "files": [
-    "lib/",
-    "jest/"
-  ],
-  "devDependencies": {
-    "@types/ms": "^0.7.31"
-  }
+  "license": "MIT"
 }

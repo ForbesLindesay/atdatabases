@@ -8,10 +8,7 @@
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
     "postinstall": "node scripts/postinstall",
-    "prebuild": "wsrun --stages --exclude-missing -x @databases/website build",
-    "build": "tsc --build scripts",
-    "build:watch": "yarn build --watch",
-    "prerelease": "yarn build:all",
+    "build": "wsrun --stages --exclude-missing -x @databases/website build && tsc --build scripts && node scripts/publint.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
     "pretest": "yarn build",
@@ -40,15 +37,15 @@
       {
         "displayName": "pg",
         "testRegex": "/__tests__/.+\\.test\\.pg\\.(tsx?)$",
-        "globalSetup": "./packages/pg-test/jest/globalSetup",
-        "globalTeardown": "./packages/pg-test/jest/globalTeardown",
+        "globalSetup": "./packages/pg-test/lib/jest/globalSetup.js",
+        "globalTeardown": "./packages/pg-test/lib/jest/globalTeardown.js",
         "preset": "ts-jest"
       },
       {
         "displayName": "mysql",
         "testRegex": "/__tests__/.+\\.test\\.mysql\\.(tsx?)$",
-        "globalSetup": "./packages/mysql-test/jest/globalSetup",
-        "globalTeardown": "./packages/mysql-test/jest/globalTeardown",
+        "globalSetup": "./packages/mysql-test/lib/jest/globalSetup.js",
+        "globalTeardown": "./packages/mysql-test/lib/jest/globalTeardown.js",
         "preset": "ts-jest"
       },
       {
@@ -70,6 +67,7 @@
     "lsr": "^2.0.0",
     "mkdirp": "^1.0.4",
     "prettier": "^3.10.2",
+    "publint": "^0.3.25",
     "ts-jest": "^29.4.6",
     "tslint": "^6.1.1",
     "typescript": "^6.0.3",
