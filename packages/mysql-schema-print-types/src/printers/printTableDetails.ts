@@ -1,4 +1,4 @@
-import {MySqlTypesPrimaryKeyTypeMode} from '@databases/mysql-config/lib/MySqlConfig';
+import {MySqlTypesPrimaryKeyTypeMode} from '@databases/mysql-config';
 import {
   Column,
   TableDetails,

@@ -18,6 +18,8 @@ import Queryable, {
   isConnection,
   isConnectionPool,
 } from './types/Queryable';
+import TransactionOptions from './types/TransactionOptions';
+import QueryStreamOptions from './types/QueryStreamOptions';
 import TypeOverrides, {TypeOverridesConfig} from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
 import {PgOptions} from './ConnectionSource';
@@ -33,6 +35,8 @@ export type {
   Transaction,
   Connection,
   ConnectionPool,
+  TransactionOptions,
+  QueryStreamOptions,
 };
 export {
   pgFormat,

@@ -1,5 +1,8 @@
 import {cosmiconfig, cosmiconfigSync} from 'cosmiconfig';
-import MySqlConfig, {MySqlConfigSchema} from './MySqlConfig';
+import MySqlConfig, {
+  MySqlConfigSchema,
+  MySqlTypesPrimaryKeyTypeMode,
+} from './MySqlConfig';
 
 const asyncExplorer = cosmiconfig('mysql');
 const syncExplorer = cosmiconfigSync('mysql');
@@ -22,4 +25,5 @@ function parseResult(result: null | {config: unknown}): MySqlConfig {
 }
 
 export type {MySqlConfig as default};
+export {MySqlTypesPrimaryKeyTypeMode};
 export const DEFAULT_CONFIG: MySqlConfig = MySqlConfigSchema.parse({});

@@ -1,11 +1,10 @@
 import {connect} from 'net';
 import {ChildProcess} from 'child_process';
-import spawn = require('cross-spawn');
+import spawn from 'cross-spawn';
 import {spawnBuffered} from 'modern-spawn';
+import detectPort from 'detect-port';
 
-export const detectPort: (
-  defaultPort: number,
-) => Promise<number> = require('detect-port');
+export {detectPort};
 
 export interface Options {
   debug: boolean;
@@ -30,9 +29,9 @@ export interface Options {
   ) => Promise<boolean>;
 }
 
-export interface NormalizedOptions extends Pick<
+export interface NormalizedOptions extends Omit<
   Options,
-  Exclude<keyof Options, 'defaultExternalPort'>
+  'defaultExternalPort'
 > {
   detached: boolean;
   externalPort: number;
