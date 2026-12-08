@@ -1,6 +1,6 @@
 import {statSync} from 'fs';
 import {resolve} from 'path';
-import chalk = require('chalk');
+import {styleText} from 'util';
 
 export default function assertIsDirectory(
   path: string,
@@ -15,7 +15,8 @@ export default function assertIsDirectory(
   switch (mode) {
     case 'exit':
       console.error(
-        `${chalk.cyan(
+        `${styleText(
+          'cyan',
           path,
         )} is not a valid directory. The directory can either be passed via the "--directory" CLI parameter or specified via the "migrationsDirectory" config value.`,
       );

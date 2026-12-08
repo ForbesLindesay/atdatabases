@@ -1,7 +1,7 @@
 import {existsSync} from 'fs';
 import {sync as rimraf} from 'rimraf';
 import connect, {sql} from '@databases/pg';
-import chalk = require('chalk');
+import {styleText} from 'util';
 import {spawn as nodeSpawn} from 'child_process';
 const spawn: typeof nodeSpawn = require('cross-spawn');
 
@@ -94,11 +94,11 @@ export default async function run(
     );
   if (!match) {
     console.warn(
-      'Unable to connect to the database: ' + chalk.cyan(dbConnection),
+      'Unable to connect to the database: ' + styleText('cyan', dbConnection),
     );
     console.warn(
       'databases can automatically create databeses where DATABASE_URL is of the form: ' +
-        chalk.cyan('postgres://USERNAME@localhost/DBNAME'),
+        styleText('cyan', 'postgres://USERNAME@localhost/DBNAME'),
     );
     return;
   }
@@ -106,7 +106,7 @@ export default async function run(
 
   // if (process.platform !== 'darwin') {
   //   console.log(
-  //     'You need to create the postgres database: ' + chalk.cyan(dbConnection),
+  //     'You need to create the postgres database: ' + styleText('cyan', dbConnection),
   //   );
   //   return;
   // }
@@ -125,7 +125,8 @@ export default async function run(
         console.warn('To install brew, run:');
         console.warn(
           '  ' +
-            chalk.cyan(
+            styleText(
+              'cyan',
               '/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"',
             ),
         );
@@ -188,5 +189,7 @@ export default async function run(
     console.info('Database created :)');
     return;
   }
-  console.warn('Failed to create the database ' + chalk.cyan(dbConnection));
+  console.warn(
+    'Failed to create the database ' + styleText('cyan', dbConnection),
+  );
 }

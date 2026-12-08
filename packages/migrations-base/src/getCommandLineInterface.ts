@@ -6,7 +6,7 @@ import {
   ParameterReducer,
   param,
 } from 'parameter-reducers';
-import chalk = require('chalk');
+import {styleText} from 'util';
 import runCommand, {Command} from './runCommand';
 import applyMigrations from './commands/applyMigrations';
 import ignoreError from './commands/ignoreError';
@@ -104,8 +104,8 @@ function prepareCommand(
           async beforeOperation(op) {
             if (op.kind === 'apply') {
               console.info(
-                `${chalk.cyan(`Applying`)} ${op.value.name}${
-                  parsedArgs.dryRun ? chalk.cyan(` (dry run only)`) : ``
+                `${styleText('cyan', `Applying`)} ${op.value.name}${
+                  parsedArgs.dryRun ? styleText('cyan', ` (dry run only)`) : ``
                 }`,
               );
               // TODO: interactive mode could stop for confirmation?
@@ -115,9 +115,9 @@ function prepareCommand(
             if (op.kind === 'apply') {
               appliedMigrationsCount++;
               console.info(
-                `${chalk.green(`Applied`)} ${op.value.name}${
+                `${styleText('green', `Applied`)} ${op.value.name}${
                   parsedArgs.dryRun
-                    ? chalk.cyan(` (dry run only, not actually applied)`)
+                    ? styleText('cyan', ` (dry run only, not actually applied)`)
                     : ``
                 }`,
               );
@@ -166,7 +166,7 @@ export const commands: Record<string, PreparedCommand> = {
   apply: prepareCommand(
     'Apply any pending migration',
     (config) => {
-      console.info(chalk.cyan('Apply Migrations'));
+      console.info(styleText('cyan', 'Apply Migrations'));
       console.info('');
       console.info(`Usage: ${config.cliName} apply [options]`);
       console.info('');
@@ -205,7 +205,9 @@ export const commands: Record<string, PreparedCommand> = {
   'ignore-error': prepareCommand(
     'Permanently ignore an error for a migration',
     (config) => {
-      console.info(chalk.cyan('Permanently ignore an error for a migration'));
+      console.info(
+        styleText('cyan', 'Permanently ignore an error for a migration'),
+      );
       console.info('');
       console.info(
         `Usage: ${config.cliName} ignore-error -e ERROR_CODE -m MIGRATION_INDEX`,
@@ -251,7 +253,7 @@ export const commands: Record<string, PreparedCommand> = {
     'Mark migration as applied (without applying it)',
     (config) => {
       console.info(
-        chalk.cyan('Mark migration as applied (without applying it)'),
+        styleText('cyan', 'Mark migration as applied (without applying it)'),
       );
       console.info('');
       console.info(`Usage: ${config.cliName} mark-applied -m MIGRATION_INDEX`);
@@ -276,7 +278,7 @@ export const commands: Record<string, PreparedCommand> = {
     'Mark migration as unapplied (without reverting it)',
     (config) => {
       console.info(
-        chalk.cyan('Mark migration as unapplied (without reverting it)'),
+        styleText('cyan', 'Mark migration as unapplied (without reverting it)'),
       );
       console.info('');
       console.info(
@@ -303,7 +305,10 @@ export const commands: Record<string, PreparedCommand> = {
     'Restore a previously applied migration from the database',
     (config) => {
       console.info(
-        chalk.cyan('Restore a previously applied migration from the database'),
+        styleText(
+          'cyan',
+          'Restore a previously applied migration from the database',
+        ),
       );
       console.info('');
       console.info(

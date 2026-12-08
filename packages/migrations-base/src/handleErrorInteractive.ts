@@ -1,5 +1,5 @@
 import assertNever from 'assert-never';
-import chalk = require('chalk');
+import {styleText} from 'util';
 import isInteractive = require('is-interactive');
 import * as interrogator from 'interrogator';
 import MigrationError from './types/MigrationError';
@@ -20,7 +20,8 @@ export default async function handleError(
   switch (error.code) {
     case 'migration_file_missing': {
       console.error(
-        `The migration ${chalk.cyan(
+        `The migration ${styleText(
+          'cyan',
           error.appliedMigration.name,
         )} has been applied to the database but does not exist in your local migrations directory.`,
       );
@@ -80,7 +81,8 @@ export default async function handleError(
     }
     case 'migration_file_edited': {
       console.error(
-        `The migration ${chalk.cyan(
+        `The migration ${styleText(
+          'cyan',
           error.appliedMigration.name,
         )} has been applied to the database but the aplied migration does not match the file in your migrations directory.`,
       );
@@ -158,12 +160,15 @@ export default async function handleError(
         if (foundUnapplied) {
           if (applied) {
             console.error(
-              ` - ${chalk.red(
+              ` - ${styleText(
+                'red',
                 applied.name,
               )} applied at ${applied.applied_at.toISOString()}`,
             );
           } else {
-            console.error(` - ${chalk.cyan(migration.name)} not applied`);
+            console.error(
+              ` - ${styleText('cyan', migration.name)} not applied`,
+            );
           }
         }
       }
