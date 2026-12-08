@@ -68,9 +68,9 @@ The `DatabaseConnection` inherits from `DatabaseTransaction`, so you call `Datab
 
 Run an SQL Query and get a promise for an array of results.
 
-### `DatabaseConnection.queryStream(SQLQuery): AsyncIterable<any>`
+### `DatabaseConnection.queryStream(SQLQuery): ReadableStream<any>`
 
-Run an SQL Query and get an async iterable of the results. e.g.
+Run an SQL Query and get a readable stream of the results. e.g.
 
 ```js
 for await (const record of db.queryStream(sql`SELECT * FROM massive_table`)) {

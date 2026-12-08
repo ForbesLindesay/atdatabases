@@ -2,7 +2,6 @@ import * as sqlite from 'sqlite3';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {SQLQuery, isSqlQuery, FormatConfig} from '@databases/sql';
 import Mutex from './Mutex';
-const Queue = require('then-queue');
 
 export type {SQLQuery};
 export {sql, isSqlQuery};
@@ -42,12 +41,7 @@ export interface DatabaseConnectionOptions {
 
 export interface DatabaseTransaction {
   query(query: SQLQuery): Promise<any[]>;
-
-  /**
-   * @deprecated use queryStream
-   */
-  stream(query: SQLQuery): AsyncIterableIterator<any>;
-  queryStream(query: SQLQuery): AsyncIterableIterator<any>;
+  queryStream(query: SQLQuery): ReadableStream<any>;
 }
 export interface DatabaseConnection extends DatabaseTransaction {
   tx<T>(fn: (db: DatabaseTransaction) => Promise<T>): Promise<T>;
@@ -64,14 +58,7 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
     }
     return runQuery(query, this._database, async (fn) => fn());
   }
-
-  /**
-   * @deprecated use queryStream
-   */
-  stream(query: SQLQuery): AsyncIterableIterator<any> {
-    return this.queryStream(query);
-  }
-  queryStream(query: SQLQuery): AsyncIterableIterator<any> {
+  queryStream(query: SQLQuery): ReadableStream<any> {
     if (!isSqlQuery(query)) {
       throw new Error('Expected query to be an SQLQuery');
     }
@@ -100,14 +87,7 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
       this._mutex.readLock(fn),
     );
   }
-
-  /**
-   * @deprecated use queryStream
-   */
-  stream(query: SQLQuery): AsyncIterableIterator<any> {
-    return this.queryStream(query);
-  }
-  queryStream(query: SQLQuery): AsyncIterableIterator<any> {
+  queryStream(query: SQLQuery): ReadableStream<any> {
     if (!isSqlQuery(query)) {
       throw new Error('Expected query to be an SQLQuery');
     }
@@ -187,46 +167,49 @@ async function runQuery(
   });
 }
 
-interface Queue<T> {
-  push(item: T): void;
-  pop(): Promise<T>;
-  /**
-   * Amount of items in the queue
-   * This can be negative if pop has been called more times than push.
-   */
-  length: number;
-}
-async function* runQueryStream(
+function runQueryStream(
   query: SQLQuery,
   database: sqlite.Database,
   lock: <T>(fn: () => Promise<T>) => Promise<T>,
-): AsyncIterableIterator<any> {
-  const queue: Queue<{done: false; value: any} | {done: true; err: any}> =
-    new Queue();
+): ReadableStream<any> {
   const {text, values} = query.format(sqliteFormat);
-  lock(async () => {
-    await new Promise<void>((releaseMutex) => {
-      database.each(
-        text,
-        values,
-        (err, row) => {
-          if (err) queue.push({done: true, err});
-          else queue.push({done: false, value: row});
-        },
-        (err) => {
-          releaseMutex();
-          queue.push({done: true, err});
-        },
-      );
-    });
-  }).catch((ex) => {
-    setImmediate(() => {
-      throw ex;
-    });
+  let isClosed = false;
+  let isCancelled = false;
+  return new ReadableStream({
+    start(controller) {
+      lock(async () => {
+        await new Promise<void>((releaseMutex) => {
+          database.each(
+            text,
+            values,
+            (err, row) => {
+              if (isClosed) return;
+              if (err) {
+                isClosed = true;
+                releaseMutex();
+                if (!isCancelled) controller.error(err);
+              } else {
+                if (!isCancelled) controller.enqueue(row);
+              }
+            },
+            (err) => {
+              if (isClosed) return;
+              isClosed = true;
+              releaseMutex();
+              if (isCancelled) return;
+              if (err) controller.error(err);
+              else controller.close();
+            },
+          );
+        });
+      }).catch((ex) => {
+        setImmediate(() => {
+          throw ex;
+        });
+      });
+    },
+    cancel() {
+      isCancelled = true;
+    },
   });
-  let value = await queue.pop();
-  while (!value.done) {
-    yield value.value;
-    value = await queue.pop();
-  }
 }
