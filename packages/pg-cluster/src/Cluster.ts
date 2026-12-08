@@ -7,9 +7,9 @@ import {
   sql,
   SQL,
   SQLQuery,
+  TransactionOptions,
+  QueryStreamOptions,
 } from '@databases/pg';
-import TransactionOptions from '@databases/pg/lib/types/TransactionOptions';
-import QueryStreamOptions from '@databases/pg/src/types/QueryStreamOptions';
 
 export default class Cluster implements Queryable {
   public readonly type: QueryableType = QueryableType.Cluster;
