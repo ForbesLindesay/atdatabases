@@ -2,6 +2,7 @@
   "name": "@databases/mysql",
   "version": "0.0.0",
   "description": "",
+  "type": "commonjs",
   "files": [
     "lib/"
   ],

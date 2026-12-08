@@ -2,6 +2,7 @@
   "name": "@databases/pg-migrations",
   "version": "2.0.0",
   "description": "",
+  "type": "commonjs",
   "files": [
     "lib/"
   ],

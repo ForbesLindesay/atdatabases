@@ -67,7 +67,7 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
   if (!pkg.description) {
     pkg.description = '';
   }
-  // pkg.type = 'module';
+  pkg.type = 'commonjs'; // 'module';
   pkg.files = ['lib/'];
   pkg.types = './lib/index.d.ts';
   pkg.exports ??= {
