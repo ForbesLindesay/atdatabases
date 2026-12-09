@@ -140,7 +140,6 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
         )}},`,
     )
     .join(``);
-  // "references": ${deps.length ? `[${deps}\n  ],` : `[],`}
   writeFileSync(
     __dirname + '/../packages/' + directory + '/tsconfig.json',
     `{
@@ -149,6 +148,7 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
     "rootDir": "src",
     "outDir": "lib",
   },
+  "references": ${deps.length ? `[${deps}\n  ],` : `[],`}
 }
 `,
   );
