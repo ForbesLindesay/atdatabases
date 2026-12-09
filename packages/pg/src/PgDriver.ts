@@ -1,8 +1,11 @@
 /* tslint:disable:no-void-expression */
 
+import {codeFrameColumns} from '@babel/code-frame';
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';
 import {SQLQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
+// @ts-expect-error
+import Cursor from 'pg-cursor';
 import PgClient from './types/PgClient';
 import {isolationLevelToString} from './types/IsolationLevel';
 import TransactionOptions from './types/TransactionOptions';
@@ -11,8 +14,6 @@ import QueryStreamOptions, {
   DEFAULT_BATCH_SIZE,
 } from './types/QueryStreamOptions';
 import pgFormat from './format';
-const {codeFrameColumns} = require('@babel/code-frame');
-const Cursor = require('pg-cursor');
 
 type QueryResult = {rows: any[]};
 

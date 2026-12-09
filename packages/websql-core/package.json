@@ -2,7 +2,7 @@
   "name": "@databases/websql-core",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
@@ -16,6 +16,7 @@
     "@databases/escape-identifier": "^0.0.0",
     "@databases/sql": "^0.0.0"
   },
+  "devDependencies": {},
   "engines": {
     "node": ">= 22.23.5"
   },

@@ -2,7 +2,7 @@
   "name": "@databases/pg-typed",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
@@ -12,13 +12,13 @@
   },
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@databases/pg-bulk": "^0.0.0"
+    "@databases/pg-bulk": "^0.0.0",
+    "assert-never": "^1.2.1"
   },
   "devDependencies": {
     "@databases/pg": "^0.0.0",
     "@databases/pg-cluster": "^0.0.0",
-    "@databases/pg-schema-print-types": "^0.0.0",
-    "assert-never": "^1.2.1"
+    "@databases/pg-schema-print-types": "^0.0.0"
   },
   "peerDependencies": {
     "@databases/pg": "*"

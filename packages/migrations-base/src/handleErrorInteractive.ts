@@ -1,6 +1,6 @@
 import assertNever from 'assert-never';
 import {styleText} from 'util';
-import isInteractive = require('is-interactive');
+import isInteractive from 'is-interactive';
 import * as interrogator from 'interrogator';
 import MigrationError from './types/MigrationError';
 import Result from './types/Result';

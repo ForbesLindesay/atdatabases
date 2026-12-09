@@ -1,3 +1,4 @@
+import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import splitSqlQuery from '@databases/split-sql-query';
 import {FormatConfig, isSqlQuery, SQLQuery} from '@databases/sql';
@@ -6,7 +7,6 @@ import BigQueryStreamOptions, {
   DEFAULT_PAGE_SIZE,
   getStreamHighWaterMark,
 } from '../types/BigQueryStreamOptions';
-const {codeFrameColumns} = require('@babel/code-frame');
 
 const bqFormat: FormatConfig = {
   escapeIdentifier: (str) => escapeMySqlIdentifier(str),

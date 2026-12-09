@@ -2,7 +2,7 @@
   "name": "@databases/pg-errors",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
@@ -19,7 +19,7 @@
     "node": ">= 22.23.5"
   },
   "scripts": {
-    "build": "node build"
+    "build": "node build.cjs"
   },
   "repository": {
     "type": "git",

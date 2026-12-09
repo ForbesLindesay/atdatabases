@@ -1,4 +1,4 @@
-import ms = require('ms');
+import ms from 'ms';
 import {parse, startChain, param} from 'parameter-reducers';
 import * as ta from 'type-assertions';
 import {getMySqlConfigSync} from '@databases/mysql-config';

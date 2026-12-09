@@ -22,8 +22,9 @@ export interface Schema {
 
 export default async function getSchema(
   connection: Queryable,
-  {schemaName}: SchemaQuery = {},
+  options?: SchemaQuery,
 ): Promise<Schema> {
+  const schemaName = options?.schemaName;
   const [tables, allColumns, allConstraints] = await Promise.all([
     getTables(connection, {
       schemaName,

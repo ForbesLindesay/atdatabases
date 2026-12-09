@@ -1,10 +1,11 @@
 import {ConnectionOptions} from 'tls';
+// @ts-expect-error
+import pg from 'pg';
 import PgDriver from './PgDriver';
 import definePrecondition from './definePrecondition';
 import TypeOverrides from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
-const {Client} = require('pg');
-
+const {Client} = pg;
 type SSLConfig = null | {
   allowFallback: boolean;
   connectionOptions: ConnectionOptions;

@@ -2,12 +2,13 @@
   "name": "@databases/mysql-schema-cli",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
   "exports": {
     ".": "./lib/index.js",
+    "./cli": "./lib/cli.js",
     "./package.json": "./package.json"
   },
   "bin": {

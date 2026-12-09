@@ -5,8 +5,7 @@ import {
   SQLQuery,
   isSqlQuery,
 } from '@databases/websql-core';
-
-const openDatabase: websql.OpenDatabase = require('expo-sqlite').openDatabase;
+import {openDatabase} from 'expo-sqlite';
 
 export type {Database, SQLQuery};
 export {sql, isSqlQuery};
@@ -20,7 +19,7 @@ export default function connect(name: string): Database {
         undefined as any,
         undefined as any,
         (database) => {
-          resolve(database);
+          resolve(database as any as websql.Database);
         },
       );
     }),
