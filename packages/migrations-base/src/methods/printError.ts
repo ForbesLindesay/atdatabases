@@ -1,5 +1,5 @@
 import assertNever from 'assert-never';
-import chalk = require('chalk');
+import {styleText} from 'util';
 import MigrationError from '../types/MigrationError';
 import {DatabaseEngineBase} from '../types/DatabaseEngine';
 
@@ -10,19 +10,25 @@ export default function printError(
   switch (error.code) {
     case 'database_version':
       console.error(
-        `${packageName} does not support ${databaseName} version ${chalk.cyan(
+        `${packageName} does not support ${databaseName} version ${styleText(
+          'cyan',
           error.actualVersion,
-        )} upgrade to at least version ${chalk.cyan(error.minimumVersion)}.`,
+        )} upgrade to at least version ${styleText(
+          'cyan',
+          error.minimumVersion,
+        )}.`,
       );
       break;
     case 'database_uses_newer_version':
       console.error(
-        `This database has been migrated using ${packageName} version ${chalk.cyan(
+        `This database has been migrated using ${packageName} version ${styleText(
+          'cyan',
           error.databaseVersion,
         )}.`,
       );
       console.error(
-        `Your local copy of ${packageName} is version ${chalk.cyan(
+        `Your local copy of ${packageName} is version ${styleText(
+          'cyan',
           error.packageVersion,
         )}.`,
       );
@@ -33,7 +39,8 @@ export default function printError(
       break;
     case 'database_uses_older_version':
       console.error(
-        `This database has not been migrated using ${packageName} version ${chalk.cyan(
+        `This database has not been migrated using ${packageName} version ${styleText(
+          'cyan',
           error.packageVersion,
         )} before.`,
       );
@@ -46,25 +53,27 @@ export default function printError(
         `Migration filenames should start with an integer then a "-". For example:`,
       );
       console.error(``);
-      console.error(`  - ${chalk.cyan('001-init.sql')}`);
-      console.error(`  - ${chalk.cyan('001-init.ts')}`);
-      console.error(`  - ${chalk.cyan('001-init.js')}`);
+      console.error(`  - ${styleText('cyan', '001-init.sql')}`);
+      console.error(`  - ${styleText('cyan', '001-init.ts')}`);
+      console.error(`  - ${styleText('cyan', '001-init.js')}`);
       console.error(``);
       if (error.files.length === 1) {
         console.error(
-          `${chalk.cyan(error.files[0])} is not a valid migration filename.`,
+          `${styleText('cyan', error.files[0])} is not a valid migration filename.`,
         );
       } else {
         console.error(`These filenames are not valid migrations:`);
         console.error(``);
         for (const invalidFilename of error.files) {
-          console.error(` - ${chalk.cyan(invalidFilename)}`);
+          console.error(` - ${styleText('cyan', invalidFilename)}`);
         }
       }
       console.error(``);
       break;
     case 'migration_has_no_export':
-      console.error(`${chalk.cyan(error.filename)} has no valid export.`);
+      console.error(
+        `${styleText('cyan', error.filename)} has no valid export.`,
+      );
       console.error(
         `To be used as a migration it must either have a default export, or a named export called "applyMigration".`,
       );
@@ -84,13 +93,14 @@ export default function printError(
       }
       console.error(``);
       for (const duplicate of error.files) {
-        console.error(` - ${chalk.cyan(duplicate.name)}`);
+        console.error(` - ${styleText('cyan', duplicate.name)}`);
       }
       console.error(``);
       break;
     case 'migration_file_missing':
       console.error(
-        `The migration ${chalk.cyan(
+        `The migration ${styleText(
+          'cyan',
           error.appliedMigration.name,
         )} has been applied to the database but does not exist in your local migrations directory.`,
       );
@@ -114,7 +124,8 @@ export default function printError(
       break;
     case 'migration_file_edited':
       console.error(
-        `The migration ${chalk.cyan(
+        `The migration ${styleText(
+          'cyan',
           error.appliedMigration.name,
         )} has been applied to the database but the aplied migration does not match the file in your migrations directory.`,
       );
@@ -152,11 +163,12 @@ export default function printError(
       );
       console.error(``);
       for (const migration of error.unappliedMigrations) {
-        console.error(` - ${chalk.cyan(migration.name)} not applied`);
+        console.error(` - ${styleText('cyan', migration.name)} not applied`);
       }
       for (const migration of error.appliedMigrations) {
         console.error(
-          ` - ${chalk.red(
+          ` - ${styleText(
+            'red',
             migration.name,
           )} applied at ${migration.applied_at.toISOString()}`,
         );

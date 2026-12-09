@@ -2,7 +2,7 @@ import {resolve} from 'path';
 import {parse, startChain, param} from 'parameter-reducers';
 import isInteractive = require('is-interactive');
 import * as interrogator from 'interrogator';
-import chalk = require('chalk');
+import {styleText} from 'util';
 import getSchema, {connect} from '@databases/mysql-schema-introspect';
 import {readMySqlConfigSync, getMySqlConfigSync} from '@databases/mysql-config';
 import {writeSchema} from '@databases/mysql-schema-print-types';
@@ -31,12 +31,13 @@ export default async function run(
     );
     console.error('');
     console.error(
-      ` - The environment variable ${chalk.cyan(
+      ` - The environment variable ${styleText(
+        'cyan',
         connectionStringEnvironmentVariable,
       )}`,
     );
     console.error(
-      ` - The ${chalk.cyan('--database')} parameter when calling pg-migrations`,
+      ` - The ${styleText('cyan', '--database')} parameter when calling pg-migrations`,
     );
     console.error('');
     if (isInteractive()) {

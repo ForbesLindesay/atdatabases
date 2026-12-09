@@ -2,7 +2,7 @@ import connect from '@databases/pg';
 import {getPgConfigSync} from '@databases/pg-config';
 import isInteractive = require('is-interactive');
 import * as interrogator from 'interrogator';
-import chalk = require('chalk');
+import {styleText} from 'util';
 import {
   CommandLineInterfaceConfig,
   parameters,
@@ -72,12 +72,14 @@ const PostgresCommandLineConfig: CommandLineInterfaceConfig<
       );
       console.error('');
       console.error(
-        ` - The ${chalk.cyan(
+        ` - The ${styleText(
+          'cyan',
           'migrationsDirectory',
         )} config value using @databases/pg-config`,
       );
       console.error(
-        ` - The ${chalk.cyan(
+        ` - The ${styleText(
+          'cyan',
           '--directory',
         )} parameter when calling @databases/pg-migrations`,
       );
@@ -102,12 +104,14 @@ const PostgresCommandLineConfig: CommandLineInterfaceConfig<
       );
       console.error('');
       console.error(
-        ` - The environment variable ${chalk.cyan(
+        ` - The environment variable ${styleText(
+          'cyan',
           connectionStringEnvironmentVariable,
         )}`,
       );
       console.error(
-        ` - The ${chalk.cyan(
+        ` - The ${styleText(
+          'cyan',
           '--database',
         )} parameter when calling pg-migrations`,
       );
