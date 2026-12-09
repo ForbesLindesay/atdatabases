@@ -1,6 +1,6 @@
 import connect, {sql} from '..';
 
-jest.setTimeout(10_000);
+vi.setConfig({testTimeout: 10_000});
 
 const db = connect({
   bigIntMode: 'bigint',

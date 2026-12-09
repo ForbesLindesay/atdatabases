@@ -1,6 +1,6 @@
 import connect, {sql, Queryable} from '..';
 
-jest.setTimeout(30_000);
+vi.setConfig({testTimeout: 30_000});
 
 const DURATION = 10_000;
 const MIN_INTERVAL = 0;

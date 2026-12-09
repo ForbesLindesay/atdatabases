@@ -238,8 +238,8 @@ test('use a default connection', async () => {
     screen_name: 'Inserted with default connection',
   });
   expect(inserted.screen_name).toBe('Inserted with default connection');
-  const defaultConnectionQuery = jest.fn().mockResolvedValue([]);
-  const transactionQuery = jest.fn().mockResolvedValue([]);
+  const defaultConnectionQuery = vi.fn().mockResolvedValue([]);
+  const transactionQuery = vi.fn().mockResolvedValue([]);
   const {users: mockUsers} = defineTables<Schema>({
     schemaName: 'typed_queries_tests',
     defaultConnection: {
@@ -265,7 +265,7 @@ test('use a default connection', async () => {
   expect(() =>
     unconnectedUsers(undefined as any),
   ).toThrowErrorMatchingInlineSnapshot(
-    `"You must either provide a "defaultConnection" to pg-typed, or specify a connection when accessing the table."`,
+    `[Error: You must either provide a "defaultConnection" to pg-typed, or specify a connection when accessing the table.]`,
   );
 });
 

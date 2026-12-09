@@ -56,7 +56,7 @@ afterAll(async () => {
   await db.dispose();
 });
 
-let t = test;
+let t: (name: string, fn: () => Promise<void>) => void = test;
 
 if (!SUPPORTS_JSON_TYPE) t = test.skip;
 t('create schema', async () => {

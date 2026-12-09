@@ -17,6 +17,6 @@
     "jsx": "preserve",
     "lib": ["es2020", "dom"],
     "pretty": true,
-    "types": ["node", "jest"]
+    "types": ["node", "vitest/globals"]
   }
 }

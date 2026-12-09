@@ -5,7 +5,7 @@ import connect, {sql} from '@databases/pg';
 // is starting a fresh node process and creating, then destroying a fresh database
 // connection, which makes them feel slow overall, even though each individual test
 // isn't actually that slow.
-jest.setTimeout(15_000);
+vi.setConfig({testTimeout: 15_000});
 const db = connect({bigIntMode: 'bigint'});
 
 const env = {...process.env, FORCE_COLOR: 'false'};
