@@ -16,10 +16,10 @@
     "@databases/escape-identifier": "^0.0.0",
     "@databases/split-sql-query": "^0.0.0",
     "@databases/sql": "^0.0.0",
-    "@google-cloud/bigquery": "^8.1.1",
-    "@types/big.js": "^6.1.1",
+    "@google-cloud/bigquery": "^9.7.0",
+    "@types/big.js": "^7.0.0",
     "assert-never": "^1.2.1",
-    "big.js": "^6.2.2"
+    "big.js": "^7.0.1"
   },
   "engines": {
     "node": ">= 22.23.5"
