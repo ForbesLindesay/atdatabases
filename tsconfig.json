@@ -3,6 +3,7 @@
     "ignoreDeprecations": "6.0",
     "target": "es2019",
     "module": "commonjs",
+    "composite": true,
     "declaration": true,
     "isolatedDeclarations": true,
     "isolatedModules": true,
