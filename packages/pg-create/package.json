@@ -17,7 +17,7 @@
   "dependencies": {
     "@databases/pg": "^0.0.0",
     "@types/rimraf": "^2.0.2",
-    "cross-spawn": "^6.0.5",
+    "cross-spawn": "^8.0.0",
     "rimraf": "^2.6.2"
   },
   "devDependencies": {},

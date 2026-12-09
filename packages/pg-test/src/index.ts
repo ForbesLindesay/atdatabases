@@ -4,7 +4,7 @@ import startContainer, {
 } from '@databases/with-container';
 import {getPgConfigSync} from '@databases/pg-config';
 import {ChildProcess} from 'child_process';
-import spawn = require('cross-spawn');
+import {spawn} from 'cross-spawn';
 
 const config = getPgConfigSync();
 const DEFAULT_PG_DEBUG = !!process.env.PG_TEST_DEBUG || config.test.debug;
