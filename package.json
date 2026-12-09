@@ -61,7 +61,7 @@
     "@babel/preset-env": "^7.12.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
-    "cross-spawn": "^7.0.2",
+    "cross-spawn": "^8.0.0",
     "github-actions-workflow-builder": "^4.0.1",
     "jest": "^30.3.0",
     "lsr": "^2.0.0",

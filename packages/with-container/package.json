@@ -12,8 +12,7 @@
   },
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@types/cross-spawn": "^6.0.0",
-    "cross-spawn": "^6.0.5",
+    "cross-spawn": "^8.0.0",
     "detect-port": "^2.1.0",
     "modern-spawn": "^1.0.0"
   },

@@ -2,8 +2,7 @@ import {existsSync} from 'fs';
 import {sync as rimraf} from 'rimraf';
 import connect, {sql} from '@databases/pg';
 import {styleText} from 'util';
-import {spawn as nodeSpawn} from 'child_process';
-const spawn: typeof nodeSpawn = require('cross-spawn');
+import {spawn} from 'cross-spawn';
 
 async function runCommand(
   command: string,

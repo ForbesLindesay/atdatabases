@@ -1,6 +1,6 @@
 import {connect} from 'net';
 import {ChildProcess} from 'child_process';
-import spawn from 'cross-spawn';
+import {spawn} from 'cross-spawn';
 import {spawnBuffered} from 'modern-spawn';
 import detectPort from 'detect-port';
 
