@@ -2,7 +2,7 @@ import connect from '..';
 import sql from '@databases/sql';
 import {escapePostgresIdentifier} from '@databases/escape-identifier';
 
-jest.setTimeout(30000);
+vi.setConfig({testTimeout: 30_000});
 
 const db = connect({
   bigIntMode: 'number',

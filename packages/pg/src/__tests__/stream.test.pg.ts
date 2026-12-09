@@ -3,7 +3,7 @@ import connect, {sql, Queryable} from '..';
 import QueryStreamOptions from '../types/QueryStreamOptions';
 import {randomInt} from 'crypto';
 
-jest.setTimeout(30_000);
+vi.setConfig({testTimeout: 30_000});
 const BATCH_COUNT = 10;
 const BATCH_SIZE = 1000;
 

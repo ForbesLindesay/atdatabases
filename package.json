@@ -12,65 +12,35 @@
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
     "pretest": "yarn build",
-    "test": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide jest --selectProjects node --selectProjects pg --selectProjects mysql",
-    "test:node": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide jest --selectProjects node",
-    "test:pg": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide jest --selectProjects pg",
-    "test:pg:14": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide PG_TEST_IMAGE=postgres:14.23-alpine jest --selectProjects pg",
-    "test:pg:17": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide PG_TEST_IMAGE=postgres:17.10-alpine jest --selectProjects pg",
-    "test:pg:18": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide PG_TEST_IMAGE=postgres:18.4-alpine jest --selectProjects pg",
-    "test:mysql": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide jest --selectProjects mysql",
-    "test:mysql:5.6": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" MYSQL_TEST_IMAGE=mysql:5.6.51 TZ=Australia/Adelaide jest --selectProjects mysql",
-    "test:mysql:5.7": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" MYSQL_TEST_IMAGE=mysql:5.7.33 TZ=Australia/Adelaide jest --selectProjects mysql",
-    "test:bigquery": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" TZ=Australia/Adelaide jest --selectProjects bigquery",
+    "test": "TZ=Australia/Adelaide vitest run --project node --project pg --project mysql",
+    "test:node": "TZ=Australia/Adelaide vitest run --project node",
+    "test:pg": "TZ=Australia/Adelaide vitest run --project pg",
+    "test:pg:14": "TZ=Australia/Adelaide PG_TEST_IMAGE=postgres:14.23-alpine vitest run --project pg",
+    "test:pg:17": "TZ=Australia/Adelaide PG_TEST_IMAGE=postgres:17.10-alpine vitest run --project pg",
+    "test:pg:18": "TZ=Australia/Adelaide PG_TEST_IMAGE=postgres:18.4-alpine vitest run --project pg",
+    "test:mysql": "TZ=Australia/Adelaide vitest run --project mysql",
+    "test:mysql:5.6": "MYSQL_TEST_IMAGE=mysql:5.6.51 TZ=Australia/Adelaide vitest run --project mysql",
+    "test:mysql:5.7": "MYSQL_TEST_IMAGE=mysql:5.7.33 TZ=Australia/Adelaide vitest run --project mysql",
+    "test:bigquery": "TZ=Australia/Adelaide vitest run --project bigquery",
     "posttest": "wsrun --parallel --exclude-missing test",
-    "watch:jest": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --watch",  
+    "watch:vitest": "vitest",
     "clean": "rimraf packages/*/lib && rimraf packages/*/.last_build && rimraf packages/*/.cache && rimraf packages/*/build && rimraf packages/*/node_modules && rimraf node_modules",
     "tslint": "tslint './packages/*/src/**/*.{js,jsx,ts,tsx}' -t verbose -p ."
-  },
-  "jest": {
-    "projects": [
-      {
-        "displayName": "node",
-        "testRegex": "/__tests__/.+\\.test\\.(tsx?)$",
-        "preset": "ts-jest"
-      },
-      {
-        "displayName": "pg",
-        "testRegex": "/__tests__/.+\\.test\\.pg\\.(tsx?)$",
-        "globalSetup": "./packages/pg-test/lib/jest/globalSetup.js",
-        "globalTeardown": "./packages/pg-test/lib/jest/globalTeardown.js",
-        "preset": "ts-jest"
-      },
-      {
-        "displayName": "mysql",
-        "testRegex": "/__tests__/.+\\.test\\.mysql\\.(tsx?)$",
-        "globalSetup": "./packages/mysql-test/lib/jest/globalSetup.js",
-        "globalTeardown": "./packages/mysql-test/lib/jest/globalTeardown.js",
-        "preset": "ts-jest"
-      },
-      {
-        "displayName": "bigquery",
-        "testEnvironment": "node",
-        "testRegex": "/__tests__/.+\\.test\\.bigquery\\.(tsx?)$",
-        "preset": "ts-jest"
-      }
-    ]
   },
   "dependencies": {
     "@babel/core": "^7.12.3",
     "@babel/preset-env": "^7.12.1",
-    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "cross-spawn": "^8.0.0",
     "github-actions-workflow-builder": "^4.0.1",
-    "jest": "^30.3.0",
     "lsr": "^2.0.0",
     "mkdirp": "^1.0.4",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
-    "ts-jest": "^29.4.6",
     "tslint": "^6.1.1",
     "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
     "wsrun": "^5.2.0"
   },
   "resolutions": {

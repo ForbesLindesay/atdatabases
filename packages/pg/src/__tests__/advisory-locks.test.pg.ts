@@ -1,6 +1,6 @@
 import connect, {sql, Transaction} from '..';
 
-jest.setTimeout(10000);
+vi.setConfig({testTimeout: 10_000});
 
 let activeLockCount = 0;
 const db = connect({

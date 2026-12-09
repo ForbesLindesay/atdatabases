@@ -12,7 +12,9 @@ test('error messages', async () => {
     db.query(s`
       SELECT * FRM 'baz;
     `);
-  }).toThrowErrorMatchingInlineSnapshot(`"near "FRM": syntax error"`);
+  }).toThrowErrorMatchingInlineSnapshot(
+    `[SqliteError: near "FRM": syntax error]`,
+  );
 });
 
 test('query', () => {

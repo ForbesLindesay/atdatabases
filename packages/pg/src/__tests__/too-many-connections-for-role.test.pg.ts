@@ -1,6 +1,6 @@
 import connect, {sql, SQLErrorCode} from '..';
 
-jest.setTimeout(30_000);
+vi.setConfig({testTimeout: 30_000});
 
 beforeAll(async () => {
   const db = connect({

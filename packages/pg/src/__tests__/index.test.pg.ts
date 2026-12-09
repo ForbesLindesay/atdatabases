@@ -1,7 +1,7 @@
 import connect from '..';
 import sql from '@databases/sql';
 
-jest.setTimeout(30000);
+vi.setConfig({testTimeout: 30_000});
 
 const db = connect({bigIntMode: 'number'});
 

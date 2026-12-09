@@ -5,7 +5,7 @@ import {readFileSync, writeFileSync} from 'fs';
 import TypeKind from '../enums/TypeKind';
 const prettier = require('prettier');
 
-jest.setTimeout(30_000);
+vi.setConfig({testTimeout: 30_000});
 
 const db = connect({bigIntMode: 'number'});
 

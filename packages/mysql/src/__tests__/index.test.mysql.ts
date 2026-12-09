@@ -1,6 +1,6 @@
 import connect, {sql} from '..';
 
-jest.setTimeout(30000);
+vi.setConfig({testTimeout: 30_000});
 
 const db = connect();
 

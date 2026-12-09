@@ -4,7 +4,7 @@ const mysql: {
   createConnection: (opts: any) => any;
 } = require('mysql2/promise');
 
-jest.setTimeout(30000);
+vi.setConfig({testTimeout: 30_000});
 
 const db = connect();
 

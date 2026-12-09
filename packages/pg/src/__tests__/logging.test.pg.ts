@@ -3,7 +3,7 @@
 import connect from '..';
 import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
 
-jest.setTimeout(30000);
+vi.setConfig({testTimeout: 30_000});
 
 test('logging', async () => {
   const events: string[] = [];
@@ -232,7 +232,7 @@ test('logging', async () => {
 });
 
 const mockConsole = {
-  log: jest.fn(),
+  log: vi.fn(),
 };
 test('docs examples - simple', async () => {
   const console = mockConsole;
