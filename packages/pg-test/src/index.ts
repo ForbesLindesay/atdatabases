@@ -1,8 +1,10 @@
 import startContainer, {
-  Options as WithContainerOptions,
+  WithContainerOptions,
   killOldContainers,
 } from '@databases/with-container';
 import {getPgConfigSync} from '@databases/pg-config';
+import spawn from 'cross-spawn';
+import cli from './cli';
 import {ChildProcess} from 'child_process';
 import {spawn} from 'cross-spawn';
 
@@ -27,7 +29,7 @@ const DEFAULT_PG_PORT = 5432;
 const DEFAULT_PG_USER = process.env.PG_TEST_USER || config.test.pgUser;
 const DEFAULT_PG_DB = process.env.PG_TEST_DB || config.test.pgDb;
 
-export interface Options extends Omit<
+export interface PgTestOptions extends Omit<
   WithContainerOptions,
   'internalPort' | 'enableDebugInstructions' | 'testConnection'
 > {
@@ -36,7 +38,7 @@ export interface Options extends Omit<
 }
 
 export async function killDatabase(
-  options: Partial<Options> = {},
+  options: Partial<PgTestOptions> = {},
 ): Promise<void> {
   await killOldContainers({
     debug: DEFAULT_PG_DEBUG,
@@ -46,13 +48,13 @@ export async function killDatabase(
 }
 
 export default async function getDatabase(
-  options: Partial<Options> = {},
+  options: Partial<PgTestOptions> = {},
 ): Promise<{
   proc: ChildProcess;
-  databaseURL: string;
+  databaseURL: `postgres://${string}`;
   kill: () => Promise<void>;
 }> {
-  const {pgUser, pgDb, environment, ...rawOptions}: Options = {
+  const {pgUser, pgDb, environment, ...rawOptions}: PgTestOptions = {
     debug: DEFAULT_PG_DEBUG,
     image: DEFAULT_IMAGE,
     containerName: DEFAULT_CONTAINER_NAME,
@@ -101,7 +103,8 @@ export default async function getDatabase(
     },
   });
 
-  const databaseURL = `postgres://${pgUser}@localhost:${externalPort}/${pgDb}`;
+  const databaseURL =
+    `postgres://${pgUser}@localhost:${externalPort}/${pgDb}` as const;
 
   return {
     proc,

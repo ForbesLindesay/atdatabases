@@ -1,14 +1,14 @@
 import {
-  Connection,
+  type Connection,
   pgFormat,
-  Queryable,
+  type Queryable,
   QueryableType,
-  Transaction,
+  type Transaction,
   sql,
-  SQL,
-  SQLQuery,
-  TransactionOptions,
-  QueryStreamOptions,
+  type QueryStreamOptions,
+  type SQLQuery,
+  type SQL,
+  type TransactionOptions,
 } from '@databases/pg';
 
 export default class Cluster implements Queryable {

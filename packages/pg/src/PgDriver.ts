@@ -120,7 +120,7 @@ export default class PgDriver implements Driver<
   async beginTransaction(options?: TransactionOptions): Promise<void> {
     try {
       this._throwPendingIdleError();
-      const parameters = [];
+      const parameters: string[] = [];
       if (options) {
         if (options.isolationLevel) {
           parameters.push(isolationLevelToString(options.isolationLevel));

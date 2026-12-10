@@ -1,4 +1,4 @@
-import sql, {SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {type SQLQuery, isSqlQuery} from '@databases/sql';
 import {
   BigQuery,
   BigQueryDate,

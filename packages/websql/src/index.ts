@@ -1,6 +1,7 @@
 import {
   websql,
   Database,
+  Transaction,
   sql,
   SQLQuery,
   isSqlQuery,
@@ -8,7 +9,7 @@ import {
 // @ts-expect-error
 import openDatabase from 'websql';
 
-export type {Database, SQLQuery};
+export type {SQLQuery, Database, Transaction};
 export {sql, isSqlQuery};
 export const IN_MEMORY = ':memory:';
 export interface Options {

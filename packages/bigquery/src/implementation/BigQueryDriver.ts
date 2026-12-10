@@ -1,7 +1,7 @@
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import splitSqlQuery from '@databases/split-sql-query';
-import {FormatConfig, isSqlQuery, SQLQuery} from '@databases/sql';
+import {FormatConfig, isSqlQuery, type SQLQuery} from '@databases/sql';
 import {Job, QueryResultsOptions} from '@google-cloud/bigquery';
 import BigQueryStreamOptions, {
   DEFAULT_PAGE_SIZE,
@@ -21,43 +21,26 @@ export default class BigQueryDriver {
     this._options = options;
   }
 
-  async query(
-    query: SQLQuery | SQLQuery[],
+  async query<T>(
+    query: SQLQuery<T>,
     createQueryJob: CreateQueryJob,
-  ): Promise<any[]> {
-    const executeQuery = async (query: SQLQuery) => {
+  ): Promise<T[]> {
+    if (!isSqlQuery(query)) {
+      throw new Error('Expected query to be an SQLQuery');
+    }
+    const queries = splitSqlQuery(query);
+    let results: any[] = [];
+    for (const query of queries) {
       const {text, values} = query.format(bqFormat);
       const job = await handleError(
         async () => await createQueryJob({query: text, params: values}),
         text,
       );
-      const results = await handleError(
+      [results] = await handleError(
         async () => await job.getQueryResults({...this._options}),
         text,
       );
-      return results[0];
-    };
-    if (Array.isArray(query)) {
-      if (!query.every(isSqlQuery)) {
-        throw new Error('Expected query to be an SQLQuery');
-      }
-      const results = new Array(query.length);
-      for (let i = 0; i < query.length; i++) {
-        results[i] = await executeQuery(query[i]);
-      }
-      return results;
     }
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
-    const queries = splitSqlQuery(query);
-    if (queries.length === 0) {
-      return [];
-    }
-    for (let i = 0; i < queries.length - 1; i++) {
-      await executeQuery(queries[i]);
-    }
-    const results = await executeQuery(queries[queries.length - 1]);
     return results;
   }
 

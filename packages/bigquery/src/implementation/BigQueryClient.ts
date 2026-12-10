@@ -1,4 +1,4 @@
-import sql, {SQLQuery, SQL} from '@databases/sql';
+import sql, {type SQL, type SQLQuery} from '@databases/sql';
 import {BigQuery} from '@google-cloud/bigquery';
 import BigQueryClient from '../types/BigQueryClient';
 import BigQueryDriver from './BigQueryDriver';
@@ -22,12 +22,12 @@ export default class BigQueryClientImplementation implements BigQueryClient {
     return job;
   };
 
-  async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
+  async query<T>(query: SQLQuery<T>): Promise<T[]> {
     return await this._driver.query(query, this._createQueryJob);
   }
 
-  queryStream(
-    query: SQLQuery,
+  queryStream<T>(
+    query: SQLQuery<T>,
     options: BigQueryStreamOptions = {},
   ): ReadableStream<any> {
     return this._driver.queryStream(query, options, this._createQueryJob);

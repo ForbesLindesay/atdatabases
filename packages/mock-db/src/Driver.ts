@@ -1,6 +1,6 @@
 /* tslint:disable:no-void-expression */
 
-import {SQLQuery, FormatConfig} from '@databases/sql/web';
+import {type SQLQuery, FormatConfig} from '@databases/sql/web';
 import {Driver, StreamSource} from '@databases/shared';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';

@@ -1,15 +1,15 @@
 import {readFileSync} from 'fs';
 import sqlBase, {
-  SQL as SQLBase,
-  SQLQuery,
-  SQLItem,
+  type SQL as SQLBase,
+  type SQLQuery,
+  type SQLItem,
   SQLItemType,
-  FormatConfig,
+  type FormatConfig,
   isSqlQuery,
 } from './web';
 
-export type {SQLQuery, SQLItem, FormatConfig};
-export {isSqlQuery, SQLItemType};
+export type {SQLItem, FormatConfig};
+export {SQLQuery, isSqlQuery, SQLItemType};
 export interface SQL extends SQLBase {
   file(filename: string): SQLQuery;
 }

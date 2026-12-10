@@ -1,9 +1,9 @@
-import {getPublicApi, PublicAPI} from '@databases/migrations-base';
+import {getPublicApi, type PublicAPI} from '@databases/migrations-base';
 import connect, {
-  ConnectionPool,
-  Connection,
-  Transaction,
-  Queryable,
+  type ConnectionPool,
+  type Connection,
+  type Transaction,
+  type Queryable,
   sql,
 } from '@databases/pg';
 import PostgresDatabaseEngine, {
@@ -11,16 +11,19 @@ import PostgresDatabaseEngine, {
   MigrationsConfig,
 } from './PostgresDatabaseEngine';
 import assertIsDirectory from './assertIsDirectory';
+import cli from './cli';
 
 export type {Migration};
 export type {ConnectionPool, Connection, Transaction, Queryable};
 export {connect, sql};
 
+export {cli};
+
 export interface Parameters extends Partial<MigrationsConfig> {
   connection: ConnectionPool;
   migrationsDirectory: string;
 }
-const publicApi: PublicAPI<Parameters> = getPublicApi<Migration, Parameters>(
+const api = getPublicApi<Migration, Parameters>(
   ({
     connection,
     migrationsDirectory,
@@ -35,12 +38,12 @@ const publicApi: PublicAPI<Parameters> = getPublicApi<Migration, Parameters>(
 );
 
 export const applyMigrations: PublicAPI<Parameters>['applyMigrations'] =
-  publicApi.applyMigrations;
+  api.applyMigrations;
 export const ignoreError: PublicAPI<Parameters>['ignoreError'] =
-  publicApi.ignoreError;
+  api.ignoreError;
 export const markMigrationAsApplied: PublicAPI<Parameters>['markMigrationAsApplied'] =
-  publicApi.markMigrationAsApplied;
+  api.markMigrationAsApplied;
 export const markMigrationAsUnapplied: PublicAPI<Parameters>['markMigrationAsUnapplied'] =
-  publicApi.markMigrationAsUnapplied;
+  api.markMigrationAsUnapplied;
 export const restoreMigrationFromDatabase: PublicAPI<Parameters>['restoreMigrationFromDatabase'] =
-  publicApi.restoreMigrationFromDatabase;
+  api.restoreMigrationFromDatabase;

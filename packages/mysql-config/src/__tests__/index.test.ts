@@ -1,5 +1,9 @@
 import {DEFAULT_CONFIG, getMySqlConfigSync, readMySqlConfigSync} from '..';
 
+// @ts-expect-error
+const __dirname: string = import.meta.dirname;
+if (typeof __dirname !== 'string') throw new Error('Missing __dirname');
+
 test('get root config', () => {
   expect(getMySqlConfigSync()).toEqual({
     connectionStringEnvironmentVariable: 'MYSQL_URL',

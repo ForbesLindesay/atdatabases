@@ -1,6 +1,9 @@
 import assertNever from 'assert-never';
 import {PrintOptions} from '@databases/shared-print-types';
-import PgConfig, {DEFAULT_CONFIG} from '@databases/pg-config';
+import PgConfig, {
+  DEFAULT_CONFIG,
+  PgTypesDomainTypeMode,
+} from '@databases/pg-config';
 import TypeID from './TypeID';
 
 export default class PgPrintOptions implements PrintOptions<TypeID> {
@@ -14,14 +17,14 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
   ): PgConfig['types'][Literal<TKey>] {
     return (this._config as any)[key] ?? DEFAULT_CONFIG.types[key];
   }
-  public getSchemaJsonFileName(): PgConfig['types']['schemaJsonFileName'] {
+  public getSchemaJsonFileName(): string | null {
     if (this._config.schemaJsonFileName !== undefined) {
       return this._config.schemaJsonFileName;
     } else {
       return DEFAULT_CONFIG.types.schemaJsonFileName;
     }
   }
-  public get domainTypeMode(): PgConfig['types']['domainTypeMode'] {
+  public get domainTypeMode(): PgTypesDomainTypeMode {
     return this._v('domainTypeMode');
   }
   public get enumTypeMode(): PgConfig['types']['enumTypeMode'] {
@@ -31,13 +34,13 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
     return this._v('primaryKeyTypeMode');
   }
 
-  public get columnTypeOverrides(): PgConfig['types']['columnTypeOverrides'] {
+  public get columnTypeOverrides(): Record<string, string | undefined> {
     return this._v('columnTypeOverrides');
   }
-  public get typeOverrides(): PgConfig['types']['typeOverrides'] {
+  public get typeOverrides(): Record<string, string | undefined> {
     return this._v('typeOverrides');
   }
-  public get requireExplicitDefaults(): PgConfig['types']['requireExplicitDefaults'] {
+  public get requireExplicitDefaults(): boolean {
     return this._v('requireExplicitDefaults');
   }
 

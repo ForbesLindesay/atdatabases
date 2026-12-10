@@ -1,7 +1,10 @@
 import type {SQLQuery} from '@databases/sql';
 import StreamSource from './types/StreamSource';
 
-export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
+export default interface Driver<
+  TTransactionOptions,
+  TQueryStreamOptions = undefined,
+> {
   /**
    * How long to wait when aquiring a lock on a connection or transaction.
    * This can help catch cases where you attempt to query using a connection
