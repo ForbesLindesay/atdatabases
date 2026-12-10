@@ -285,7 +285,6 @@ function parseMySqlError(ex: unknown, queryText: string) {
         const linesUptoEnd = queryText
           .substr(0, index + match[1].length)
           .split('\n');
-        console.log(match[1]);
         const end = {
           line: linesUptoEnd.length,
           column: linesUptoEnd[linesUptoEnd.length - 1].length,
