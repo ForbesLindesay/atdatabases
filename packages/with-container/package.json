@@ -2,7 +2,7 @@
   "name": "@databases/with-container",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],

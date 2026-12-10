@@ -16,12 +16,13 @@ export {
 };
 export default function parseConnectionString(
   str: string | undefined,
-  {
+  options?: Partial<ConfigurationOptions>,
+): Configuration {
+  const {
     invalidOptionMode = 'error',
     unrecognisedOptionMode = 'warn',
     env = process.env,
-  }: Partial<ConfigurationOptions> = {},
-): Configuration {
+  } = options ?? {};
   if (str === undefined) {
     return new ConfigurationBuilder({
       invalidOptionMode,

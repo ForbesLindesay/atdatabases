@@ -58,7 +58,6 @@ jobs:
             packages/pg-cluster/lib
             packages/pg-config/lib
             packages/pg-connection-string/lib
-            packages/pg-create/lib
             packages/pg-data-type-id/lib
             packages/pg-errors/lib
             packages/pg-migrations/lib
@@ -79,50 +78,49 @@ jobs:
             packages/websql/lib
             packages/websql-core/lib
             packages/with-container/lib
-            packages/bigquery/.last_build
-            packages/cache/.last_build
-            packages/connection-pool/.last_build
-            packages/dataloader/.last_build
-            packages/escape-identifier/.last_build
-            packages/expo/.last_build
-            packages/lock/.last_build
-            packages/migrations-base/.last_build
-            packages/mock-db/.last_build
-            packages/mock-db-typed/.last_build
-            packages/mysql/.last_build
-            packages/mysql-config/.last_build
-            packages/mysql-schema-cli/.last_build
-            packages/mysql-schema-introspect/.last_build
-            packages/mysql-schema-print-types/.last_build
-            packages/mysql-test/.last_build
-            packages/mysql-typed/.last_build
-            packages/pg/.last_build
-            packages/pg-bulk/.last_build
-            packages/pg-cluster/.last_build
-            packages/pg-config/.last_build
-            packages/pg-connection-string/.last_build
-            packages/pg-create/.last_build
-            packages/pg-data-type-id/.last_build
-            packages/pg-errors/.last_build
-            packages/pg-migrations/.last_build
-            packages/pg-schema-cli/.last_build
-            packages/pg-schema-introspect/.last_build
-            packages/pg-schema-print-types/.last_build
-            packages/pg-test/.last_build
-            packages/pg-typed/.last_build
-            packages/queue/.last_build
-            packages/shared/.last_build
-            packages/shared-print-types/.last_build
-            packages/split-sql-query/.last_build
-            packages/sql/.last_build
-            packages/sql-commenter/.last_build
-            packages/sqlite/.last_build
-            packages/sqlite-sync/.last_build
-            packages/validate-unicode/.last_build
-            packages/websql/.last_build
-            packages/websql-core/.last_build
-            packages/with-container/.last_build
-          key: v2-build-output-${{ hashFiles('yarn.lock', 'packages/bigquery/src',
+            packages/bigquery/tsconfig.tsbuildinfo
+            packages/cache/tsconfig.tsbuildinfo
+            packages/connection-pool/tsconfig.tsbuildinfo
+            packages/dataloader/tsconfig.tsbuildinfo
+            packages/escape-identifier/tsconfig.tsbuildinfo
+            packages/expo/tsconfig.tsbuildinfo
+            packages/lock/tsconfig.tsbuildinfo
+            packages/migrations-base/tsconfig.tsbuildinfo
+            packages/mock-db/tsconfig.tsbuildinfo
+            packages/mock-db-typed/tsconfig.tsbuildinfo
+            packages/mysql/tsconfig.tsbuildinfo
+            packages/mysql-config/tsconfig.tsbuildinfo
+            packages/mysql-schema-cli/tsconfig.tsbuildinfo
+            packages/mysql-schema-introspect/tsconfig.tsbuildinfo
+            packages/mysql-schema-print-types/tsconfig.tsbuildinfo
+            packages/mysql-test/tsconfig.tsbuildinfo
+            packages/mysql-typed/tsconfig.tsbuildinfo
+            packages/pg/tsconfig.tsbuildinfo
+            packages/pg-bulk/tsconfig.tsbuildinfo
+            packages/pg-cluster/tsconfig.tsbuildinfo
+            packages/pg-config/tsconfig.tsbuildinfo
+            packages/pg-connection-string/tsconfig.tsbuildinfo
+            packages/pg-data-type-id/tsconfig.tsbuildinfo
+            packages/pg-errors/tsconfig.tsbuildinfo
+            packages/pg-migrations/tsconfig.tsbuildinfo
+            packages/pg-schema-cli/tsconfig.tsbuildinfo
+            packages/pg-schema-introspect/tsconfig.tsbuildinfo
+            packages/pg-schema-print-types/tsconfig.tsbuildinfo
+            packages/pg-test/tsconfig.tsbuildinfo
+            packages/pg-typed/tsconfig.tsbuildinfo
+            packages/queue/tsconfig.tsbuildinfo
+            packages/shared/tsconfig.tsbuildinfo
+            packages/shared-print-types/tsconfig.tsbuildinfo
+            packages/split-sql-query/tsconfig.tsbuildinfo
+            packages/sql/tsconfig.tsbuildinfo
+            packages/sql-commenter/tsconfig.tsbuildinfo
+            packages/sqlite/tsconfig.tsbuildinfo
+            packages/sqlite-sync/tsconfig.tsbuildinfo
+            packages/validate-unicode/tsconfig.tsbuildinfo
+            packages/websql/tsconfig.tsbuildinfo
+            packages/websql-core/tsconfig.tsbuildinfo
+            packages/with-container/tsconfig.tsbuildinfo
+          key: v3-build-output-${{ hashFiles('yarn.lock', 'packages/bigquery/src',
             'packages/cache/src', 'packages/connection-pool/src',
             'packages/dataloader/src', 'packages/escape-identifier/src',
             'packages/expo/src', 'packages/lock/src',
@@ -134,9 +132,9 @@ jobs:
             'packages/mysql-typed/src', 'packages/pg/src',
             'packages/pg-bulk/src', 'packages/pg-cluster/src',
             'packages/pg-config/src', 'packages/pg-connection-string/src',
-            'packages/pg-create/src', 'packages/pg-data-type-id/src',
-            'packages/pg-errors/src', 'packages/pg-migrations/src',
-            'packages/pg-schema-cli/src', 'packages/pg-schema-introspect/src',
+            'packages/pg-data-type-id/src', 'packages/pg-errors/src',
+            'packages/pg-migrations/src', 'packages/pg-schema-cli/src',
+            'packages/pg-schema-introspect/src',
             'packages/pg-schema-print-types/src', 'packages/pg-test/src',
             'packages/pg-typed/src', 'packages/queue/src',
             'packages/shared/src', 'packages/shared-print-types/src',
@@ -145,15 +143,13 @@ jobs:
             'packages/sqlite-sync/src', 'packages/validate-unicode/src',
             'packages/websql/src', 'packages/websql-core/src',
             'packages/with-container/src') }}
-          restore-keys: v2-build-output-
+          restore-keys: v3-build-output-
       - run: yarn build
       - name: "Save output: build"
         uses: actions/upload-artifact@v4
         with:
           name: build
-          path: |-
-            packages/*/lib
-            packages/*/.last_build
+          path: packages/*/lib
     outputs:
       output: ${{ toJSON('build') }}
   test_node:

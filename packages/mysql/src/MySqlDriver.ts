@@ -1,5 +1,6 @@
 /* tslint:disable:no-void-expression */
 
+import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import {SQLQuery, FormatConfig} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
@@ -8,7 +9,6 @@ import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';
 import {CoreConnection} from './raw';
 import QueryStreamOptions from './types/QueryStreamOptions';
-const {codeFrameColumns} = require('@babel/code-frame');
 
 const mysqlFormat: FormatConfig = {
   escapeIdentifier: (str) => escapeMySqlIdentifier(str),

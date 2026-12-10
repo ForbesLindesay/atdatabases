@@ -1,6 +1,6 @@
 import connect from '@databases/pg';
 import {getPgConfigSync} from '@databases/pg-config';
-import isInteractive = require('is-interactive');
+import isInteractive from 'is-interactive';
 import * as interrogator from 'interrogator';
 import {styleText} from 'util';
 import {

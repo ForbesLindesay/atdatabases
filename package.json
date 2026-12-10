@@ -8,7 +8,7 @@
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
     "postinstall": "node scripts/postinstall",
-    "build": "wsrun --stages --exclude-missing -x @databases/website build && tsc --build scripts && node scripts/publint.mjs",
+    "build": "wsrun --stages --exclude-missing -x @databases/website build && node scripts/build.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
     "pretest": "yarn build",
@@ -28,6 +28,7 @@
     "tslint": "tslint './packages/*/src/**/*.{js,jsx,ts,tsx}' -t verbose -p ."
   },
   "dependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
     "@babel/core": "^7.12.3",
     "@babel/preset-env": "^7.12.1",
     "@types/node": "^26.6.11",
@@ -37,6 +38,7 @@
     "mkdirp": "^1.0.4",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
+    "tsdown": "^0.23.9",
     "tslint": "^6.1.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",

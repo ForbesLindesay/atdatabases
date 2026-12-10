@@ -2,14 +2,16 @@
   "name": "@databases/mysql-test",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
   "exports": {
     ".": "./lib/index.js",
+    "./cli": "./lib/cli.js",
     "./jest/globalSetup": "./lib/jest/globalSetup.js",
     "./jest/globalTeardown": "./lib/jest/globalTeardown.js",
+    "./vitest": "./lib/vitest.js",
     "./package.json": "./package.json"
   },
   "bin": {

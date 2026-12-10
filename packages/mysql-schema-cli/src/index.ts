@@ -1,6 +1,6 @@
 import {resolve} from 'path';
 import {parse, startChain, param} from 'parameter-reducers';
-import isInteractive = require('is-interactive');
+import isInteractive from 'is-interactive';
 import * as interrogator from 'interrogator';
 import {styleText} from 'util';
 import getSchema, {connect} from '@databases/mysql-schema-introspect';

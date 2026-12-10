@@ -2,7 +2,7 @@
   "linterOptions": {
     "exclude": [
       "node_modules",
-      "dist",
+      "lib",
       "coverage",
       "dev"
     ]

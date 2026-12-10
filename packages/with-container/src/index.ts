@@ -74,7 +74,7 @@ export async function pullDockerImage(
   ) {
     console.warn(
       options.image +
-        ' already pulled (use mysql-test start --refresh or ops.refreshImage to refresh)',
+        ' already pulled (pass --refresh or set ops.refreshImage to refresh)',
     );
     return;
   }

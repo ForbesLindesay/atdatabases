@@ -12,7 +12,7 @@ import {
 import type {ConnectionPool, Queryable, Transaction} from '@databases/pg';
 import {createJiti} from 'jiti';
 
-const jiti = createJiti(__filename);
+const jiti = createJiti(import.meta.url);
 
 const packageVersion: string = require('../package.json').version;
 if (typeof packageVersion !== 'string')

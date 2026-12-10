@@ -23,7 +23,6 @@
     {"path": "../packages/pg-cluster"},
     {"path": "../packages/pg-config"},
     {"path": "../packages/pg-connection-string"},
-    {"path": "../packages/pg-create"},
     {"path": "../packages/pg-data-type-id"},
     {"path": "../packages/pg-errors"},
     {"path": "../packages/pg-migrations"},

@@ -1,7 +1,9 @@
 import PgDataTypeID from '@databases/pg-data-type-id';
+// @ts-expect-error
+import pg from 'pg';
 import PgClient from './types/PgClient';
 
-const {types} = require('pg');
+const {types} = pg;
 
 export type ParseFnText = (value: string) => any;
 export type ParseFnBinary = (value: Buffer) => any;

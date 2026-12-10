@@ -9,6 +9,8 @@ import {
   BigQueryTimestamp,
   Geography,
 } from '@google-cloud/bigquery';
+// tslint:disable-next-line
+import {createRequire} from 'node:module';
 import BigQueryClientImplementation from './implementation/BigQueryClient';
 import BigQueryClient from './types/BigQueryClient';
 import BigQueryDriver from './implementation/BigQueryDriver';
@@ -26,10 +28,12 @@ import CreateTableOptions, {
 import Queryable from './types/Queryable';
 
 // `big.js` ships separate CJS and ESM builds. `@google-cloud/bigquery` loads
-// it with `require(...)`, so we must too: otherwise bundlers that honour the
-// `import` condition (e.g. Vite/Vitest) resolve a second, distinct copy of
-// the module, and `instanceof Big` no longer recognizes its NUMERIC values.
-const Big = require('big.js') as typeof import('big.js');
+// it with `require(...)`, so we must load the exact same copy: otherwise
+// Node resolves a second, distinct copy of the module via the `import`
+// condition, and `instanceof Big` no longer recognizes values created by
+// (or passed to) `@google-cloud/bigquery`.
+const requireCommonJS = createRequire(import.meta.url);
+const Big: typeof import('big.js') = requireCommonJS('big.js');
 
 export interface ConnectionOptions extends BigQueryOptions {
   /**
@@ -94,11 +98,8 @@ export {
   Geography,
 };
 
-export default function connect({
-  bigIntMode,
-  location,
-  ...constructorOptions
-}: ConnectionOptions = {}): BigQueryClient {
+export default function connect(options?: ConnectionOptions): BigQueryClient {
+  const {bigIntMode, location, ...constructorOptions} = options ?? {};
   return new BigQueryClientImplementation(
     new BigQuery({
       ...(location ? {location} : {}),

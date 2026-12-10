@@ -2,7 +2,7 @@
   "name": "@databases/mysql",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
@@ -19,6 +19,7 @@
     "@databases/sql": "^0.0.0",
     "mysql2": "^3.11.4"
   },
+  "devDependencies": {},
   "engines": {
     "node": ">= 22.23.5"
   },

@@ -1,8 +1,11 @@
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {SQLQuery, isSqlQuery, FormatConfig} from '@databases/sql';
 import splitSqlQuery from '@databases/split-sql-query';
-import {Statement, Options as DatabaseOptions, Database} from 'better-sqlite3';
-import DatabaseConstructor = require('better-sqlite3');
+import DatabaseConstructor, {
+  Statement,
+  Options as DatabaseOptions,
+  Database,
+} from 'better-sqlite3';
 
 export type {SQLQuery};
 export {sql, isSqlQuery};

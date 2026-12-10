@@ -68,14 +68,14 @@ export function buildCache(): Steps {
         path: [
           ...packageNames.map((packageName) => `packages/${packageName}/lib`),
           ...packageNames.map(
-            (packageName) => `packages/${packageName}/.last_build`,
+            (packageName) => `packages/${packageName}/tsconfig.tsbuildinfo`,
           ),
         ].join('\n'),
-        key: interpolate`v2-build-output-${hashFiles(
+        key: interpolate`v3-build-output-${hashFiles(
           `yarn.lock`,
           ...packageNames.map((packageName) => `packages/${packageName}/src`),
         )}`,
-        'restore-keys': [`v2-build-output-`].join('\n'),
+        'restore-keys': [`v3-build-output-`].join('\n'),
       },
     });
   };
@@ -105,9 +105,7 @@ export function buildJob(): Job<{output: string}> {
 
     run('yarn build');
 
-    const output = add(
-      saveOutput('build', ['packages/*/lib', 'packages/*/.last_build']),
-    );
+    const output = add(saveOutput('build', ['packages/*/lib']));
     return {output};
   };
 }

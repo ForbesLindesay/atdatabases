@@ -2,7 +2,7 @@
   "name": "@databases/pg",
   "version": "0.0.0",
   "description": "",
-  "type": "commonjs",
+  "type": "module",
   "files": [
     "lib/"
   ],
@@ -19,7 +19,6 @@
     "@databases/pg-data-type-id": "^0.0.0",
     "@databases/pg-errors": "^0.0.0",
     "@databases/shared": "^0.0.0",
-    "@databases/split-sql-query": "^0.0.0",
     "@databases/sql": "^0.0.0",
     "assert-never": "^1.2.1",
     "pg": "^8.4.2",

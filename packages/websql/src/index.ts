@@ -5,7 +5,8 @@ import {
   SQLQuery,
   isSqlQuery,
 } from '@databases/websql-core';
-const openDatabase: websql.OpenDatabase = require('websql');
+// @ts-expect-error
+import openDatabase from 'websql';
 
 export type {Database, SQLQuery};
 export {sql, isSqlQuery};
@@ -23,10 +24,10 @@ export default function connect(
     new Promise((resolve) => {
       openDatabase(
         name,
-        options.version!,
-        options.displayName!,
-        options.estimatedSize!,
-        (database) => {
+        options.version,
+        options.displayName,
+        options.estimatedSize,
+        (database: websql.Database) => {
           resolve(database);
         },
       );

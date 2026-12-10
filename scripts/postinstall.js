@@ -67,7 +67,7 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
   if (!pkg.description) {
     pkg.description = '';
   }
-  pkg.type = 'commonjs'; // 'module';
+  pkg.type = 'module';
   pkg.files = ['lib/'];
   pkg.types = './lib/index.d.ts';
   pkg.exports ??= {
@@ -140,6 +140,7 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
         )}},`,
     )
     .join(``);
+  // "references": [${deps.length ? `${deps}\n  ` : ``}],
   writeFileSync(
     __dirname + '/../packages/' + directory + '/tsconfig.json',
     `{
@@ -148,7 +149,6 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
     "rootDir": "src",
     "outDir": "lib",
   },
-  "references": ${deps.length ? `[${deps}\n  ],` : `[],`}
 }
 `,
   );

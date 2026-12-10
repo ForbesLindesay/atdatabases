@@ -19,7 +19,7 @@ function output(proc: ReturnType<typeof spawnSync>) {
   ].join('\n');
 }
 function run(params: string[], options: Partial<SpawnSyncOptions> = {}) {
-  const proc = spawnSync('node', ['../lib/cli', ...params], {
+  const proc = spawnSync('node', ['../lib/cli.js', ...params], {
     cwd: `${__dirname}/..`,
     env,
     timeout: 5_000,

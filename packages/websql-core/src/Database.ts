@@ -1,7 +1,7 @@
+import {codeFrameColumns} from '@babel/code-frame';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {SQLQuery, isSqlQuery, FormatConfig} from '@databases/sql/web';
 import * as ws from './websql-types';
-const {codeFrameColumns} = require('@babel/code-frame');
 
 const sqliteFormat: FormatConfig = {
   escapeIdentifier: (str) => escapeSQLiteIdentifier(str),
