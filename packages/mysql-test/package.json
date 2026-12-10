@@ -10,6 +10,7 @@
     ".": "./lib/index.js",
     "./jest/globalSetup": "./lib/jest/globalSetup.js",
     "./jest/globalTeardown": "./lib/jest/globalTeardown.js",
+    "./vitest": "./lib/vitest.mjs",
     "./package.json": "./package.json"
   },
   "bin": {

@@ -15,14 +15,14 @@ export default defineConfig({
         test: {
           name: 'pg',
           include: ['packages/*/src/__tests__/**/*.test.pg.{ts,tsx}'],
-          globalSetup: ['./vitest/pgGlobalSetup.ts'],
+          globalSetup: ['./packages/pg-test/dist/vitest.mjs'],
         },
       },
       {
         test: {
           name: 'mysql',
           include: ['packages/*/src/__tests__/**/*.test.mysql.{ts,tsx}'],
-          globalSetup: ['./vitest/mysqlGlobalSetup.ts'],
+          globalSetup: ['./packages/mysql-test/dist/vitest.mjs'],
         },
       },
       {
