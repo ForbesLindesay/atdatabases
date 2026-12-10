@@ -1,6 +1,6 @@
 import camelcase from 'camelcase';
 import pascalcase from 'uppercamelcase';
-import {plural, singular} from 'pluralize';
+import pluralize from 'pluralize';
 import FileName from './FileName';
 import IdentifierName from './IdentifierName';
 
@@ -42,9 +42,9 @@ function parseTemplate(str: string) {
             case 'camel-case':
               return camelcase(value);
             case 'plural':
-              return plural(value);
+              return pluralize.plural(value);
             case 'singular':
-              return singular(value);
+              return pluralize.singular(value);
             default:
               throw new Error(
                 `Unrecognized filter in type generation config, "${filter}" in: ${str}`,
