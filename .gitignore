@@ -38,3 +38,6 @@ website/build
 .netlify
 *.tgz
 tsconfig.tsbuildinfo
+
+# post-build smoke test of packed packages
+packed-packages-test
