@@ -1,8 +1,8 @@
-// Post-build smoke test: packs every package as it would be published to npm,
-// installs the tarballs into a fresh project, then imports every entrypoint in
-// plain Node.js. This catches problems that vitest hides, such as named
-// imports from CommonJS modules that Node.js can't statically analyze, or
-// files missing from the published package.
+// Smoke test, run after `yarn build`: packs every package as it would be
+// published to npm, installs the tarballs into a fresh project, then imports
+// every entrypoint in plain Node.js. This catches problems that vitest hides,
+// such as named imports from CommonJS modules that Node.js can't statically
+// analyze, or files missing from the published package.
 import * as fs from 'fs/promises';
 import {spawn} from 'child_process';
 import {resolve} from 'path';

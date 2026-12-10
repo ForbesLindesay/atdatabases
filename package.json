@@ -9,7 +9,7 @@
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
     "postinstall": "node scripts/postinstall",
     "build": "wsrun --stages --exclude-missing -x @databases/website build && node scripts/build.mjs",
-    "postbuild": "node scripts/test-packed-packages.mjs",
+    "test-packaged-packages": "node scripts/test-packaged-packages.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
     "pretest": "yarn build",
