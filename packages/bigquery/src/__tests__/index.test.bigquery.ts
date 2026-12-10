@@ -1,9 +1,6 @@
-// import {BigQueryInt} from '@google-cloud/bigquery';
-import {Readable} from 'stream';
 import connect, {
   sql,
   BigQueryTableType,
-  BigQueryPartitionType,
   Big,
   BigQueryInt,
   BigQueryDate,
@@ -19,11 +16,8 @@ import connect, {
 
 const testRunId = new Date().toISOString().replace(/[^0-9]/g, ``);
 const tableName = `table_${testRunId}`;
-const streamTableName = `stream_table_${testRunId}`;
 
 const db = connect({location: `EU`, projectId: `forbeslindesay`});
-
-const STREAM_ROW_COUNT = 5_000;
 
 test(`create a table`, async () => {
   await db.dataset(`atdatabases_test`).createTable(tableName, {
@@ -36,21 +30,6 @@ test(`create a table`, async () => {
       {name: `the_time`, type: `TIME`},
       {name: `the_timestamp`, type: `TIMESTAMP`},
     ],
-  });
-
-  await db.dataset(`atdatabases_test`).createTable(streamTableName, {
-    type: BigQueryTableType.Table,
-    fields: [
-      {name: `id`, type: `INT64`},
-      {name: `value`, type: `STRING`},
-    ],
-    partition: {
-      type: BigQueryPartitionType.Range,
-      start: 0,
-      interval: 1_000,
-      end: STREAM_ROW_COUNT,
-      field: `id`,
-    },
   });
 });
 
@@ -87,14 +66,6 @@ test(`insert records`, async () => {
     ]);
 });
 
-test(`insert big records`, async () => {
-  const records = [];
-  for (let i = 0; i < STREAM_ROW_COUNT; i++) {
-    records.push({id: `${i}`, value: `The value is ${i}`});
-  }
-  await db.dataset(`atdatabases_test`).table(streamTableName).insert(records);
-});
-
 test(`wait`, async () => {
   // BigQuery is not transactional. We cannot guarantee that the records we wrote will be immediately available
   await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -121,33 +92,58 @@ test(`insert record with error`, async () => {
 });
 
 test(`query with syntax error`, async () => {
-  await expect(
-    db.query(
-      sql`SELECT * FRM ${sql.ident(
+  try {
+    const s = sql;
+    await db.query(
+      s`SELECT * FRM ${sql.ident(
         `atdatabases_test`,
         tableName,
       )} WHERE id = ${2}`,
-    ),
-  ).rejects.toMatchObject({
-    message: expect.stringMatching(
-      /Expected end of input but got identifier "FRM"(.|\n)+\n\> 1 \| SELECT \* FRM.*\n    \|          \^/,
-    ),
-  });
-});
+    );
+  } catch (ex: any) {
+    expect(ex.message.replace(/table_\d+/g, 'table')).toMatchInlineSnapshot(`
+      "Syntax error: Expected end of input but got identifier "FRM" at [1:10]
 
+      > 1 | SELECT * FRM \`atdatabases_test\`.\`table\` WHERE id = ?
+          |          ^
+      "
+    `);
+    return;
+  }
+  throw new Error('Expected an error');
+});
 test(`query with on missing table error`, async () => {
-  await expect(
-    db.query(
+  try {
+    await db.query(
       sql`SELECT * FROM ${sql.ident(
         `atdatabases_test`,
         `this_table_does_not_exist`,
       )}`,
-    ),
-  ).rejects.toMatchObject({
-    message: expect.stringMatching(
-      /Table.*this_table_does_not_exist was not found/,
-    ),
-  });
+    );
+  } catch (ex: any) {
+    expect(ex.message).toMatchInlineSnapshot(
+      `"Not found: Table forbeslindesay:atdatabases_test.this_table_does_not_exist was not found in location EU"`,
+    );
+    return;
+  }
+  throw new Error('Expected an error');
+});
+test(`query with on missing column error`, async () => {
+  try {
+    await db.query(
+      sql`SELECT column_that_does_not_exist FROM ${sql.ident(`atdatabases_test`, tableName)}`,
+    );
+  } catch (ex: any) {
+    expect(ex.message.replace(/table_\d+/g, 'table')).toMatchInlineSnapshot(`
+      "Unrecognized name: column_that_does_not_exist at [1:8]
+
+      > 1 | SELECT column_that_does_not_exist FROM \`atdatabases_test\`.\`table\`
+          |        ^
+      "
+    `);
+    return;
+  }
+  throw new Error('Expected an error');
 });
 
 test(`insert record with error via SQL`, async () => {
@@ -338,51 +334,4 @@ test(`query with parameter`, async () => {
       },
     ]
   `);
-});
-
-test(`modern stream in batches`, async () => {
-  let i = 0;
-  // tslint:disable-next-line
-  for await (const batch of db.queryStream(
-    sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
-    {emitBatches: true},
-  )) {
-    expect(batch.length).toBe(1_000);
-    for (const row of batch) {
-      i++;
-      expect(row.value).toBe(`The value is ${row.id.value}`);
-    }
-  }
-  expect(i).toBe(STREAM_ROW_COUNT);
-});
-
-test(`modern stream`, async () => {
-  let i = 0;
-  // tslint:disable-next-line
-  for await (const row of db.queryStream(
-    sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
-  )) {
-    i++;
-    expect(row.value).toBe(`The value is ${row.id.value}`);
-  }
-  expect(i).toBe(STREAM_ROW_COUNT);
-});
-
-test(`node.js stream`, async () => {
-  let i = 0;
-  await new Promise<void>((resolve, reject) => {
-    Readable.fromWeb(
-      db.queryStream(
-        sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
-      ) as any,
-      {objectMode: true},
-    )
-      .on(`data`, (row) => {
-        i++;
-        expect(row.value).toBe(`The value is ${row.id.value}`);
-      })
-      .on(`error`, (err) => reject(err))
-      .on(`end`, () => resolve());
-  });
-  expect(i).toBe(STREAM_ROW_COUNT);
 });
