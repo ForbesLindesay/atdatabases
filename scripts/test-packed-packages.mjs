@@ -104,6 +104,16 @@ await fs.writeFile(
     ``,
   ].join('\n'),
 );
+// The packages are ESM only, but Node.js can `require` ESM modules that don't
+// use top-level await, so CommonJS consumers should be able to load them too.
+await fs.writeFile(
+  `${PROJECT_DIR}/index.cjs`,
+  [
+    ...imports.map((specifier) => `require(${JSON.stringify(specifier)});`),
+    `console.log(${JSON.stringify(`Required ${imports.length} entrypoints`)});`,
+    ``,
+  ].join('\n'),
+);
 
 await run(
   'npm',
@@ -117,12 +127,21 @@ await run(
   {cwd: PROJECT_DIR},
 );
 
-try {
-  await run('node', ['index.mjs'], {cwd: PROJECT_DIR});
-} catch (ex) {
-  console.error(
-    `🚨 Importing the packed packages in Node.js failed (see ${PROJECT_DIR}/index.mjs)`,
-  );
+let failed = false;
+for (const [file, method] of [
+  ['index.mjs', 'import'],
+  ['index.cjs', 'require'],
+]) {
+  try {
+    await run('node', [file], {cwd: PROJECT_DIR});
+  } catch (ex) {
+    console.error(
+      `🚨 Loading the packed packages via ${method} in Node.js failed (see ${PROJECT_DIR}/${file})`,
+    );
+    failed = true;
+  }
+}
+if (failed) {
   process.exit(1);
 }
 

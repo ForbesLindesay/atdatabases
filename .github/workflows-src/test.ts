@@ -104,7 +104,7 @@ export function buildJob(): Job<{output: string}> {
     add(buildCache());
 
     run('yarn build');
-    run('yarn test-packaged-packages');
+    run('yarn test:packed-packages');
 
     const output = add(saveOutput('build', ['packages/*/lib']));
     return {output};
