@@ -154,7 +154,7 @@ export function throwError(err: any, queryText?: string): never {
   if (match) {
     const {message, ...rest} = err;
     const line = parseInt(match[1], 10);
-    const column = parseInt(match[2], 10);
+    const column = parseInt(match[2], 10) - 1;
     const start = {line, column};
 
     throw Object.assign(

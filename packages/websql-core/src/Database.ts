@@ -41,7 +41,7 @@ function convertError(err: any, query: string) {
     if (split.length === 2) {
       const lines = split[0].split('\n');
       const line = lines.length;
-      const column = lines[lines.length - 1].length + 1;
+      const column = lines[lines.length - 1].length;
 
       const e = new Error(
         `${err.message}\n\n${codeFrameColumns(query, {
