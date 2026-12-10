@@ -145,6 +145,7 @@ jobs:
             'packages/with-container/src') }}
           restore-keys: v3-build-output-
       - run: yarn build
+      - run: yarn test:packed-packages
       - name: "Save output: build"
         uses: actions/upload-artifact@v4
         with:

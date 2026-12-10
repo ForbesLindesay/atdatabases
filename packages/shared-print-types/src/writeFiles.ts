@@ -1,7 +1,7 @@
 import {promises} from 'fs';
 import {join} from 'path';
 import {createHash} from 'crypto';
-import {sync as mkdirp} from 'mkdirp';
+import mkdirp from 'mkdirp';
 import PrintContext from './PrintContext';
 
 export default async function writeFiles<TypeID>({
@@ -15,7 +15,7 @@ export default async function writeFiles<TypeID>({
 }): Promise<void> {
   const files = context.getFiles();
   const filenames = new Set(files.map((f) => f.filename));
-  mkdirp(directory);
+  mkdirp.sync(directory);
 
   // delete files that would no longer be output
   await Promise.all(

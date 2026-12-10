@@ -56,10 +56,12 @@ function promise<T>() {
 
 test(`lock timeout can be set overall and per transaction`, async () => {
   await prepare();
+  const acquiredLock = promise();
   const releaseLock = promise();
   const lock = db.tx(
     async (db) => {
       await db.advisoryTxLock(42);
+      acquiredLock.resolve(undefined);
       await releaseLock.wait();
     },
     {
@@ -68,6 +70,7 @@ test(`lock timeout can be set overall and per transaction`, async () => {
       // transactionTimeoutMilliseconds: 8_000,
     },
   );
+  await acquiredLock.wait();
   {
     const start = Date.now();
     await expect(async () => {
