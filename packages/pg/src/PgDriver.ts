@@ -401,7 +401,8 @@ function handleError(
 ): never {
   let err;
   if (isSQLError(ex) && ex.position) {
-    const position = parseInt(ex.position, 10);
+    // position in the error message is 1-based, code-frame columns and string indexes are 0-based
+    const position = parseInt(ex.position, 10) - 1;
     const match =
       /syntax error at or near \"([^\"\n]+)\"/.exec(ex.message) ||
       /relation \"([^\"\n]+)\" does not exist/.exec(ex.message);

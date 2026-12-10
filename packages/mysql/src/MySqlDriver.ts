@@ -280,14 +280,15 @@ function parseMySqlError(ex: unknown, queryText: string) {
         const line = linesUptoStart.length;
         const start = {
           line,
-          column: linesUptoStart[linesUptoStart.length - 1].length + 1,
+          column: linesUptoStart[linesUptoStart.length - 1].length,
         };
         const linesUptoEnd = queryText
           .substr(0, index + match[1].length)
           .split('\n');
+        console.log(match[1]);
         const end = {
           line: linesUptoEnd.length,
-          column: linesUptoEnd[linesUptoEnd.length - 1].length + 1,
+          column: linesUptoEnd[linesUptoEnd.length - 1].length,
         };
         return {start, end, message: ex.message};
       }
