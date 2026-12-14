@@ -153,6 +153,7 @@ export default async function getDatabase(
   });
 
   const databaseURL =
+    // tslint:disable-next-line
     `mysql://${mysqlUser}:${mysqlPassword}@localhost:${externalPort}/${mysqlDb}` as const;
 
   await waitForConnection(databaseURL, rawOptions.connectTimeoutSeconds);

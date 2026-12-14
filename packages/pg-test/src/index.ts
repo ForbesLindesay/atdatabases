@@ -102,6 +102,7 @@ export default async function getDatabase(
   });
 
   const databaseURL =
+    // tslint:disable-next-line
     `postgres://${pgUser}@localhost:${externalPort}/${pgDb}` as const;
 
   return {
