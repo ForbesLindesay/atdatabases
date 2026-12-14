@@ -1,6 +1,7 @@
 import {parentPort, isMainThread} from 'worker_threads';
 import * as fs from 'fs/promises';
 import {createHash} from 'crypto';
+import {spawn} from 'child_process';
 import {build} from 'tsdown';
 import * as b from '@babel/core';
 
@@ -46,8 +47,39 @@ async function computeSourceHash(directoryName) {
   return hash.digest('hex');
 }
 
+// Run the package's own "build" script (e.g. code generation into src) if it
+// has one. Output is piped through process.stdout/stderr so that, when running
+// in a worker, it is captured and printed along with the rest of the build.
+async function runPackageBuildScript(directoryName) {
+  const start = performance.now();
+  const pkg = JSON.parse(
+    await fs.readFile(`packages/${directoryName}/package.json`, `utf8`),
+  );
+  if (!pkg.scripts?.build) return;
+  console.log(`== Running build script for ${directoryName} ==`);
+  const code = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['--run', 'build'], {
+      cwd: `packages/${directoryName}`,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    child.stdout.on('data', (chunk) => process.stdout.write(chunk));
+    child.stderr.on('data', (chunk) => process.stderr.write(chunk));
+    child.on('error', reject);
+    child.on('close', resolve);
+  });
+  if (code !== 0) {
+    throw new Error(
+      `Build script for ${directoryName} failed with exit code ${code}`,
+    );
+  }
+  console.log(
+    `build script ran in ${Math.round(performance.now() - start).toLocaleString()}ms`,
+  );
+}
+
 export async function buildPackage(directoryName) {
   const buildPackageStart = performance.now();
+  await runPackageBuildScript(directoryName);
   const hashFile = `packages/${directoryName}/lib/.last-bundle-hash`;
   const sourceHash = await computeSourceHash(directoryName);
   const previousHash = await fs.readFile(hashFile, 'utf8').catch(() => null);

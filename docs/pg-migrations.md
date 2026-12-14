@@ -10,25 +10,17 @@ The `@databases/pg-migrations` CLI helps you maintain your database schema.
 
 You can install it globally
 
-```yarn
-yarn global add @databases/pg-migrations
-```
-
 ```npm
 npm i -g @databases/pg-migrations
 ```
 
 or locally
 
-```yarn
-yarn add -D @databases/pg-migrations
-```
-
 ```npm
 npm install --save-dev @databases/pg-migrations
 ```
 
-If you install it locally, you will need to use `yarn pg-migrations` instead of just `pg-migrations` when running commands, but it makes it easier to make sure everyone on your team is on the same version.
+If you install it locally, you will need to use `npx pg-migrations` instead of just `pg-migrations` when running commands, but it makes it easier to make sure everyone on your team is on the same version.
 
 ## Usage
 

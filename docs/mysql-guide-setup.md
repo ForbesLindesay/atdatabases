@@ -8,10 +8,6 @@ sidebar_label: Installation & Setup
 
 To install the MySQL client library, open a new Terminal and run:
 
-```yarn
-yarn add @databases/mysql
-```
-
 ```npm
 npm install @databases/mysql
 ```
@@ -19,11 +15,6 @@ npm install @databases/mysql
 ## Creating a database
 
 If you don't already have a database to connect to, you can create one using pg-test:
-
-```yarn
-yarn add @databases/mysql-test
-yarn mysql-test start
-```
 
 ```npm
 npx @databases/mysql-test start
@@ -38,10 +29,6 @@ mysql://test-user:password@localhost:3306/test-db
 > N.B. This database does not have any persistence, it should only be used for testing things out/getting started. Please do not store anything even vaguely important in it.
 
 When you're done testing out your app, you can shut the database down using:
-
-```yarn
-yarn mysql-test stop
-```
 
 ```npm
 npx @databases/mysql-test stop

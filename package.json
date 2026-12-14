@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
-    "build": "node scripts/prepare && wsrun --stages --exclude-missing -x @databases/website build && node scripts/build.mjs",
+    "build": "node scripts/prepare && node scripts/build.mjs",
     "test:packed-packages": "node scripts/test-packed-packages.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
@@ -35,12 +35,12 @@
     "mkdirp": "^1.0.4",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
+    "throat": "^6.0.2",
     "tsdown": "^0.23.9",
     "tslint": "^6.1.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2",
-    "wsrun": "^5.2.0"
+    "vitest": "^5.1.2"
   },
   "resolutions": {
     "@types/node": "^26.6.11"

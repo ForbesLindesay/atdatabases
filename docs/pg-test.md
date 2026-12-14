@@ -15,7 +15,7 @@ You should install docker: [Guide to installing docker](https://gist.github.com/
 Then you can simply run:
 
 ```
-yarn add @databases/pg-test
+npm install @databases/pg-test
 ```
 
 to take care of the rest.
@@ -56,7 +56,7 @@ If you need to run migrations before your tests run, e.g. to create database tab
 "pg": {
   "test": {
     "migrationsScript": [
-      "yarn",
+      "npm",
       "run",
       "migrations:test"
     ]
@@ -118,15 +118,15 @@ refs:
     - &Install
       run:
         name: Install Dependencies
-        command: yarn install --frozen-lockfile
+        command: npm ci
     - &Test
       run:
         name: Test
-        command: yarn ci:test
+        command: npm run ci:test
     - &Run_Migrations
       run:
         name: Run migrations
-        command: yarn migrations:test
+        command: npm run migrations:test
 
 jobs:
   all:

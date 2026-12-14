@@ -14,10 +14,6 @@ In this guide we will be setting up `@databases/pg-typed`. Everything in `@datab
 
 In addition to the packages you've already installed, you will need to install 2 more:
 
-```yarn
-yarn add @databases/pg-typed @databases/pg-schema-cli
-```
-
 ```npm
 npm install @databases/pg-typed @databases/pg-schema-cli
 ```

@@ -8,10 +8,6 @@ sidebar_label: Installation & Setup
 
 To install the postgress client library, open a new Terminal and run:
 
-```yarn
-yarn add @databases/pg
-```
-
 ```npm
 npm install @databases/pg
 ```
@@ -19,11 +15,6 @@ npm install @databases/pg
 ## Creating a database
 
 If you don't already have a database to connect to, you can create one using pg-test:
-
-```yarn
-yarn add @databases/pg-test
-yarn pg-test start
-```
 
 ```npm
 npx @databases/pg-test start
@@ -38,10 +29,6 @@ postgres://test-user@localhost:5432/test-db
 > N.B. This database does not have any persistence, it should only be used for testing things out/getting started. Please do not store anything even vaguely important in it.
 
 When you're done testing out your app, you can shut the database down using:
-
-```yarn
-yarn pg-test stop
-```
 
 ```npm
 npx @databases/pg-test stop
