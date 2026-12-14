@@ -1,4 +1,4 @@
-// Smoke test, run after `yarn build`: packs every package as it would be
+// Smoke test, run after `node --run build`: packs every package as it would be
 // published to npm, installs the tarballs into a fresh project, then imports
 // every entrypoint in plain Node.js. This catches problems that vitest hides,
 // such as named imports from CommonJS modules that Node.js can't statically

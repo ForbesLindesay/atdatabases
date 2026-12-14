@@ -14,10 +14,6 @@ In this guide we will be setting up `@databases/mysql-typed`. Everything in `@da
 
 In addition to the packages you've already installed, you will need to install 2 more:
 
-```yarn
-yarn add @databases/mysql-typed @databases/mysql-schema-cli
-```
-
 ```npm
 npm install @databases/mysql-typed @databases/mysql-schema-cli
 ```

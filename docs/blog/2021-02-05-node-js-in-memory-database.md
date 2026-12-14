@@ -9,11 +9,7 @@ In addition to working with a file, you can also use SQLite as an in-memory data
 
 <!--truncate-->
 
-To get started, install `@databases/sqlite` using either yarn or npm:
-
-```yarn
-yarn install @databases/sqlite
-```
+To get started, install `@databases/sqlite` using npm:
 
 ```npm
 npm install @databases/sqlite

@@ -16,10 +16,6 @@ It is normally used together with the `prepareQuery` hook in [`@databases/pg`](p
 
 ## Installation
 
-```yarn
-yarn add @databases/sql-commenter
-```
-
 ```npm
 npm install @databases/sql-commenter
 ```

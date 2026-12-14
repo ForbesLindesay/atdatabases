@@ -9,11 +9,7 @@ SQLite is a great database for embedded use cases. e.g. if you are using node.js
 
 <!--truncate-->
 
-To get started, install `@databases/sqlite` using either yarn or npm:
-
-```yarn
-yarn install @databases/sqlite
-```
+To get started, install `@databases/sqlite` using npm:
 
 ```npm
 npm install @databases/sqlite

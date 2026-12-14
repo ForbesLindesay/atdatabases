@@ -7,12 +7,10 @@
   ],
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
-    "postinstall": "node scripts/postinstall",
-    "build": "wsrun --stages --exclude-missing -x @databases/website build && node scripts/build.mjs",
+    "build": "node scripts/prepare && node scripts/build.mjs",
     "test:packed-packages": "node scripts/test-packed-packages.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
-    "pretest": "yarn build",
     "test": "TZ=Australia/Adelaide vitest run --project node --project pg --project mysql",
     "test:node": "TZ=Australia/Adelaide vitest run --project node",
     "test:pg": "TZ=Australia/Adelaide vitest run --project pg",
@@ -23,8 +21,6 @@
     "test:mysql:5.6": "MYSQL_TEST_IMAGE=mysql:5.6.51 TZ=Australia/Adelaide vitest run --project mysql",
     "test:mysql:5.7": "MYSQL_TEST_IMAGE=mysql:5.7.33 TZ=Australia/Adelaide vitest run --project mysql",
     "test:bigquery": "TZ=Australia/Adelaide vitest run --project bigquery",
-    "posttest": "wsrun --parallel --exclude-missing test",
-    "watch:vitest": "vitest",
     "clean": "rimraf packages/*/lib && rimraf packages/*/.last_build && rimraf packages/*/.cache && rimraf packages/*/build && rimraf packages/*/node_modules && rimraf node_modules",
     "tslint": "tslint './packages/*/src/**/*.{js,jsx,ts,tsx}' -t verbose -p ."
   },
@@ -39,15 +35,15 @@
     "mkdirp": "^1.0.4",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
+    "throat": "^6.0.2",
     "tsdown": "^0.23.9",
     "tslint": "^6.1.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2",
-    "wsrun": "^5.2.0"
+    "vitest": "^5.1.2"
   },
   "resolutions": {
     "@types/node": "^26.6.11"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  "packageManager": "npm@11.11.0+sha512.f36811c4aae1fde639527368ae44c571d050006a608d67a191f195a801a52637a312d259186254aa3a3799b05335b7390539cf28656d18f0591a1125ba35f973"
 }
