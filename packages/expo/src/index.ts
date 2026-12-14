@@ -4,10 +4,11 @@ import {
   sql,
   SQLQuery,
   isSqlQuery,
+  Transaction,
 } from '@databases/websql-core';
 import {openDatabase} from 'expo-sqlite';
 
-export type {Database, SQLQuery};
+export type {Database, SQLQuery, Transaction};
 export {sql, isSqlQuery};
 
 export default function connect(name: string): Database {
@@ -19,7 +20,7 @@ export default function connect(name: string): Database {
         undefined as any,
         undefined as any,
         (database) => {
-          resolve(database as any as websql.Database);
+          resolve(database as any as websql.WebSqlDatabase);
         },
       );
     }),

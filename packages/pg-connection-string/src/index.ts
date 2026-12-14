@@ -7,7 +7,7 @@ import parseKeywordValueConnectionString, {
   isKeywordValueConnectionString,
 } from './parseKeywordValueConnectionString';
 
-export type {Configuration};
+export type {Configuration, ConfigurationOptions};
 export {
   parseConnectionURI,
   isConnectionURI,

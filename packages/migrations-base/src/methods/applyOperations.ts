@@ -1,4 +1,3 @@
-import assertNever from 'assert-never';
 import deepEqual from 'deep-equal';
 import MigrationsContext, {sortMigrations} from '../MigrationContext';
 import DatabaseEngine from '../types/DatabaseEngine';
@@ -111,7 +110,8 @@ export default async function applyOperations<TMigration>(
               break;
             }
             default:
-              assertNever(op);
+              op satisfies never;
+              throw new Error('Invalid op type');
               break;
           }
           await logging.afterOperation(op);

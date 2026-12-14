@@ -9,7 +9,6 @@ import {
   FileExport,
   PrintContext,
 } from '@databases/shared-print-types';
-import assertNever from 'assert-never';
 import MySqlPrintOptions from '../MySqlPrintOptions';
 import TypeID from '../TypeID';
 import getTypeScriptType from './getTypeScriptType';
@@ -190,7 +189,8 @@ function handleBrand(
     case MySqlTypesPrimaryKeyTypeMode.inline_no_brand:
       return typeStr;
     default:
-      return assertNever(options.primaryKeyTypeMode);
+      options.primaryKeyTypeMode satisfies never;
+      throw new Error('Invalid primary key type mode');
   }
 }
 
@@ -205,6 +205,7 @@ function getBrand(column: Column, options: MySqlPrintOptions): string {
     case MySqlTypesPrimaryKeyTypeMode.inline_no_brand:
       return '';
     default:
-      return assertNever(options.primaryKeyTypeMode);
+      options.primaryKeyTypeMode satisfies never;
+      throw new Error('Invalid primary key type mode');
   }
 }

@@ -1,7 +1,6 @@
-import {promises} from 'fs';
+import {mkdir, readdir, readFile, stat, unlink, writeFile} from 'fs/promises';
 import {join} from 'path';
 import {createHash} from 'crypto';
-import mkdirp from 'mkdirp';
 import PrintContext from './PrintContext';
 
 export default async function writeFiles<TypeID>({
@@ -15,19 +14,19 @@ export default async function writeFiles<TypeID>({
 }): Promise<void> {
   const files = context.getFiles();
   const filenames = new Set(files.map((f) => f.filename));
-  mkdirp.sync(directory);
+  await mkdir(directory, {recursive: true});
 
   // delete files that would no longer be output
   await Promise.all(
-    (await promises.readdir(directory))
+    (await readdir(directory))
       .filter((fileName) => !filenames.has(fileName))
       .map(async (fileName) => {
         const filePath = join(directory, fileName);
-        if ((await promises.stat(filePath)).isFile()) {
-          const src = await promises.readFile(filePath, 'utf8');
+        if ((await stat(filePath)).isFile()) {
+          const src = await readFile(filePath, 'utf8');
           if (src.includes(generatedStatement)) {
             console.info(`Deleting: ${fileName}`);
-            await promises.unlink(filePath);
+            await unlink(filePath);
           }
         }
       }),
@@ -42,7 +41,7 @@ export default async function writeFiles<TypeID>({
           .update(content)
           .digest('base64')}`;
         try {
-          const existingSource = await promises.readFile(filename, 'utf8');
+          const existingSource = await readFile(filename, 'utf8');
           if (existingSource.includes(checksum)) {
             return;
           }
@@ -53,7 +52,7 @@ export default async function writeFiles<TypeID>({
           }
           console.info(`Writing: ${f.filename}`);
         }
-        await promises.writeFile(
+        await writeFile(
           filename,
           [
             `/**`,
@@ -72,7 +71,7 @@ export default async function writeFiles<TypeID>({
         );
       } else {
         try {
-          const existingSource = await promises.readFile(filename, 'utf8');
+          const existingSource = await readFile(filename, 'utf8');
           if (existingSource === f.content) {
             return;
           }
@@ -83,7 +82,7 @@ export default async function writeFiles<TypeID>({
           }
           console.info(`Writing: ${f.filename}`);
         }
-        await promises.writeFile(filename, f.content);
+        await writeFile(filename, f.content);
       }
     }),
   );

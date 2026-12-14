@@ -63,7 +63,7 @@ function printParameters(
   }
 }
 
-type PreparedCommand = {
+interface PreparedCommand {
   description: string;
   printHelp: <TMigration, TParameters>(
     config: CommandLineInterfaceConfig<TMigration, TParameters>,
@@ -72,7 +72,7 @@ type PreparedCommand = {
     config: CommandLineInterfaceConfig<TMigration, TParameters>,
     args: string[],
   ) => Promise<void>;
-};
+}
 function prepareCommand(
   description: string,
   printHelp: <TMigration, TParameters>(

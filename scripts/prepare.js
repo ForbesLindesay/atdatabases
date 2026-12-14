@@ -56,7 +56,13 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
       throw ex;
     }
   }
-  const pkg = JSON.parse(before || '{}');
+  let pkg;
+  try {
+    pkg = JSON.parse(before || '{}');
+  } catch (ex) {
+    console.warn(`Error parsing package.json for ${directory}`);
+    throw new Error(ex);
+  }
   if (!pkg.name) {
     pkg.name = '@databases/' + directory;
   }

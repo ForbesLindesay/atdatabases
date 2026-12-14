@@ -1,4 +1,3 @@
-import assertNever from 'assert-never';
 import {Content, PhrasingContent, Image, Root} from 'mdast';
 import fromMarkdown from 'mdast-util-from-markdown';
 import GithubSlugger from 'github-slugger';
@@ -107,7 +106,8 @@ function printMarkdownElementAsString(
     case 'footnoteReference':
       return ``;
     default:
-      return assertNever(node);
+      node satisfies never;
+      throw new Error(`Unexpected markdown element type`);
   }
 }
 async function prepareParent<

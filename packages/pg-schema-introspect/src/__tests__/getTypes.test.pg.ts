@@ -1,6 +1,6 @@
 import connect, {sql, DataTypeID} from '@databases/pg';
 import getTypes from '../getTypes';
-import TypeCateogry from '../enums/TypeCategory';
+import TypeCategory from '../enums/TypeCategory';
 import {readFileSync, writeFileSync} from 'fs';
 import TypeKind from '../enums/TypeKind';
 const prettier = require('prettier');
@@ -72,7 +72,7 @@ interface BuiltinTypesState {
     kind: TypeKind;
     typeID: number;
     typeName: string;
-    category: TypeCateogry;
+    category: TypeCategory;
     comment: string | null;
   }[];
   ambiguousTypes: {
@@ -82,7 +82,7 @@ interface BuiltinTypesState {
       kind: TypeKind;
       typeID: number;
       typeName: string;
-      category: TypeCateogry;
+      category: TypeCategory;
       comment: string | null;
     }[];
   };
@@ -196,8 +196,8 @@ test('get built in types', async () => {
   const groupedTypes = builtInTypesFromFile.reduce<{
     [key: string]: (typeof builtInTypesFromFile)[number][];
   }>((result, ty) => {
-    const category = Object.keys(TypeCateogry).find(
-      (c) => (TypeCateogry as any)[c] === ty.category,
+    const category = Object.keys(TypeCategory).find(
+      (c) => (TypeCategory as any)[c] === ty.category,
     )!;
     result[category] = (result[category] || []).concat([ty]);
     return result;
