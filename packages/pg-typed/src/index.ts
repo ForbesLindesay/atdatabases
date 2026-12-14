@@ -1,4 +1,3 @@
-import assertNever from 'assert-never';
 import {SQLQuery, Queryable} from '@databases/pg';
 import {
   bulkUpdate,
@@ -432,7 +431,8 @@ class WhereCombinedCondition<TRecord> {
           return parentType === 'AND' ? sql`(${query})` : query;
         }
         default:
-          return assertNever(q.__combiner);
+          q.__combiner satisfies never;
+          throw new Error('Invalid SQL combiner type');
       }
     }
     if (typeof sql.isSqlQuery === 'function' && sql.isSqlQuery(q)) {

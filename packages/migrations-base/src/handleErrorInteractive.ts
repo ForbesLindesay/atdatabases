@@ -1,4 +1,3 @@
-import assertNever from 'assert-never';
 import {styleText} from 'util';
 import isInteractive from 'is-interactive';
 import * as interrogator from 'interrogator';
@@ -76,8 +75,9 @@ export default async function handleError(
         case 'delete':
           ctx.markAppliedMigrationAsObsolete(error.appliedMigration);
           return Result.ok();
+        default:
+          return result satisfies never;
       }
-      return assertNever(result);
     }
     case 'migration_file_edited': {
       console.error(
@@ -137,8 +137,9 @@ export default async function handleError(
         case 'delete':
           ctx.markAppliedMigrationAsObsolete(error.appliedMigration);
           return Result.ok();
+        default:
+          return result satisfies never;
       }
-      return assertNever(result);
     }
     case 'migration_order_change': {
       console.error(
@@ -198,8 +199,9 @@ export default async function handleError(
             ctx.ignoreErrorTemporarily(appliedMigration, error.code);
           }
           return Result.ok();
+        default:
+          return result satisfies never;
       }
-      return assertNever(result);
     }
   }
   return Result.fail(error);

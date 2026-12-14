@@ -1,4 +1,3 @@
-import assertNever from 'assert-never';
 import {styleText} from 'util';
 import MigrationError from '../types/MigrationError';
 import {DatabaseEngineBase} from '../types/DatabaseEngine';
@@ -190,7 +189,7 @@ export default function printError(
       console.error(`This command requires a value for: ${error.name}`);
       break;
     default:
-      void assertNever(error, true);
+      error satisfies never;
       throw new Error('Unexpected error encountered');
   }
 }

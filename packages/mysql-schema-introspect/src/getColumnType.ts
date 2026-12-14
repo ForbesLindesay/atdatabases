@@ -46,7 +46,7 @@ export interface SimpleColumnType {
     | DataType.tinytext
     | DataType.year;
 }
-const SimpleColumnTypeSchema: t.Runtype<SimpleColumnType> = t.Named(
+const SimpleColumnTypeSchema: t.Codec<SimpleColumnType> = t.Named(
   `SimpleColumnType`,
   t.Object({
     kind: t.Union(
@@ -94,7 +94,7 @@ export interface DecimalType {
    */
   decimals: number;
 }
-const DecimalTypeSchema: t.Runtype<DecimalType> = t.Named(
+const DecimalTypeSchema: t.Codec<DecimalType> = t.Named(
   `DecimalType`,
   t.Object({
     kind: t.Literal(DataType.decimal),
@@ -113,7 +113,7 @@ export interface EnumType {
   kind: DataType.enum;
   values: string[];
 }
-const EnumTypeSchema: t.Runtype<EnumType> = t.Named(
+const EnumTypeSchema: t.Codec<EnumType> = t.Named(
   `Enum`,
   t.Object({
     kind: t.Literal(DataType.enum),
@@ -124,7 +124,7 @@ export interface SetType {
   kind: DataType.set;
   values: string[];
 }
-const SetTypeSchema: t.Runtype<SetType> = t.Named(
+const SetTypeSchema: t.Codec<SetType> = t.Named(
   `Set`,
   t.Object({
     kind: t.Literal(DataType.set),
@@ -140,7 +140,7 @@ export interface ColumnTypeWithLength {
     | DataType.varchar;
   length: number;
 }
-const ColumnTypeWithLengthSchema: t.Runtype<ColumnTypeWithLength> = t.Named(
+const ColumnTypeWithLengthSchema: t.Codec<ColumnTypeWithLength> = t.Named(
   `ColumnTypeWithLength`,
   t.Object({
     kind: t.Union(
@@ -156,7 +156,7 @@ const ColumnTypeWithLengthSchema: t.Runtype<ColumnTypeWithLength> = t.Named(
 
 export type ColumnType =
   SimpleColumnType | DecimalType | EnumType | SetType | ColumnTypeWithLength;
-export const ColumnTypeSchema: t.Runtype<ColumnType> = t.Union(
+export const ColumnTypeSchema: t.Codec<ColumnType> = t.Union(
   SimpleColumnTypeSchema,
   DecimalTypeSchema,
   EnumTypeSchema,

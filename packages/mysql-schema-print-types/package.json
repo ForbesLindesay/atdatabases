@@ -13,8 +13,7 @@
   "types": "./lib/index.d.ts",
   "dependencies": {
     "@databases/mysql-config": "^0.0.0",
-    "@databases/shared-print-types": "^0.0.0",
-    "assert-never": "^1.2.1"
+    "@databases/shared-print-types": "^0.0.0"
   },
   "devDependencies": {
     "@databases/mysql-schema-introspect": "^0.0.0"

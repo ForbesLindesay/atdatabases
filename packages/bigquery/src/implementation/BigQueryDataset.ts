@@ -1,4 +1,3 @@
-import assertNever from 'assert-never';
 import sql, {SQLQuery, SQL} from '@databases/sql';
 import {Dataset, TableMetadata} from '@google-cloud/bigquery';
 import BigQueryDriver from './BigQueryDriver';
@@ -49,7 +48,8 @@ function addPartitioning(
         requirePartitionFilter: partition.requirePartitionFilter,
       };
     default:
-      return assertNever(partition);
+      partition satisfies never;
+      throw new Error('Invalid partition type');
   }
 }
 function getTableMetadata(options: CreateTableOptions): TableMetadata {
@@ -107,7 +107,8 @@ function getTableMetadata(options: CreateTableOptions): TableMetadata {
         options.partition,
       );
     default:
-      return assertNever(options);
+      options satisfies never;
+      throw new Error('Invalid create table type');
   }
 }
 

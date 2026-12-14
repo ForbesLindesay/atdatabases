@@ -12,8 +12,7 @@
   },
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@databases/pg-bulk": "^0.0.0",
-    "assert-never": "^1.2.1"
+    "@databases/pg-bulk": "^0.0.0"
   },
   "devDependencies": {
     "@databases/pg": "^0.0.0",

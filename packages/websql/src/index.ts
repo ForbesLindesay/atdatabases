@@ -3,12 +3,13 @@ import {
   Database,
   sql,
   SQLQuery,
+  Transaction,
   isSqlQuery,
 } from '@databases/websql-core';
 // @ts-expect-error
 import openDatabase from 'websql';
 
-export type {Database, SQLQuery};
+export type {Database, SQLQuery, Transaction};
 export {sql, isSqlQuery};
 export const IN_MEMORY = ':memory:';
 export interface Options {
@@ -27,7 +28,7 @@ export default function connect(
         options.version,
         options.displayName,
         options.estimatedSize,
-        (database: websql.Database) => {
+        (database: websql.WebSqlDatabase) => {
           resolve(database);
         },
       );

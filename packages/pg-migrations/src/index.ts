@@ -20,7 +20,7 @@ export interface Parameters extends Partial<MigrationsConfig> {
   connection: ConnectionPool;
   migrationsDirectory: string;
 }
-const publicApi: PublicAPI<Parameters> = getPublicApi<Migration, Parameters>(
+const api = getPublicApi<Migration, Parameters>(
   ({
     connection,
     migrationsDirectory,
@@ -35,12 +35,12 @@ const publicApi: PublicAPI<Parameters> = getPublicApi<Migration, Parameters>(
 );
 
 export const applyMigrations: PublicAPI<Parameters>['applyMigrations'] =
-  publicApi.applyMigrations;
+  api.applyMigrations;
 export const ignoreError: PublicAPI<Parameters>['ignoreError'] =
-  publicApi.ignoreError;
+  api.ignoreError;
 export const markMigrationAsApplied: PublicAPI<Parameters>['markMigrationAsApplied'] =
-  publicApi.markMigrationAsApplied;
+  api.markMigrationAsApplied;
 export const markMigrationAsUnapplied: PublicAPI<Parameters>['markMigrationAsUnapplied'] =
-  publicApi.markMigrationAsUnapplied;
+  api.markMigrationAsUnapplied;
 export const restoreMigrationFromDatabase: PublicAPI<Parameters>['restoreMigrationFromDatabase'] =
-  publicApi.restoreMigrationFromDatabase;
+  api.restoreMigrationFromDatabase;
