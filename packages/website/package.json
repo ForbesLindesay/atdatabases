@@ -23,7 +23,7 @@
     "mdast-util-from-markdown": "^0.8.5",
     "mdast-util-gfm-table": "^0.1.6",
     "micromark-extension-gfm-table": "^0.4.3",
-    "next": "13.5.2",
+    "next": "^15.5.29",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
