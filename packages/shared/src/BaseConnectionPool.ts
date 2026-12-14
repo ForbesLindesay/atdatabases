@@ -3,12 +3,11 @@ import createConnectionPool, {
   PoolOptions,
 } from '@databases/connection-pool';
 import splitSqlQuery from '@databases/split-sql-query';
-import type {SQLQuery} from '@databases/sql';
+import {assertSqlQuery, type SQLQuery} from '@databases/sql';
 import Factory, {Disposable, TransactionFactory} from './Factory';
 import Driver from './Driver';
 import QueryableType from './QueryableType';
 import {
-  assertSql,
   executeAndReturnAll,
   executeAndReturnLast,
   queryInternal,
@@ -114,9 +113,9 @@ export default class BaseConnectionPool<
   async query(query: SQLQuery): Promise<any[]>;
   async query(query: SQLQuery[]): Promise<any[][]>;
   async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
-    assertSql(query);
     this._throwIfDisposed();
     if (Array.isArray(query)) {
+      query.forEach(assertSqlQuery);
       if (query.length === 0) return [];
       return this._withDriverFromPool(
         queryInternal,
@@ -124,6 +123,7 @@ export default class BaseConnectionPool<
         executeAndReturnAll,
       );
     } else {
+      assertSqlQuery(query);
       return this._withDriverFromPool(
         queryInternal,
         splitSqlQuery(query),
@@ -140,7 +140,7 @@ export default class BaseConnectionPool<
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
   ): ReadableStream<any> {
-    assertSql(query);
+    assertSqlQuery(query);
     this._throwIfDisposed();
 
     let source: StreamSource;

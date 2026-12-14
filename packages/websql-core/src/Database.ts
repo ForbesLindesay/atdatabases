@@ -1,6 +1,11 @@
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
-import sql, {SQLQuery, isSqlQuery, FormatConfig} from '@databases/sql/web';
+import sql, {
+  SQLQuery,
+  isSqlQuery,
+  FormatConfig,
+  assertSqlQuery,
+} from '@databases/sql/web';
 import * as ws from './websql-types';
 
 const sqliteFormat: FormatConfig = {
@@ -20,11 +25,7 @@ export class Transaction {
     this._handler = handler;
   }
   query(query: SQLQuery): QueryTask {
-    if (!isSqlQuery(query)) {
-      throw new Error(
-        'Invalid query, you must use @databases/sql to create your queries.',
-      );
-    }
+    assertSqlQuery(query);
     const task = new QueryTask();
     this._handler(task, query);
     return task;
@@ -173,11 +174,7 @@ export default class Database {
     options: {readOnly: boolean} = DEFAULT_OPTIONS,
   ): Promise<any[]> {
     const db = await this._db;
-    if (!isSqlQuery(query)) {
-      throw new Error(
-        'Invalid query, you must use @databases/sql to create your queries.',
-      );
-    }
+    assertSqlQuery(query);
     const {text, values} = query.format(sqliteFormat);
     const results = await new Promise<ws.SQLResultSet>((resolve, reject) => {
       let resultSet: ws.SQLResultSet | undefined;

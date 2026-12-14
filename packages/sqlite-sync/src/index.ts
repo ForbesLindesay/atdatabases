@@ -1,5 +1,10 @@
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
-import sql, {SQLQuery, isSqlQuery, FormatConfig} from '@databases/sql';
+import sql, {
+  SQLQuery,
+  isSqlQuery,
+  FormatConfig,
+  assertSqlQuery,
+} from '@databases/sql';
 import splitSqlQuery from '@databases/split-sql-query';
 import DatabaseConstructor, {
   Statement,
@@ -88,21 +93,11 @@ export default function connect(
 
 function runQuery(query: SQLQuery | SQLQuery[], database: Database) {
   if (Array.isArray(query)) {
-    for (const q of query) {
-      if (!isSqlQuery(q)) {
-        throw new Error(
-          'Invalid query, you must use @databases/sql to create your queries.',
-        );
-      }
-    }
+    query.forEach(assertSqlQuery);
     return query.map((q) => runOneQuery(q, database));
   }
 
-  if (!isSqlQuery(query)) {
-    throw new Error(
-      'Invalid query, you must use @databases/sql to create your queries.',
-    );
-  }
+  assertSqlQuery(query);
   const queries = splitSqlQuery(query);
   const lastQuery = queries.pop()!;
   for (const q of queries) {
@@ -130,11 +125,7 @@ function* runQueryStream(
   query: SQLQuery,
   database: Database,
 ): IterableIterator<any> {
-  if (!isSqlQuery(query)) {
-    throw new Error(
-      'Invalid query, you must use @databases/sql to create your queries.',
-    );
-  }
+  assertSqlQuery(query);
   const {text, values} = query.format(sqliteFormat);
   const stm = database.prepare(text);
   const rows = stm.iterate(...values);

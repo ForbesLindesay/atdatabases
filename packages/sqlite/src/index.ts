@@ -1,6 +1,11 @@
 import sqlite from 'sqlite3';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
-import sql, {SQLQuery, isSqlQuery, FormatConfig} from '@databases/sql';
+import sql, {
+  SQLQuery,
+  isSqlQuery,
+  FormatConfig,
+  assertSqlQuery,
+} from '@databases/sql';
 import Mutex from './Mutex';
 
 export type {SQLQuery};
@@ -53,15 +58,11 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
     this._database = database;
   }
   async query(query: SQLQuery) {
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
+    assertSqlQuery(query);
     return runQuery(query, this._database, async (fn) => fn());
   }
   queryStream(query: SQLQuery): ReadableStream<any> {
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
+    assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) => fn());
   }
 }
@@ -80,17 +81,13 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
     }
   }
   async query(query: SQLQuery) {
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
+    assertSqlQuery(query);
     return runQuery(query, this._database, async (fn) =>
       this._mutex.readLock(fn),
     );
   }
   queryStream(query: SQLQuery): ReadableStream<any> {
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
+    assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) =>
       this._mutex.readLock(fn),
     );

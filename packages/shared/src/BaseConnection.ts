@@ -1,10 +1,9 @@
 import splitSqlQuery from '@databases/split-sql-query';
-import type {SQLQuery} from '@databases/sql';
+import {assertSqlQuery, type SQLQuery} from '@databases/sql';
 import {Disposable, TransactionFactory} from './Factory';
 import Driver from './Driver';
 import QueryableType from './QueryableType';
 import {
-  assertSql,
   executeAndReturnAll,
   executeAndReturnLast,
   queryInternal,
@@ -82,27 +81,23 @@ export default class BaseConnection<
   async query(query: SQLQuery): Promise<any[]>;
   async query(query: SQLQuery[]): Promise<any[][]>;
   async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
-    assertSql(query);
     this._throwIfDisposed();
-    if (Array.isArray(query)) {
-      if (query.length === 0) return [];
-      await this._lock.acquireLock();
-      try {
+    await this._lock.acquireLock();
+    try {
+      if (Array.isArray(query)) {
+        query.forEach(assertSqlQuery);
+        if (query.length === 0) return [];
         return await queryInternal(this._driver, query, executeAndReturnAll);
-      } finally {
-        this._lock.releaseLock();
-      }
-    } else {
-      await this._lock.acquireLock();
-      try {
+      } else {
+        assertSqlQuery(query);
         return await queryInternal(
           this._driver,
           splitSqlQuery(query),
           executeAndReturnLast,
         );
-      } finally {
-        this._lock.releaseLock();
       }
+    } finally {
+      this._lock.releaseLock();
     }
   }
 
@@ -114,7 +109,7 @@ export default class BaseConnection<
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
   ): ReadableStream<any> {
-    assertSql(query);
+    assertSqlQuery(query);
     this._throwIfDisposed();
     return queryStreamInternal(
       this._driver,
