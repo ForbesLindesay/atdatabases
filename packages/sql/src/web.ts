@@ -297,6 +297,15 @@ const sql: SQL = Object.assign(SQLQuery.query, {
 // tslint:enable:no-unbound-method
 
 export default sql;
+
 export function isSqlQuery(query: unknown): query is SQLQuery {
   return query instanceof SQLQuery;
+}
+
+export function assertSqlQuery(query: SQLQuery): void {
+  if (!isSqlQuery(query)) {
+    throw new Error(
+      'Invalid query, you must use @databases/sql to create your queries.',
+    );
+  }
 }

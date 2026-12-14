@@ -1,7 +1,7 @@
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import splitSqlQuery from '@databases/split-sql-query';
-import {FormatConfig, isSqlQuery, SQLQuery} from '@databases/sql';
+import {assertSqlQuery, FormatConfig, SQLQuery} from '@databases/sql';
 import {Job, QueryResultsOptions} from '@google-cloud/bigquery';
 import BigQueryStreamOptions, {
   DEFAULT_PAGE_SIZE,
@@ -38,18 +38,14 @@ export default class BigQueryDriver {
       return results[0];
     };
     if (Array.isArray(query)) {
-      if (!query.every(isSqlQuery)) {
-        throw new Error('Expected query to be an SQLQuery');
-      }
+      query.forEach(assertSqlQuery);
       const results = new Array(query.length);
       for (let i = 0; i < query.length; i++) {
         results[i] = await executeQuery(query[i]);
       }
       return results;
     }
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
+    assertSqlQuery(query);
     const queries = splitSqlQuery(query);
     if (queries.length === 0) {
       return [];
@@ -66,9 +62,7 @@ export default class BigQueryDriver {
     options: BigQueryStreamOptions,
     createQueryJob: CreateQueryJob,
   ): ReadableStream<any> {
-    if (!isSqlQuery(query)) {
-      throw new Error('Expected query to be an SQLQuery');
-    }
+    assertSqlQuery(query);
     const pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
     const highWaterMark = getStreamHighWaterMark(options);
     const {text, values} = query.format(bqFormat);
