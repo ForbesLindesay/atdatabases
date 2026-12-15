@@ -141,7 +141,7 @@ export default function printSchemaWithContext(
             isNullable: !column.notNull,
             hasDefault: column.hasDefault,
             typeId: column.typeID,
-            typeName: typeName,
+            typeName,
           };
         }),
       }));

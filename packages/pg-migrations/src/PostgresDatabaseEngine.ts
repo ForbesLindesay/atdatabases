@@ -236,7 +236,7 @@ function getExport(mod: any, filename: string) {
   }
   return Result.fail<MigrationWithNoValidExport>({
     code: 'migration_has_no_export',
-    filename: filename,
+    filename,
   });
 }
 

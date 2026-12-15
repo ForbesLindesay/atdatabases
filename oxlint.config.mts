@@ -125,7 +125,7 @@ const config: OxlintConfig = defineConfig({
     'no-template-curly-in-string': 'error',
     'unicorn/number-literal-case': 'error',
     'unicorn/numeric-separators-style': ['error', {number: {minimumDigits: 4}}],
-    // 'object-shorthand': 'error',
+    'object-shorthand': 'error',
     'one-var': ['error', 'never'],
     'prefer-arrow-callback': [
       'error',
