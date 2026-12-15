@@ -149,7 +149,10 @@ function handleError(
   q: {text: string; values: unknown[]},
   handlers: EventHandlers,
 ): never {
-  const err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
+  const err = Object.assign(
+    new Error(isError(ex) ? ex.message : String(ex)),
+    ex,
+  );
   if (handlers.onQueryError) {
     enforceUndefined(handlers.onQueryError(query, q, err));
   }

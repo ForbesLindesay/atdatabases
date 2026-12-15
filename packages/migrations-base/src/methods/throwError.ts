@@ -30,9 +30,9 @@ export default function throwError(
       );
     case 'duplicate_migration_files':
       throw new Error(
-        `There are multiple migrations with the same index: ${error.files.join(
-          ', ',
-        )}`,
+        `There are multiple migrations with the same index: ${error.files
+          .map((f) => f.name)
+          .join(', ')}`,
       );
     case 'migration_file_missing':
       throw new Error(
@@ -42,14 +42,13 @@ export default function throwError(
       throw new Error(
         `The migration ${error.appliedMigration.name} has been applied to the database but the aplied migration does not match the file in your migrations directory.`,
       );
-    case 'migration_order_change':
+    case 'migration_order_change': {
+      const unapplied = error.unappliedMigrations.map((m) => m.name).join(', ');
+      const applied = error.appliedMigrations.map((m) => m.name).join(', ');
       throw new Error(
-        `You have unapplied migrations (${error.unappliedMigrations.join(
-          ', ',
-        )}) that should have been applied before migrations that have already been applied (${error.appliedMigrations.join(
-          ', ',
-        )}).`,
+        `You have unapplied migrations (${unapplied}) that should have been applied before migrations that have already been applied (${applied}).`,
       );
+    }
     case 'missing_migration':
       throw new Error(`Unable to find the migration with index ${error.index}`);
     case 'missing_parameter':

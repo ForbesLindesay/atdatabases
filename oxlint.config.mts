@@ -79,6 +79,7 @@ const config: OxlintConfig = defineConfig({
     'typescript/prefer-readonly': 'error',
     'typescript/prefer-function-type': 'error',
     'one-var': ['error', 'never'],
+    'typescript/restrict-template-expressions': ['error', {allowNever: true}],
     'no-unused-vars': [
       'error',
       {
@@ -90,8 +91,6 @@ const config: OxlintConfig = defineConfig({
 
     // Rules from the `correctness` category that currently have violations.
     // TODO: fix the violations and re-enable these rules.
-    'typescript/restrict-template-expressions': 'off',
-    'typescript/no-base-to-string': 'off',
     'no-control-regex': 'off',
   },
 });

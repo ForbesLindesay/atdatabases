@@ -75,6 +75,7 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
   async tx<TResult>(
     fn: (tx: DatabaseEngineTransaction<Migration>) => Promise<TResult>,
   ): Promise<TResult> {
+    const versionTableNameString = this._config.versionTableName;
     const versionTableName = this._connection.sql.ident(
       ...this._config.versionTableName.split('.'),
     );
@@ -92,7 +93,7 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
               return versionRecords[0].version;
             } else {
               throw new Error(
-                `The schema of the ${versionTableName} does not match the expected schema.`,
+                `The schema of the ${versionTableNameString} table does not match the expected schema.`,
               );
             }
           }

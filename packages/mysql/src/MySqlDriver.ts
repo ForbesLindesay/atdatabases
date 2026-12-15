@@ -262,7 +262,7 @@ function handleError(
     );
     err = Object.assign(new Error(message), ex, {message});
   } else {
-    err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
+    err = Object.assign(new Error(isError(ex) ? ex.message : String(ex)), ex);
   }
   if (handlers.onQueryError) {
     enforceUndefined(handlers.onQueryError(query, q, err));

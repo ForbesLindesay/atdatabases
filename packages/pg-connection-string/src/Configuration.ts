@@ -628,7 +628,7 @@ function parseEnum<TValue>(
     if (options.invalidOptionMode === 'error') {
       throw new Error(
         `Expected "${options.envVarName ?? paramName}" to be one of ${mapping
-          .map((value) =>
+          .map(([value]) =>
             typeof value === 'string'
               ? `"${value}"`
               : value.map((v) => `"${v}"`).join(', '),
@@ -640,7 +640,7 @@ function parseEnum<TValue>(
         `Warning: Expected "${
           options.envVarName ?? paramName
         }" to be one of ${mapping
-          .map((value) =>
+          .map(([value]) =>
             typeof value === 'string'
               ? `"${value}"`
               : value.map((v) => `"${v}"`).join(', '),

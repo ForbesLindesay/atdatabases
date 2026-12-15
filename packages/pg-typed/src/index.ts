@@ -373,7 +373,7 @@ export function caseInsensitive(
         sql`LOWER(CAST(${columnName} AS TEXT))`,
         query,
         sql,
-        (v) => `${toValue(v)}`.toLowerCase(),
+        (v) => String(toValue(v)).toLowerCase(),
       ),
     {type: 'case_insensitive', query},
   );

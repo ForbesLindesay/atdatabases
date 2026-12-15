@@ -177,7 +177,7 @@ export default class PgDriver implements Driver<
 
       // Make sure we report a decent stack trace
       const err = Object.assign(
-        new Error(isError(ex) ? ex.message : `${ex}`),
+        new Error(isError(ex) ? ex.message : String(ex)),
         ex,
       );
       throw err;
@@ -429,7 +429,7 @@ function handleError(
       ex,
     );
   } else {
-    err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
+    err = Object.assign(new Error(isError(ex) ? ex.message : String(ex)), ex);
   }
   if (handlers.onQueryError) {
     enforceUndefined(handlers.onQueryError(query, q, err));
