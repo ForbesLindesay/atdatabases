@@ -16,16 +16,13 @@
 // Usage: node scripts/oxlint-rule-status.mjs [--out <file>] [lint paths...]
 //
 // Rule metadata comes from the installed oxlint (`oxlint --rules`), so it
-// matches the version this project uses. The "Version" column (when each rule
-// was added) is only available from the oxc website, so it is fetched on a
-// best-effort basis and left blank if the site cannot be reached.
+// matches the version this project uses.
 
 import {spawnSync} from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const RULES_PAGE_URL = 'https://oxc.rs/docs/guide/usage/linter/rules.html';
 const TEMP_CONFIG = path.join(ROOT, '.oxlintrc.rule-status.tmp.json');
 // Files whose errors count towards "Fails in tests" rather than "Fails"
 const isTestFile = (file) => path.basename(file).includes('.test.');
@@ -58,8 +55,7 @@ function oxlintJson(oxlintArgs) {
 // The name of a plugin as used in config files (e.g. jsx_a11y -> jsx-a11y)
 const pluginName = (scope) => scope.replaceAll('_', '-');
 // The key used for a rule in the config's `rules` object, which also
-// identifies rules in diagnostics (e.g. "jsx-a11y(alt-text)") and on the
-// oxc website
+// identifies rules in diagnostics (e.g. "jsx-a11y(alt-text)")
 function ruleKey(scope, name) {
   const plugin = pluginName(scope);
   return plugin === 'eslint' ? name : `${plugin}/${name}`;
@@ -74,28 +70,7 @@ const isOn = (setting) =>
     Array.isArray(setting) ? setting[0] : setting,
   );
 
-async function fetchVersions() {
-  const versions = new Map();
-  try {
-    const res = await fetch(RULES_PAGE_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const html = await res.text();
-    const rowPattern =
-      /<a href="\/docs\/guide\/usage\/linter\/rules\/([^/"]+)\/([^/"]+?)(?:\.html)?"[\s\S]*?title="Added in ([^"]+)"/g;
-    for (const [, scope, name, version] of html.matchAll(rowPattern)) {
-      versions.set(ruleKey(scope, name), version);
-    }
-  } catch (ex) {
-    console.warn(
-      `Could not fetch rule versions from ${RULES_PAGE_URL}: ${ex.message}`,
-    );
-  }
-  return versions;
-}
-
-async function main() {
-  const versionsPromise = fetchVersions();
-
+function main() {
   const rules = oxlintJson(['--rules', '--format=json']);
   const keys = rules.map((r) => ruleKey(r.scope, r.value));
   // The resolved config has categories expanded into individual rules
@@ -153,7 +128,6 @@ async function main() {
     );
   }
 
-  const versions = await versionsPromise;
   const rows = rules.map((r, i) => {
     // Each error is [fileIndex, line, column, message, help]
     const errorList = (errorsByRule.get(keys[i]) ?? [])
@@ -177,7 +151,6 @@ async function main() {
       fix: r.fix,
       default: r.default,
       url: r.docs_url,
-      version: versions.get(keys[i]) ?? '',
       enabled: enabled.has(keys[i]),
       result: !errorList.length
         ? 'passes'
@@ -423,11 +396,6 @@ const COLUMNS = [
   {key: 'category', label: 'Category', compare: (a, b) => a.category.localeCompare(b.category)},
   {key: 'default', label: 'Default', compare: (a, b) => Number(b.default) - Number(a.default)},
   {key: 'fixable', label: 'Fixable?', compare: (a, b) => Number(hasFix(b.fix)) - Number(hasFix(a.fix)) || a.fix.localeCompare(b.fix)},
-  // Rules with no known version go last
-  {key: 'version', label: 'Version', compare: (a, b) =>
-    !a.version || !b.version
-      ? Number(!a.version) - Number(!b.version)
-      : a.version.localeCompare(b.version, 'en', {numeric: true})},
   {key: 'enabled', label: 'Enabled', compare: (a, b) => Number(b.enabled) - Number(a.enabled)},
   {key: 'result', label: 'Lint result', compare: (a, b) => RESULTS.indexOf(a.result) - RESULTS.indexOf(b.result) || a.errors - b.errors},
 ];
@@ -573,7 +541,6 @@ function render() {
         el('td', {textContent: r.category}),
         el('td', {className: 'center', title: r.default ? 'Default enabled' : '', textContent: r.default ? '✅' : ''}),
         el('td', {className: 'center', title: fixTitle, textContent: fixIcon}),
-        el('td', {textContent: r.version ? 'v' + r.version : ''}),
         el('td', {},
           el('span', {className: 'badge ' + (r.enabled ? 'enabled' : 'disabled'), textContent: r.enabled ? 'Enabled' : 'Disabled'})),
         el('td', {}, isFailing(r.result)
@@ -688,4 +655,4 @@ render();
 `;
 }
 
-await main();
+main();
