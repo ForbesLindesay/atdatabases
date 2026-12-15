@@ -9,8 +9,8 @@ import sqlBase, {
   isSqlQuery,
 } from './web';
 
-export type {SQLQuery, SQLItem, FormatConfig};
-export {assertSqlQuery, isSqlQuery, SQLItemType};
+export type {SQLItem, FormatConfig};
+export {assertSqlQuery, isSqlQuery, SQLItemType, SQLQuery};
 export interface SQL extends SQLBase {
   file(filename: string): SQLQuery;
 }

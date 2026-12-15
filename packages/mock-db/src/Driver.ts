@@ -19,7 +19,7 @@ const mockFormat: FormatConfig = {
 };
 
 interface MockDatabase {
-  exec(str: string, params: any[]): any[];
+  exec(str: string, params: readonly unknown[]): any[];
 }
 
 export default class MockDbDriver implements Driver<
@@ -132,7 +132,7 @@ async function execute(client: MockDatabase, query: string): Promise<void> {
 async function executeQueryInternal(
   client: MockDatabase,
   query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  q: {readonly text: string; readonly values: readonly unknown[]},
   handlers: EventHandlers,
 ): Promise<any[]> {
   try {
@@ -146,7 +146,7 @@ async function executeQueryInternal(
 function handleError(
   ex: unknown,
   query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  q: {readonly text: string; readonly values: readonly unknown[]},
   handlers: EventHandlers,
 ): never {
   const err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
