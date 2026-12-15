@@ -77,7 +77,7 @@ export default class TypeOverrides {
       this._overrides.binary.set(PgDataTypeID.int8, (value) =>
         value.readBigInt64BE(0),
       );
-      this._overrides.text.set(PgDataTypeID.int8, (value) => BigInt(value));
+      this._overrides.text.set(PgDataTypeID.int8, BigInt);
     } else if (config.bigIntMode === 'number') {
       this._overrides.binary.set(PgDataTypeID.int8, (value) =>
         parseInt(value.readBigInt64BE(0).toString(10), 10),

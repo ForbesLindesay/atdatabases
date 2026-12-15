@@ -274,7 +274,7 @@ function getBigIntParser(
     case 'string':
       return (f) => f.string();
     case 'bigint':
-      return (f) => parseNullable(f.string(), (s) => BigInt(s));
+      return (f) => parseNullable(f.string(), BigInt);
     default:
       return mode satisfies never;
   }

@@ -16,7 +16,7 @@ export default async function setup(
 ): Promise<void> {
   const envVar: string = opts.environmentVariable || DEFAULT_ENV_VAR;
   const migrationsScript =
-    opts.migrationsScript ||
+    opts.migrationsScript ??
     (process.env.MYSQL_TEST_MIGRATIONS_SCRIPT
       ? process.env.MYSQL_TEST_MIGRATIONS_SCRIPT.split(' ')
       : config.test.migrationsScript);

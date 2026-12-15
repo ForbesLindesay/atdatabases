@@ -85,7 +85,7 @@ export async function pullDockerImage(
 }
 
 export function startDockerContainer(options: NormalizedOptions): ChildProcess {
-  const env = options.environment || {};
+  const env = options.environment ?? {};
   const envArgs: string[] = [];
   Object.keys(env).forEach((key) => {
     envArgs.push('--env');

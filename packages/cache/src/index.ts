@@ -207,7 +207,9 @@ export interface Cache<TKey, TValue> {
   dispose: () => void;
 }
 
-interface SerializedKey {__type: 'SerializedKey'}
+interface SerializedKey {
+  __type: 'SerializedKey';
+}
 
 interface InternalCacheKeyEvent extends CacheEvent {
   readonly key: SerializedKey;
@@ -314,9 +316,7 @@ export default function createCacheRealm(
   function addItemToBackOfEvictionQueue(item: Item) {
     item.next = null;
 
-    if (!first) {
-      first = item;
-    }
+    first ??= item;
 
     if (last) {
       last.next = item;

@@ -15,7 +15,9 @@ import QueryStreamOptions, {
 } from './types/QueryStreamOptions';
 import pgFormat from './format';
 
-interface QueryResult {rows: any[]}
+interface QueryResult {
+  rows: any[];
+}
 
 const RECOVERABLE_ERRORS: ReadonlySet<SQLErrorCode> = new Set<SQLErrorCode>([
   SQLErrorCode.INTEGRITY_CONSTRAINT_VIOLATION,
@@ -67,8 +69,8 @@ export default class PgDriver implements Driver<
       if (this._idleErrorEventHandler) {
         this._idleErrorEventHandler(err);
       }
-    } else if (!this._idleError) {
-      this._idleError = err;
+    } else {
+      this._idleError ??= err;
     }
 
     if (this._removeFromPool) {
@@ -407,7 +409,7 @@ function handleError(
     // position in the error message is 1-based, code-frame columns and string indexes are 0-based
     const position = parseInt(ex.position, 10) - 1;
     const match =
-      /syntax error at or near "([^"\n]+)"/.exec(ex.message) ||
+      /syntax error at or near "([^"\n]+)"/.exec(ex.message) ??
       /relation "([^"\n]+)" does not exist/.exec(ex.message);
     let column = 0;
     let line = 1;

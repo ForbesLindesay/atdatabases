@@ -1,3 +1,4 @@
+/* oxlint-disable unicorn/prefer-code-point */
 /**
  * Replace any un-matched surrogate pairs with \uFFFD so that
  * the string is guaranteed to be a valid utf8 string.

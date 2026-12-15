@@ -56,10 +56,9 @@ function shouldWrapIntegers(bigIntMode: ConnectionOptions['bigIntMode']) {
     case 'number':
       return {integerTypeCastFunction: (value: string) => parseInt(value, 10)};
     case 'string':
-      // oxlint-disable-next-line no-unnecessary-type-conversion
-      return {integerTypeCastFunction: (value: string) => String(value)};
+      return {integerTypeCastFunction: String};
     case 'bigint':
-      return {integerTypeCastFunction: (value: string) => BigInt(value)};
+      return {integerTypeCastFunction: BigInt};
     case 'BigQueryInt':
     case undefined:
       return true;

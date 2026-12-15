@@ -261,12 +261,12 @@ test('get built in types', async () => {
   const reverseMapping = new Map<unknown, number[]>();
   pgTypes.init((id: number, parser: unknown) => {
     mapping.set(id, parser);
-    const m = reverseMapping.get(parser) || [];
+    const m = reverseMapping.get(parser) ?? [];
     reverseMapping.set(parser, [...m, id]);
   });
   const typeMappingLines: string[] = [];
   mapping.forEach((parser, id) => {
-    const allIDs = reverseMapping.get(parser) || [];
+    const allIDs = reverseMapping.get(parser) ?? [];
     const idsWithMapping = allIDs.filter((typeID) => typeID in typeMappings);
     if (idsWithMapping.length === 0) {
       throw new Error(

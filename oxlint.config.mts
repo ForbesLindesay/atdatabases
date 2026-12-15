@@ -109,6 +109,10 @@ const config: OxlintConfig = defineConfig({
     'typescript/no-unsafe-return': 'off',
     'unicorn/no-useless-undefined': 'off', // TODO
     'no-warning-comments': 'off',
+    'typescript/only-throw-error': 'error',
+    'unicorn/prefer-code-point': 'error',
+    'typescript/prefer-nullish-coalescing': ['error', {ignorePrimitives: true}],
+    'typescript/prefer-readonly-parameter-types': 'off',
     radix: 'error',
     'typescript/restrict-plus-operands': 'error',
 

@@ -609,7 +609,7 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
         `Cannot call orderByAscDistinct or orderByDescDistinct after calling distinct`,
       );
     }
-    if (!this._distinctColumnNames) this._distinctColumnNames = [];
+    this._distinctColumnNames ??= [];
     if (this._distinctColumnNames.length !== this._orderByQueries.length) {
       throw new Error(
         `Cannot call orderByAscDistinct or orderByDescDistinct after calling orderByAscDistinct or orderByDescDistinct`,
