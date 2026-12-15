@@ -56,7 +56,9 @@ export type UnorderedSelectQueryMethods =
   | 'orderByDesc'
   | 'andWhere';
 export type SelectQueryMethods =
-  UnorderedSelectQueryMethods | 'first' | 'limit';
+  | UnorderedSelectQueryMethods
+  | 'first'
+  | 'limit';
 export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
   toSql(): SQLQuery;
 
@@ -705,7 +707,10 @@ type BulkRecord<TParameters, TKey extends keyof TParameters> = {
   readonly [key in Exclude<keyof TParameters, TKey>]?: undefined;
 };
 
-type BulkInsertFields<TInsertParameters, TKey extends keyof TInsertParameters> =
+type BulkInsertFields<
+  TInsertParameters,
+  TKey extends keyof TInsertParameters,
+> =
   | TKey
   | {
       readonly [
@@ -993,7 +998,8 @@ class Table<TRecord, TInsertParameters> {
 
   private async _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
     onConflict:
-      null | ((columnNames: (keyof TRecordsToInsert[number])[]) => SQLQuery),
+      | null
+      | ((columnNames: (keyof TRecordsToInsert[number])[]) => SQLQuery),
     ...rows: TRecordsToInsert
   ): Promise<TRecord[]> {
     if (rows.length === 0) return [];

@@ -232,7 +232,7 @@ function checkRuleOrder(lines) {
       } else {
         fail(
           i,
-          'Unexpected line in rules block (try formatting the file with prettier first): ' +
+          'Unexpected line in rules block (try formatting the file with oxfmt first): ' +
             line.trim(),
         );
       }

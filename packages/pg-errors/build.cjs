@@ -1,11 +1,13 @@
 const fs = require('fs');
-const prettier = require('prettier');
 const errorCodes = require('pg-error-constants');
 
+// Format with the repo's oxfmt config, so the file matches `node --run format`
 async function formatResult(src, filename) {
-  const options = (await prettier.resolveConfig(filename, {})) || {};
-  options.parser = 'typescript';
-  return prettier.format(src, options);
+  const {format} = await import('oxfmt');
+  const {default: options} = await import('../../oxfmt.config.mts');
+  const {code, errors} = await format(filename, src, options);
+  if (errors.length) throw new Error(JSON.stringify(errors));
+  return code;
 }
 (async () => {
   const result = [];

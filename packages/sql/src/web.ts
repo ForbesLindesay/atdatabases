@@ -23,7 +23,14 @@ export interface FormatConfig {
 const formatter = Symbol('SQL Query Formatter');
 
 type LiteralSeparator =
-  '' | ',' | ', ' | ' AND ' | ' OR ' | ') AND (' | ') OR (' | ';';
+  | ''
+  | ','
+  | ', '
+  | ' AND '
+  | ' OR '
+  | ') AND ('
+  | ') OR ('
+  | ';';
 const literalSeparators = new Set<LiteralSeparator>([
   '',
   ',',

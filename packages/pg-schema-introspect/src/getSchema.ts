@@ -53,14 +53,10 @@ export default async function getSchema(
 
   return {
     types,
-    classes: classes.map(
-      (cls): ClassDetails => ({
-        ...cls,
-        attributes: allAttributes.filter((att) => att.classID === cls.classID),
-        constraints: allConstraints.filter(
-          (con) => con.classID === cls.classID,
-        ),
-      }),
-    ),
+    classes: classes.map((cls): ClassDetails => ({
+      ...cls,
+      attributes: allAttributes.filter((att) => att.classID === cls.classID),
+      constraints: allConstraints.filter((con) => con.classID === cls.classID),
+    })),
   };
 }

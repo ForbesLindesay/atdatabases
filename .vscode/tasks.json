@@ -103,9 +103,9 @@
 		},
 		{
 			"type": "npm",
-			"script": "prettier:write",
+			"script": "format",
 			"group": "build",
-			"label": "Lint - Prettier",
+			"label": "Lint - Format",
 			"presentation": {
 				"reveal": "always",
 			},

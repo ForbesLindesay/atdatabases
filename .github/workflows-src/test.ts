@@ -184,10 +184,10 @@ export default createWorkflow(({setWorkflowName, addTrigger, addJob}) => {
     });
   });
 
-  addJob('prettier', ({addDependencies, add, run}) => {
+  addJob('format', ({addDependencies, add, run}) => {
     add(setup());
 
-    run('node --run prettier:check');
+    run('node --run format:check');
   });
 
   addJob('lint', ({addDependencies, add, run}) => {

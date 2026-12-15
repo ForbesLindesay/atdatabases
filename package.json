@@ -7,10 +7,13 @@
   ],
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
-    "build": "node scripts/prepare && node scripts/build.mjs && node scripts/check-oxlint-config.mjs",
+    "build": "node --run build:prepare && node --run build:build && node --run build:validate-lint && node --run format:check",
+    "build:prepare": "node scripts/prepare",
+    "build:build": "node scripts/build.mjs",
+    "build:validate-lint": "node scripts/check-oxlint-config.mjs",
     "test:packed-packages": "node scripts/test-packed-packages.mjs",
-    "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
-    "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
+    "format": "oxfmt \"packages/*/src/**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --check \"packages/*/src/**/*.{ts,tsx}\"",
     "test": "TZ=Australia/Adelaide vitest run --project node --project pg --project mysql",
     "test:node": "TZ=Australia/Adelaide vitest run --project node",
     "test:pg": "TZ=Australia/Adelaide vitest run --project pg",
@@ -35,7 +38,6 @@
     "mkdirp": "^1.0.4",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "throat": "^6.0.2",
     "tsdown": "^0.23.9",
@@ -46,5 +48,8 @@
   "resolutions": {
     "@types/node": "^26.6.11"
   },
-  "packageManager": "npm@11.11.0+sha512.f36811c4aae1fde639527368ae44c571d050006a608d67a191f195a801a52637a312d259186254aa3a3799b05335b7390539cf28656d18f0591a1125ba35f973"
+  "packageManager": "npm@11.11.0+sha512.f36811c4aae1fde639527368ae44c571d050006a608d67a191f195a801a52637a312d259186254aa3a3799b05335b7390539cf28656d18f0591a1125ba35f973",
+  "devDependencies": {
+    "oxfmt": "^0.83.0"
+  }
 }

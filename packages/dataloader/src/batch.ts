@@ -10,7 +10,8 @@ export interface BatchResponseMap<TKey, TResult> {
   get: (key: TKey) => Promise<TResult> | TResult;
 }
 export type BatchResponseArray<TResult> = readonly (
-  Promise<TResult> | TResult
+  | Promise<TResult>
+  | TResult
 )[];
 
 export type BatchResponse<TKey, TResult> =

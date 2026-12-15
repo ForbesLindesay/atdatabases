@@ -207,6 +207,7 @@ const config: OxlintConfig = defineConfig({
     'node/no-sync': 'off', // Maybe consider this rule?
     'no-ternary': 'off',
     'unicorn/no-unreadable-array-destructuring': 'off',
+    'unicorn/number-literal-case': 'off', // Conflicts with oxfmt, which lowercases hex digits
     'unicorn/numeric-separators-style': ['error', {number: {minimumDigits: 4}}],
     'one-var': ['error', 'never'],
     'promise/param-names': 'off',

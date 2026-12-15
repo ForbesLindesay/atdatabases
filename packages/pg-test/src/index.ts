@@ -7,7 +7,8 @@ import {ChildProcess} from 'child_process';
 import {spawn} from 'cross-spawn';
 
 const config = getPgConfigSync();
-const DEFAULT_PG_DEBUG = Boolean(process.env.PG_TEST_DEBUG) || config.test.debug;
+const DEFAULT_PG_DEBUG =
+  Boolean(process.env.PG_TEST_DEBUG) || config.test.debug;
 const DEFAULT_IMAGE = process.env.PG_TEST_IMAGE || config.test.image;
 const DEFAULT_CONTAINER_NAME =
   process.env.PG_TEST_CONTAINER_NAME || config.test.containerName;

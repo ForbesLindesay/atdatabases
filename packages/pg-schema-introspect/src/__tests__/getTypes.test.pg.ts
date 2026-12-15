@@ -2,9 +2,8 @@ import connect, {DataTypeID, sql} from '@databases/pg';
 import getTypes from '../getTypes';
 import TypeCategory from '../enums/TypeCategory';
 import {readFileSync, writeFileSync} from 'fs';
+import {format} from 'oxfmt';
 import TypeKind from '../enums/TypeKind';
-
-const prettier = require('prettier');
 
 vi.setConfig({testTimeout: 30_000});
 
@@ -47,10 +46,18 @@ const typeMappings: {[key in DataTypeID]?: string} = {
   [DataTypeID._timestamp]: 'Array<Date | null>',
 };
 
+// Format with the repo's oxfmt config, so the files match `node --run format`
+const {default: formatOptions} = await import(
+  `${__dirname}/../../../../oxfmt.config.mts`
+);
+
 async function writeIfDifferent(filename: string, content: string) {
-  const prettierOptions = (await prettier.resolveConfig(filename)) || {};
-  prettierOptions.parser = 'typescript';
-  const formatted = prettier.format(content, prettierOptions);
+  const {code: formatted, errors} = await format(
+    filename,
+    content,
+    formatOptions,
+  );
+  if (errors.length) throw new Error(JSON.stringify(errors));
   let currentContent = '';
   try {
     currentContent = readFileSync(filename, 'utf8');

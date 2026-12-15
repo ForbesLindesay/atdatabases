@@ -259,7 +259,7 @@ jobs:
       - run: node --run test:mysql
         env:
           MYSQL_TEST_IMAGE: mysql:${{ matrix.mysql }}
-  prettier:
+  format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
@@ -276,7 +276,7 @@ jobs:
           path: ${{ steps.step_3.outputs.dir }}
           key: ${{ runner.os }}-24.x-${{ hashFiles('package-lock.json') }}-2
       - run: npm ci --prefer-offline
-      - run: node --run prettier:check
+      - run: node --run format:check
   lint:
     needs:
       - build

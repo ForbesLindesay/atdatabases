@@ -45,10 +45,10 @@ refs:
     run:
       name: Test
       command: node --run test -- --maxWorkers 2
-  - &prettier
+  - &format
     run:
-      name: Prettier (check node --run prettier:write has been run)
-      command: node --run prettier:check
+      name: Format (check node --run format has been run)
+      command: node --run format:check
 
 jobs:
   all:
@@ -59,7 +59,7 @@ jobs:
       - *npm_auth
       - *npm_install
       - *save_cache
-      - *prettier
+      - *format
       - *build
       - *test
 

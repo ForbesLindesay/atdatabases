@@ -155,7 +155,11 @@ const ColumnTypeWithLengthSchema: t.Codec<ColumnTypeWithLength> = t.Named(
 );
 
 export type ColumnType =
-  SimpleColumnType | DecimalType | EnumType | SetType | ColumnTypeWithLength;
+  | SimpleColumnType
+  | DecimalType
+  | EnumType
+  | SetType
+  | ColumnTypeWithLength;
 export const ColumnTypeSchema: t.Codec<ColumnType> = t.Union(
   SimpleColumnTypeSchema,
   DecimalTypeSchema,

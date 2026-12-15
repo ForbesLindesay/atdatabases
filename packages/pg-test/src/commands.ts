@@ -157,7 +157,7 @@ export async function stop(args: string[]): Promise<number> {
   return 0;
 }
 
-// prettier-ignore
+// oxfmt-ignore
 export function help(command?: string): void {
   switch (command) {
     case 'start':
@@ -222,4 +222,4 @@ export function help(command?: string): void {
       console.info(`For detailed help about a specific command, use: pg-test help <command>`);
       break;
   }
-};
+}

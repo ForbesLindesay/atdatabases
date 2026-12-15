@@ -5,16 +5,16 @@
  */
 export function removeInvalidUnicode(str: string): string {
   return str.replaceAll(/[\uD800-\uDFFF]/g, (chr: string, pos: number) => {
-    if (chr.charCodeAt(0) <= 0xDB_FF) {
+    if (chr.charCodeAt(0) <= 0xdb_ff) {
       return pos < str.length &&
-        str.charCodeAt(pos + 1) >= 0xDC_00 &&
-        str.charCodeAt(pos + 1) <= 0xDF_FF
+        str.charCodeAt(pos + 1) >= 0xdc_00 &&
+        str.charCodeAt(pos + 1) <= 0xdf_ff
         ? chr
         : '\uFFFD';
     } else {
       return pos > 0 &&
-        str.charCodeAt(pos - 1) >= 0xD8_00 &&
-        str.charCodeAt(pos - 1) <= 0xDB_FF
+        str.charCodeAt(pos - 1) >= 0xd8_00 &&
+        str.charCodeAt(pos - 1) <= 0xdb_ff
         ? chr
         : '\uFFFD';
     }
@@ -31,18 +31,18 @@ export function isValidUnicode(str: string): boolean {
   let match;
   while ((match = pattern.exec(str))) {
     const pos = match.index;
-    if (str.charCodeAt(pos) <= 0xDB_FF) {
+    if (str.charCodeAt(pos) <= 0xdb_ff) {
       if (
         pos === str.length - 1 ||
-        str.charCodeAt(pos + 1) < 0xDC_00 ||
-        str.charCodeAt(pos + 1) > 0xDF_FF
+        str.charCodeAt(pos + 1) < 0xdc_00 ||
+        str.charCodeAt(pos + 1) > 0xdf_ff
       ) {
         return false;
       }
     } else if (
       pos === 0 ||
-      str.charCodeAt(pos - 1) < 0xD8_00 ||
-      str.charCodeAt(pos - 1) > 0xDB_FF
+      str.charCodeAt(pos - 1) < 0xd8_00 ||
+      str.charCodeAt(pos - 1) > 0xdb_ff
     ) {
       return false;
     }
