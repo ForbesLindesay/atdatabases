@@ -1,5 +1,3 @@
-/* tslint:disable:no-console */
-
 import connect from '..';
 import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
 

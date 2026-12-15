@@ -1,4 +1,4 @@
-/* tslint:disable:no-void-expression */
+/* oxlint-disable typescript/no-confusing-void-expression */
 
 import {SQLQuery, FormatConfig} from '@databases/sql/web';
 import {Driver, StreamSource} from '@databases/shared';

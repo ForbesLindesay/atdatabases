@@ -271,7 +271,6 @@ export default function createConnectionPool(
     keepAliveInitialDelayMilliseconds = 0,
     maxUses = Infinity,
     bigIntMode = null,
-    // tslint:disable-next-line:deprecation
     bigIntAsString = false,
     schema,
     types: typeOverrides,

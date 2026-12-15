@@ -28,7 +28,6 @@ export function isValidUnicode(str: string): boolean {
   if (typeof str !== 'string') return false;
   const pattern = /[\uD800-\uDFFF]/g;
   let match;
-  // tslint:disable-next-line:no-conditional-assignment
   while ((match = pattern.exec(str))) {
     const pos = match.index;
     if (str.charCodeAt(pos) <= 0xdbff) {

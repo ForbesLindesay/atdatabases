@@ -1,6 +1,6 @@
 import {AsyncCacheMap, CacheMap, CacheMapInput, KeyPrefix} from './types';
 
-const supportsDeleteSpreadCache = new WeakMap<Function, boolean>();
+const supportsDeleteSpreadCache = new WeakMap<object, boolean>();
 
 function supportsDeleteSpreadUncached<TKey, TValue>(
   cacheMap: CacheMapInput<TKey, TValue>,

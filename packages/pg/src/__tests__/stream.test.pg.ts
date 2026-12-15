@@ -38,7 +38,6 @@ afterAll(async () => {
 
 async function gatherResults(stream: ReadableStream<{id: number}>) {
   const results: number[] = [];
-  // tslint:disable-next-line
   for await (const {id} of stream) {
     results.push(id);
   }
@@ -85,7 +84,6 @@ function addTests(
     for (let i = 0; i < 100; i++) {
       const results: number[] = [];
       await withConnection(async (db) => {
-        // tslint:disable-next-line
         for await (const {id} of db.queryStream(
           sql`SELECT * FROM streaming_test.values`,
           {batchSize: 10, highWaterMark: 10},
@@ -108,7 +106,6 @@ function addTests(
     passing = false;
     const results: number[] = [];
     await withConnection(async (db) => {
-      // tslint:disable-next-line
       for await (const batch of db.queryStream(
         sql`SELECT * FROM streaming_test.values`,
         {batchSize: 100, highWaterMark: 2, emitBatches: true},

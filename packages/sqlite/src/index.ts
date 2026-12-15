@@ -19,9 +19,9 @@ const sqliteFormat: FormatConfig = {
 export enum DatabaseConnectionMode {
   ReadOnly = sqlite.OPEN_READONLY,
   ReadWrite = sqlite.OPEN_READWRITE,
-  // tslint:disable-next-line:no-bitwise
+  // oxlint-disable-next-line no-bitwise
   ReadWriteCreate = sqlite.OPEN_READWRITE | sqlite.OPEN_CREATE,
-  // tslint:disable-next-line:no-bitwise
+  // oxlint-disable-next-line no-bitwise
   ReadCreate = sqlite.OPEN_READONLY | sqlite.OPEN_CREATE,
   Create = sqlite.OPEN_CREATE,
 }

@@ -20,7 +20,7 @@ export default class Waiter<T> {
     this._resolve = resolve;
     if (timeoutMilliseconds !== Infinity) {
       this._timeout = setTimeout(
-        // tslint:disable-next-line: no-unbound-method
+        // oxlint-disable-next-line typescript/unbound-method
         Waiter.waiterTimeout,
         timeoutMilliseconds,
         this,

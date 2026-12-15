@@ -283,7 +283,7 @@ export type SQL = typeof SQLQuery.query & {
   readonly isSqlQuery: (query: unknown) => query is SQLQuery;
 };
 
-// tslint:disable:no-unbound-method
+/* oxlint-disable typescript/unbound-method */
 // Create the SQL interface we export.
 const sql: SQL = Object.assign(SQLQuery.query, {
   join: SQLQuery.join,
@@ -294,7 +294,7 @@ const sql: SQL = Object.assign(SQLQuery.query, {
   registerFormatter: SQLQuery.registerFormatter,
   isSqlQuery,
 });
-// tslint:enable:no-unbound-method
+/* oxlint-enable typescript/unbound-method */
 
 export default sql;
 

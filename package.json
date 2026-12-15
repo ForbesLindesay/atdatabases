@@ -22,7 +22,7 @@
     "test:mysql:5.7": "MYSQL_TEST_IMAGE=mysql:5.7.33 TZ=Australia/Adelaide vitest run --project mysql",
     "test:bigquery": "TZ=Australia/Adelaide vitest run --project bigquery",
     "clean": "rimraf packages/*/lib && rimraf packages/*/.last_build && rimraf packages/*/.cache && rimraf packages/*/build && rimraf packages/*/node_modules && rimraf node_modules",
-    "tslint": "tslint './packages/*/src/**/*.{js,jsx,ts,tsx}' -t verbose -p ."
+    "lint": "oxlint packages/*/src"
   },
   "dependencies": {
     "@arethetypeswrong/core": "^0.18.5",
@@ -33,11 +33,12 @@
     "github-actions-workflow-builder": "^4.0.1",
     "lsr": "^2.0.0",
     "mkdirp": "^1.0.4",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "throat": "^6.0.2",
     "tsdown": "^0.23.9",
-    "tslint": "^6.1.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

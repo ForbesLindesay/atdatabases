@@ -199,6 +199,6 @@ export default createWorkflow(({setWorkflowName, addTrigger, addJob}) => {
 
     add(loadOutput(buildOutput, 'packages/'));
 
-    run('node --run tslint');
+    run('node --run lint');
   });
 });

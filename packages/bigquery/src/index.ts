@@ -9,7 +9,6 @@ import {
   BigQueryTimestamp,
   Geography,
 } from '@google-cloud/bigquery';
-// tslint:disable-next-line
 import {createRequire} from 'node:module';
 import BigQueryClientImplementation from './implementation/BigQueryClient';
 import BigQueryClient from './types/BigQueryClient';

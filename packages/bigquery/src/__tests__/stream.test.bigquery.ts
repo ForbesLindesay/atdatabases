@@ -45,7 +45,6 @@ test(`wait`, async () => {
 
 test(`modern stream in batches`, async () => {
   let i = 0;
-  // tslint:disable-next-line
   for await (const batch of db.queryStream(
     sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
     {emitBatches: true},
@@ -61,7 +60,6 @@ test(`modern stream in batches`, async () => {
 
 test(`modern stream`, async () => {
   let i = 0;
-  // tslint:disable-next-line
   for await (const row of db.queryStream(
     sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
   )) {

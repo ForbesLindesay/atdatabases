@@ -50,7 +50,6 @@ test('node streaming', async () => {
 test('await streaming', async () => {
   for (const highWaterMark of [0, 1, 10, 100, 1_000, 100_000]) {
     const results: number[] = [];
-    // tslint:disable-next-line
     for await (const {id} of db.queryStream(
       sql`SELECT * FROM streaming_test_values`,
       {highWaterMark},

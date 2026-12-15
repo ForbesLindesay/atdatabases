@@ -1,4 +1,4 @@
-/* tslint:disable:no-void-expression */
+/* oxlint-disable typescript/no-confusing-void-expression */
 
 import {codeFrameColumns} from '@babel/code-frame';
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';

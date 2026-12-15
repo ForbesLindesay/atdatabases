@@ -301,4 +301,4 @@ jobs:
         with:
           name: ${{ fromJSON(needs.build.outputs.output) }}
           path: packages/
-      - run: node --run tslint
+      - run: node --run lint

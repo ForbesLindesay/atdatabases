@@ -84,9 +84,7 @@ function normalizeOptions<
     getKeyMap: (depth) => {
       const option = options[depth];
       return option?.mapKey
-        ? (option.mapKey as (
-            key: TKeys[keyof TKeys],
-          ) => TMappedKeys[keyof TKeys])
+        ? option.mapKey
         : (identityFn as (key: TKeys[keyof TKeys]) => TMappedKeys[keyof TKeys]);
     },
   };

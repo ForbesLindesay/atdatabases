@@ -96,8 +96,7 @@ export default function batch<TKey, TResult>(
     if (batch === null) {
       const newBatch = new Batch<TKey, TResult>(load);
       batch = newBatch;
-      /* tslint:disable:no-floating-promises */
-      batchScheduleFn().then(() => {
+      void batchScheduleFn().then(() => {
         if (batch === newBatch) {
           newBatch.processBatch();
           batch = null;
@@ -199,7 +198,7 @@ export function batchGroups<
         return await load(group, requests);
       });
       groupMap.set(groupKey, newBatch);
-      batchScheduleFn().then(() => {
+      void batchScheduleFn().then(() => {
         if (groupMap.get(groupKey) === newBatch) {
           newBatch.processBatch();
           groupMap.delete(groupKey);
