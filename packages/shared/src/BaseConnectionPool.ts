@@ -137,7 +137,7 @@ export default class BaseConnectionPool<
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream<any> {
+  ): ReadableStream {
     assertSqlQuery(query);
     this._throwIfDisposed();
 

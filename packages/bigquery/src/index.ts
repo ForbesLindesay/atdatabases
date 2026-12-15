@@ -56,7 +56,7 @@ function shouldWrapIntegers(bigIntMode: ConnectionOptions['bigIntMode']) {
     case 'number':
       return {integerTypeCastFunction: (value: string) => parseInt(value, 10)};
     case 'string':
-      return {integerTypeCastFunction: (value: string) => `${value}`};
+      return {integerTypeCastFunction: (value: string) => String(value)};
     case 'bigint':
       return {integerTypeCastFunction: (value: string) => BigInt(value)};
     case 'BigQueryInt':

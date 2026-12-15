@@ -74,9 +74,7 @@ function select<TColumnName extends ColumnName>(
       }
       return sql`${records.map((r) => {
         const value = getValue ? getValue(r) : r[name];
-        return serializeValue
-          ? serializeValue(`${name as string}`, value)
-          : value;
+        return serializeValue ? serializeValue(name as string, value) : value;
       })}::${typeName}[]`;
     }),
     `,`,

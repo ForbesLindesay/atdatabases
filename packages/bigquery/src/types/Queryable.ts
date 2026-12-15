@@ -9,8 +9,5 @@ export default interface Queryable {
     query: SQLQuery,
     options: BigQueryStreamOptions & {readonly emitBatches: true},
   ): ReadableStream<any[]>;
-  queryStream(
-    query: SQLQuery,
-    options?: BigQueryStreamOptions,
-  ): ReadableStream<any>;
+  queryStream(query: SQLQuery, options?: BigQueryStreamOptions): ReadableStream;
 }

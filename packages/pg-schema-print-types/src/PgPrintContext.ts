@@ -42,7 +42,7 @@ export default class PgPrintContext {
   private _getTypeOverride(type: Type): string | null {
     return (
       this.options.typeOverrides[`${type.schemaName}.${type.typeName}`] ??
-      this.options.typeOverrides[`${type.typeName}`] ??
+      this.options.typeOverrides[type.typeName] ??
       null
     );
   }

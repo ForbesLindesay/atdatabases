@@ -8,10 +8,7 @@ export default interface Queryable {
   readonly sql: SQL;
   query(query: SQLQuery): Promise<any[]>;
   query(query: SQLQuery[]): Promise<any[][]>;
-  queryStream(
-    query: SQLQuery,
-    options?: QueryStreamOptions,
-  ): ReadableStream<any>;
+  queryStream(query: SQLQuery, options?: QueryStreamOptions): ReadableStream;
   task<T>(fn: (connection: Connection | Transaction) => Promise<T>): Promise<T>;
   tx<T>(
     fn: (connection: Transaction) => Promise<T>,

@@ -98,7 +98,7 @@ export default class BaseTransaction<
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream<any> {
+  ): ReadableStream {
     assertSqlQuery(query);
     this._throwIfDisposed();
     return queryStreamInternal(

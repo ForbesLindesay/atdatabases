@@ -61,7 +61,7 @@ export default class BigQueryDriver {
     query: SQLQuery,
     options: BigQueryStreamOptions,
     createQueryJob: CreateQueryJob,
-  ): ReadableStream<any> {
+  ): ReadableStream {
     assertSqlQuery(query);
     const pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
     const highWaterMark = getStreamHighWaterMark(options);

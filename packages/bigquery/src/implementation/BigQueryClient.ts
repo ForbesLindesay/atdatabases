@@ -29,7 +29,7 @@ export default class BigQueryClientImplementation implements BigQueryClient {
   queryStream(
     query: SQLQuery,
     options: BigQueryStreamOptions = {},
-  ): ReadableStream<any> {
+  ): ReadableStream {
     return this._driver.queryStream(query, options, this._createQueryJob);
   }
 

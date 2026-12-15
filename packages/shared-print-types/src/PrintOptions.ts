@@ -31,7 +31,7 @@ function parseTemplate(str: string) {
                 `Unrecognized filter in type generation config, "${filter}". Replace filters should be in the format {{ variable | replace "some-regex" "some-string" }}: ${str}`,
               );
             }
-            return `${value}`.replace(
+            return value.replace(
               new RegExp(JSON.parse(parts[1]), `g`),
               JSON.parse(parts[2]),
             );

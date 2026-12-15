@@ -6,6 +6,7 @@ const config: OxlintConfig = defineConfig({
     correctness: 'error',
     nursery: 'error',
     perf: 'error',
+    // suspicious: 'error',
   },
   options: {
     typeAware: true,
@@ -94,6 +95,11 @@ const config: OxlintConfig = defineConfig({
     'no-unnecessary-condition': 'off', // TODO: turn this rule on
     'no-await-in-loop': 'off', // TODO: turn this rule on
     'no-map-spread': 'off', // This seems ok to do
+    'no-unsafe-type-assertion': 'off', // TODO: turn this rule on
+    'no-unsafe-enum-comparison': 'off', // TODO: turn this rule on
+    'no-shadow': 'off', // I don't like this rule
+    'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
+    'consistent-return': 'off', // TODO: turn this rule on
   },
   overrides: [
     {

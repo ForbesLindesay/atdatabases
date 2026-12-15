@@ -311,7 +311,7 @@ export default class PgDriver implements Driver<
 
     let isPulling = false;
     let isClosed = false;
-    let controller: ReadableStreamDefaultController<any>;
+    let controller: ReadableStreamDefaultController;
     const onPull = (err: Error | null, rows: any[]) => {
       if (isClosed) return;
       if (err) {

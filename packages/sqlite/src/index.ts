@@ -46,7 +46,7 @@ export interface DatabaseConnectionOptions {
 
 export interface DatabaseTransaction {
   query(query: SQLQuery): Promise<any[]>;
-  queryStream(query: SQLQuery): ReadableStream<any>;
+  queryStream(query: SQLQuery): ReadableStream;
 }
 export interface DatabaseConnection extends DatabaseTransaction {
   tx<T>(fn: (db: DatabaseTransaction) => Promise<T>): Promise<T>;
@@ -61,7 +61,7 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
     assertSqlQuery(query);
     return runQuery(query, this._database, async (fn) => fn());
   }
-  queryStream(query: SQLQuery): ReadableStream<any> {
+  queryStream(query: SQLQuery): ReadableStream {
     assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) => fn());
   }
@@ -86,7 +86,7 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
       this._mutex.readLock(fn),
     );
   }
-  queryStream(query: SQLQuery): ReadableStream<any> {
+  queryStream(query: SQLQuery): ReadableStream {
     assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) =>
       this._mutex.readLock(fn),
@@ -161,7 +161,7 @@ function runQueryStream(
   query: SQLQuery,
   database: sqlite.Database,
   lock: <T>(fn: () => Promise<T>) => Promise<T>,
-): ReadableStream<any> {
+): ReadableStream {
   const {text, values} = query.format(sqliteFormat);
   let isClosed = false;
   let isCancelled = false;

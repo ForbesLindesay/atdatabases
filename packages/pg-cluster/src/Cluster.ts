@@ -54,10 +54,7 @@ export default class Cluster implements Queryable {
     }
   }
 
-  queryStream(
-    query: SQLQuery,
-    options?: QueryStreamOptions,
-  ): ReadableStream<any> {
+  queryStream(query: SQLQuery, options?: QueryStreamOptions): ReadableStream {
     if (isQueryWriteable(query)) {
       return this._primary.queryStream(query, options);
     } else {
