@@ -5,6 +5,7 @@ const config: OxlintConfig = defineConfig({
   categories: {
     correctness: 'error',
     nursery: 'error',
+    perf: 'error',
   },
   options: {
     typeAware: true,
@@ -91,6 +92,17 @@ const config: OxlintConfig = defineConfig({
     ],
     'no-undef': 'off', // checked by TypeScript anyway
     'no-unnecessary-condition': 'off', // TODO: turn this rule on
+    'no-await-in-loop': 'off', // TODO: turn this rule on
+    'no-map-spread': 'off', // This seems ok to do
   },
+  overrides: [
+    {
+      files: ['**/*.test.*'],
+      rules: {
+        'no-accumulating-spread': 'off',
+        'no-await-in-loop': 'off',
+      },
+    },
+  ],
 });
 export default config;

@@ -24,17 +24,15 @@ export default function printClassDetails(
     (identifierName, file) => [
       ...getClassComment(type),
       `interface ${identifierName} {`,
-      ...type.attributes
-        .map((attribute) => [
-          ...getAttributeComment(attribute),
-          `  ${attribute.attributeName}: ${getAttributeType(
-            type,
-            attribute,
-            context,
-            file,
-          )}`,
-        ])
-        .reduce((a, b) => [...a, ...b], []),
+      ...type.attributes.flatMap((attribute) => [
+        ...getAttributeComment(attribute),
+        `  ${attribute.attributeName}: ${getAttributeType(
+          type,
+          attribute,
+          context,
+          file,
+        )}`,
+      ]),
       `}`,
     ],
   );
@@ -49,15 +47,13 @@ export default function printClassDetails(
     (identifierName, file) => [
       ...getClassComment(type),
       `interface ${identifierName} {`,
-      ...type.attributes
-        .map((attribute) => [
-          ...getAttributeComment(attribute),
-          `  ${attribute.attributeName}${optionalOnInsert(
-            attribute,
-            context,
-          )}: ${getAttributeType(type, attribute, context, file)}`,
-        ])
-        .reduce((a, b) => [...a, ...b], []),
+      ...type.attributes.flatMap((attribute) => [
+        ...getAttributeComment(attribute),
+        `  ${attribute.attributeName}${optionalOnInsert(
+          attribute,
+          context,
+        )}: ${getAttributeType(type, attribute, context, file)}`,
+      ]),
       `}`,
     ],
   );
