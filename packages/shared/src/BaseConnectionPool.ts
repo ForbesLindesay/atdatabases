@@ -64,10 +64,8 @@ export default class BaseConnectionPool<
           .canRecycleConnectionAfterError(ex)
           .catch(returnFalse)
       ) {
-        releasing = true;
         driver.release();
       } else {
-        releasing = true;
         driver.dispose();
       }
       throw ex;

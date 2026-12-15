@@ -4,6 +4,7 @@ const config: OxlintConfig = defineConfig({
   plugins: ['eslint', 'typescript', 'unicorn', 'oxc'],
   categories: {
     correctness: 'error',
+    nursery: 'error',
   },
   options: {
     typeAware: true,
@@ -88,6 +89,8 @@ const config: OxlintConfig = defineConfig({
         varsIgnorePattern: '^_',
       },
     ],
+    'no-undef': 'off', // checked by TypeScript anyway
+    'no-unnecessary-condition': 'off', // TODO: turn this rule on
   },
 });
 export default config;

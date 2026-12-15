@@ -78,7 +78,7 @@ export async function waitForConnection(
             }
           });
         });
-        if (result && result[0] && result[0].foo === 2) {
+        if (result?.[0]?.foo === 2) {
           break;
         } else {
           if (lastAttempt) {
