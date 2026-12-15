@@ -7,7 +7,7 @@ const config = getPgConfigSync();
 const DEFAULT_ENV_VAR =
   process.env.PG_TEST_ENV_VAR || config.connectionStringEnvironmentVariable;
 
-export const killers: Array<() => Promise<void>> = [];
+export const killers: (() => Promise<void>)[] = [];
 export default async function setup(
   opts: Partial<PgTestOptions> & {
     environmentVariable?: string;

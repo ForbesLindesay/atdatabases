@@ -6,7 +6,7 @@ const config = getMySqlConfigSync();
 const DEFAULT_ENV_VAR =
   process.env.MYSQL_TEST_ENV_VAR || config.connectionStringEnvironmentVariable;
 
-export const killers: Array<() => Promise<void>> = [];
+export const killers: (() => Promise<void>)[] = [];
 
 export default async function setup(
   opts: Partial<MySqlTestOptions> & {

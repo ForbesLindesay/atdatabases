@@ -18,7 +18,7 @@ export default async function getSearchPath(
       ? Promise.resolve(null)
       : (connection.query(
           sql`SELECT nspname FROM pg_catalog.pg_namespace`,
-        ) as Promise<Array<{nspname: string}>>),
+        ) as Promise<{nspname: string}[]>),
   ] as const);
   const schemaNames = namespaces?.map((n) => n.nspname);
   const searchPath = search_path

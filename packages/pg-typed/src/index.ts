@@ -993,7 +993,7 @@ class Table<TRecord, TInsertParameters> {
 
   private async _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
     onConflict:
-      null | ((columnNames: Array<keyof TRecordsToInsert[number]>) => SQLQuery),
+      null | ((columnNames: (keyof TRecordsToInsert[number])[]) => SQLQuery),
     ...rows: TRecordsToInsert
   ): Promise<TRecord[]> {
     if (rows.length === 0) return [];

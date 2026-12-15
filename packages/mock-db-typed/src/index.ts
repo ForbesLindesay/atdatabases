@@ -246,7 +246,7 @@ class Table<TRecord, TInsertParameters> {
 
   private async _insert(
     onConflict:
-      null | ((columnNames: Array<keyof TInsertParameters>) => SQLQuery),
+      null | ((columnNames: (keyof TInsertParameters)[]) => SQLQuery),
     ...rows: readonly TInsertParameters[]
   ): Promise<void> {
     if (rows.length === 0) return;
