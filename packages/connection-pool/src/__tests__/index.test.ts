@@ -107,7 +107,7 @@ test('ConnectionPool - Unlimited size', async () => {
   expect(pool.getConnectionsCount() === 100);
   expect(pool.getIdleConnectionsCount() === 0);
   expect(pool.getQueueLength() === 0);
-  for (const r of records.splice(0, records.length)) {
+  for (const r of records.splice(0)) {
     r.release();
   }
   expect(pool.getConnectionsCount() === 100);
@@ -121,7 +121,7 @@ test('ConnectionPool - Unlimited size', async () => {
   expect(pool.getConnectionsCount() === 100);
   expect(pool.getIdleConnectionsCount() === 0);
   expect(pool.getQueueLength() === 0);
-  for (const r of records.splice(0, records.length)) {
+  for (const r of records.splice(0)) {
     r.dispose();
   }
   await clearPromiseQueue();

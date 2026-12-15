@@ -42,13 +42,11 @@ export default function createConnectionSource(
   };
   const precondition = definePrecondition(async (): Promise<PgDriver> => {
     const start = Date.now();
-    let error: {message: string} | undefined;
+    let error: Error | undefined;
     let attemptCount = 0;
     do {
       attemptCount++;
-      if (attemptCount) {
-        await new Promise((resolve) => setTimeout(resolve, attemptCount * 100));
-      }
+      if (attemptCount) await delay(attemptCount * 100);
 
       for (const {host, port} of hosts) {
         options.host = host;
@@ -116,4 +114,7 @@ export default function createConnectionSource(
     }
   };
   return getConnection;
+}
+async function delay(ms: number) {
+  await new Promise((resolve) => setTimeout(resolve, ms));
 }

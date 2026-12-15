@@ -1,6 +1,6 @@
 import assertValidUnicode, {isValidUnicode, removeInvalidUnicode} from '..';
 
-const pairEscaped = '\ud83d\ude00';
+const pairEscaped = '\uD83D\uDE00';
 const pairUnescaped = '😀';
 
 const escapedInvalidCharPlaceholder = '\uFFFD';

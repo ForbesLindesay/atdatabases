@@ -178,8 +178,8 @@ function runQueryStream(
                 isClosed = true;
                 releaseMutex();
                 if (!isCancelled) controller.error(err);
-              } else {
-                if (!isCancelled) controller.enqueue(row);
+              } else if (!isCancelled) {
+                controller.enqueue(row);
               }
             },
             (err) => {

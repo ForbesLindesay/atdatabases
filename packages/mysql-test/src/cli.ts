@@ -44,9 +44,6 @@ switch (command) {
 }
 
 function handle(v: Promise<number>) {
-  if (!v) {
-    process.exit(0);
-  }
   v.then(
     (value) => {
       process.exit(value);

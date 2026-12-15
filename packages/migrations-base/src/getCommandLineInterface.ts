@@ -144,12 +144,10 @@ function prepareCommand(
           } else {
             console.info(`No migrations required`);
           }
+        } else if (appliedMigrationsCount) {
+          console.info(`${appliedMigrationsCount} migrations applied`);
         } else {
-          if (appliedMigrationsCount) {
-            console.info(`${appliedMigrationsCount} migrations applied`);
-          } else {
-            console.info(`No migrations required`);
-          }
+          console.info(`No migrations required`);
         }
       } finally {
         try {

@@ -72,34 +72,29 @@ class SQLQuery {
         // If the value is a `SQLQuery`, add all of its items.
         if (value instanceof SQLQuery) {
           for (const item of value._items) items.push(item);
+        } else if (value && typeof value === 'object' && formatter in value) {
+          const formatted = value[formatter](value);
+          if (!(formatted instanceof SQLQuery)) {
+            throw new Error('Formatters should always return SQLQuery objects');
+          }
+          for (const item of formatted._items) items.push(item);
         } else {
-          if (value && typeof value === 'object' && formatter in value) {
-            const formatted = value[formatter](value);
-            if (!(formatted instanceof SQLQuery)) {
-              throw new Error(
-                'Formatters should always return SQLQuery objects',
-              );
-            }
-            for (const item of formatted._items) items.push(item);
+          const before = strings[i][strings[i].length - 1];
+          const after = strings.length > i + 1 ? strings[i + 1][0] : undefined;
+          if (
+            after &&
+            ((before === `'` && after === `'`) ||
+              (before === `"` && after === `"`) ||
+              (before === '`' && after === '`'))
+          ) {
+            throw new Error(
+              `You do not need to wrap values in 'quotes' when using @databases. Any JavaScript string passed via \${...} syntax is already treated as a string. Please remove the quotes around this value.`,
+            );
+          }
+          if (typeof value === 'bigint') {
+            items.push({type: SQLItemType.VALUE, value: value.toString(10)});
           } else {
-            const before = strings[i][strings[i].length - 1];
-            const after =
-              strings.length > i + 1 ? strings[i + 1][0] : undefined;
-            if (
-              after &&
-              ((before === `'` && after === `'`) ||
-                (before === `"` && after === `"`) ||
-                (before === '`' && after === '`'))
-            ) {
-              throw new Error(
-                `You do not need to wrap values in 'quotes' when using @databases. Any JavaScript string passed via \${...} syntax is already treated as a string. Please remove the quotes around this value.`,
-              );
-            }
-            if (typeof value === 'bigint') {
-              items.push({type: SQLItemType.VALUE, value: value.toString(10)});
-            } else {
-              items.push({type: SQLItemType.VALUE, value});
-            }
+            items.push({type: SQLItemType.VALUE, value});
           }
         }
       }

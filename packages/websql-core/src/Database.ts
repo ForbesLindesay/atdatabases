@@ -153,7 +153,6 @@ export default class Database {
                   return;
                 }
                 next(nextResult);
-                return;
               },
               (_, err) => {
                 return txThrow(convertError(err, text));

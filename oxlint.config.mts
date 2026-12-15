@@ -64,6 +64,8 @@ const config: OxlintConfig = defineConfig({
     'no-unsafe-type-assertion': 'off', // TODO: turn this rule on
 
     // Pedantic
+    'typescript/ban-ts-comment': 'off', // TODO
+    'typescript/ban-types': 'off',
     eqeqeq: [
       'error',
       'always',
@@ -71,6 +73,15 @@ const config: OxlintConfig = defineConfig({
         null: 'ignore',
       },
     ],
+    'unicorn/escape-case': 'error',
+    'unicorn/explicit-length-check': 'off',
+    'max-classes-per-file': 'off',
+    'import/max-dependencies': 'off',
+    'max-depth': 'off',
+    'max-lines': 'off',
+    'max-lines-per-function': 'off',
+    'unicorn/no-array-callback-reference': 'off',
+    'no-case-declarations': 'error',
     'typescript/no-confusing-void-expression': [
       'error',
       {
@@ -78,9 +89,26 @@ const config: OxlintConfig = defineConfig({
       },
     ],
     'typescript/no-deprecated': 'error',
+    'no-else-return': 'off',
     'no-fallthrough': 'error',
+    'no-inline-comments': 'off',
+    'no-lonely-if': 'error',
+    'unicorn/no-lonely-if': 'error',
+    'no-loop-func': 'error',
+    'no-negated-condition': 'off',
+    'unicorn/no-negated-condition': 'off',
     'no-new-wrappers': 'error',
+    'no-promise-executor-return': 'off',
+    'no-redeclare': 'error',
+    'unicorn/no-unnecessary-array-splice-count': 'error',
+    'typescript/no-unsafe-argument': 'off',
+    'typescript/no-unsafe-assignment': 'off',
+    'typescript/no-unsafe-call': 'off',
     'typescript/no-unsafe-function-type': 'error',
+    'typescript/no-unsafe-member-access': 'off',
+    'typescript/no-unsafe-return': 'off',
+    'unicorn/no-useless-undefined': 'off', // TODO
+    'no-warning-comments': 'off',
     radix: 'error',
     'typescript/restrict-plus-operands': 'error',
 
@@ -207,6 +235,9 @@ const config: OxlintConfig = defineConfig({
         // Perf
         'no-accumulating-spread': 'off',
         'no-await-in-loop': 'off',
+
+        // Pedantic
+        'no-loop-func': 'off',
 
         // Restriction
         'import/no-commonjs': 'off',

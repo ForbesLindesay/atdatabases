@@ -51,7 +51,7 @@ export default async function applyOperations<TMigration>(
             return Result.ok();
           }
           switch (op.kind) {
-            case 'apply':
+            case 'apply': {
               const migrationLoadResult = await engine.directory.loadMigration(
                 op.value.name,
               );
@@ -62,6 +62,7 @@ export default async function applyOperations<TMigration>(
               }
               await tx.applyMigration(migrationLoadResult.value);
               break;
+            }
             case 'applied':
               await tx.markAsApplied(op.value);
               break;

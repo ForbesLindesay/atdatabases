@@ -163,12 +163,10 @@ function parseQueryString(config: ConfigurationBuilder, str: string) {
       throw new Error(
         `Unexpected character "${char}". All special chracters should be % encoded via encodeURIComponent`,
       );
+    } else if (inValue) {
+      value += char;
     } else {
-      if (inValue) {
-        value += char;
-      } else {
-        key += char;
-      }
+      key += char;
     }
   }
   if (inValue) {

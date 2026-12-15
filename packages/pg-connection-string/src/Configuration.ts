@@ -597,13 +597,11 @@ function parseInteger<TKey extends string>(
   const val = parseInt(value, 10);
   if (typeof obj === 'function') {
     obj(val);
-  } else {
-    if (val > 0) {
-      obj[paramName] = val;
-    } else if (paramName in obj) {
-      // oxlint-disable-next-line typescript/no-dynamic-delete
-      delete obj[paramName];
-    }
+  } else if (val > 0) {
+    obj[paramName] = val;
+  } else if (paramName in obj) {
+    // oxlint-disable-next-line typescript/no-dynamic-delete
+    delete obj[paramName];
   }
 }
 

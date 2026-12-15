@@ -38,14 +38,12 @@ export function isValidUnicode(str: string): boolean {
       ) {
         return false;
       }
-    } else {
-      if (
-        pos === 0 ||
-        str.charCodeAt(pos - 1) < 0xD8_00 ||
-        str.charCodeAt(pos - 1) > 0xDB_FF
-      ) {
-        return false;
-      }
+    } else if (
+      pos === 0 ||
+      str.charCodeAt(pos - 1) < 0xD8_00 ||
+      str.charCodeAt(pos - 1) > 0xDB_FF
+    ) {
+      return false;
     }
   }
   return true;

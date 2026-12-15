@@ -209,7 +209,7 @@ function getColumnTypeInternal(column: {
         length: column.numeric_precision,
       };
 
-    case DataType.decimal:
+    case DataType.decimal: {
       const match = /^decimal\((\d+),(\d+)\)/.exec(column.column_type);
       if (!match) {
         throw new Error(
@@ -223,6 +223,7 @@ function getColumnTypeInternal(column: {
         digits: parseInt(match[1], 10),
         decimals: parseInt(match[2], 10),
       };
+    }
     case DataType.enum:
       return {
         kind: column.data_type,

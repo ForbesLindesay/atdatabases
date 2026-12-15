@@ -204,16 +204,18 @@ export default class PgDriver implements Driver<
         : typeof transactionOptions.retrySerializationFailures === 'number'
           ? transactionOptions.retrySerializationFailures
           : 0;
-    if (isSQLError(ex) && ex.code === SQLErrorCode.SERIALIZATION_FAILURE) {
-      if (retrySerializationFailuresCount > failureCount) {
-        await new Promise((resolve) =>
-          setTimeout(
-            resolve,
-            Math.max(10, Math.floor(Math.random() * 100 * failureCount)),
-          ),
-        );
-        return true;
-      }
+    if (
+      isSQLError(ex) &&
+      ex.code === SQLErrorCode.SERIALIZATION_FAILURE &&
+      retrySerializationFailuresCount > failureCount
+    ) {
+      await new Promise((resolve) =>
+        setTimeout(
+          resolve,
+          Math.max(10, Math.floor(Math.random() * 100 * failureCount)),
+        ),
+      );
+      return true;
     }
     return false;
   }

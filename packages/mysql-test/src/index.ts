@@ -81,10 +81,8 @@ export async function waitForConnection(
         });
         if (result?.[0]?.foo === 2) {
           break;
-        } else {
-          if (lastAttempt) {
-            throw new Error('Got unexpected result: ' + JSON.stringify(result));
-          }
+        } else if (lastAttempt) {
+          throw new Error('Got unexpected result: ' + JSON.stringify(result));
         }
       } catch (ex) {
         if (lastAttempt) {

@@ -88,7 +88,7 @@ function quoteString(str: string, quoteChar: string) {
 }
 
 // oxlint-disable-next-line no-control-regex
-const NON_ASCII = /[^\u0001-\u007f]/;
+const NON_ASCII = /[^\u0001-\u007F]/;
 function assertAscii(str: string, db: string, unicodeAvailable: boolean) {
   if (NON_ASCII.test(str)) {
     throw new Error(
@@ -102,7 +102,7 @@ function assertAscii(str: string, db: string, unicodeAvailable: boolean) {
 }
 
 // oxlint-disable-next-line no-control-regex
-const NON_UNICODE = /[^\u0001-\uffff]/;
+const NON_UNICODE = /[^\u0001-\uFFFF]/;
 function assertUnicode(str: string, db: string) {
   // U+0001 .. U+007F
   // U+0080 .. U+FFFF
