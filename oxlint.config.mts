@@ -88,10 +88,6 @@ const config: OxlintConfig = defineConfig({
         varsIgnorePattern: '^_',
       },
     ],
-
-    // Rules from the `correctness` category that currently have violations.
-    // TODO: fix the violations and re-enable these rules.
-    'no-control-regex': 'off',
   },
 });
 export default config;
