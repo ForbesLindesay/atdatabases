@@ -65,6 +65,7 @@ function normalizeOptions<
   return {
     getCache: (depth) => {
       const option = options[depth];
+      // oxlint-disable-next-line typescript/no-unnecessary-condition
       return option?.getCache
         ? (option.getCache() as CacheMapInput<
             any,
@@ -75,6 +76,7 @@ function normalizeOptions<
     getKeyMap: (depth) => {
       const option = options[depth];
       return (
+        // oxlint-disable-next-line typescript/no-unnecessary-condition
         option?.mapKey ??
         (identityFn as (key: TKeys[keyof TKeys]) => TMappedKeys[keyof TKeys])
       );

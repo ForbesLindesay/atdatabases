@@ -79,6 +79,7 @@ function getClassComment(cls: ClassDetails): string[] {
 }
 function getAttributeComment(attribute: Attribute): string[] {
   const commentLines = [];
+  // oxlint-disable-next-line typescript/no-unnecessary-condition
   if (attribute.comment?.trim()) {
     commentLines.push(...attribute.comment.trim().split('\n'));
   }

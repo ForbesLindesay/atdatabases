@@ -258,7 +258,8 @@ export default function createConnectionPool(
       (connectionConfigObject.connectionTimeoutMilliseconds ?? 10_000) *
         (Array.isArray(host)
           ? host.length
-          : host === undefined
+          : // oxlint-disable-next-line typescript/no-unnecessary-condition
+            host === undefined
             ? 1
             : parsedConnectionString.host.length || 1) *
         2,

@@ -1,12 +1,17 @@
 // Generates a standalone HTML page listing every oxlint rule (like
-// https://oxc.rs/docs/guide/usage/linter/rules) with an extra "Status" column:
+// https://oxc.rs/docs/guide/usage/linter/rules) with two extra columns:
 //
-//   Enabled - the rule is enabled by this project's oxlint config
-//   Passes  - the rule is not enabled, but enabling it would report no errors
-//   Fails in tests - the rule is not enabled, and enabling it would report
-//            errors, but only in test files (files with ".test." in the name)
-//   Fails   - the rule is not enabled, and enabling it would report errors
-//            outside of test files
+// "Enabled": whether this project's oxlint config enables the rule
+//
+//   Enabled  - the rule is enabled
+//   Disabled - the rule is not enabled
+//
+// "Lint result": what the rule reports. For enabled rules this is the current
+// lint; for disabled rules it's what the lint would report if it were enabled.
+//
+//   Passes         - no errors
+//   Fails in tests - errors, but only in test files (".test." in the name)
+//   Fails          - errors outside of test files
 //
 // Usage: node scripts/oxlint-rule-status.mjs [--out <file>] [lint paths...]
 //
@@ -21,9 +26,9 @@ import * as path from 'path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const RULES_PAGE_URL = 'https://oxc.rs/docs/guide/usage/linter/rules.html';
+const TEMP_CONFIG = path.join(ROOT, '.oxlintrc.rule-status.tmp.json');
 // Files whose errors count towards "Fails in tests" rather than "Fails"
 const isTestFile = (file) => path.basename(file).includes('.test.');
-const TEMP_CONFIG = path.join(ROOT, '.oxlintrc.rule-status.tmp.json');
 
 const args = process.argv.slice(2);
 let outFile = path.join(ROOT, 'oxlint-rule-status.html');
@@ -34,18 +39,13 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!lintPaths.length) lintPaths.push('packages/*/src');
 
-function oxlint(oxlintArgs) {
+function oxlintJson(oxlintArgs) {
   // Run through a shell so glob patterns like packages/*/src are expanded.
   const result = spawnSync(
     ['npx', '--no-install', 'oxlint', ...oxlintArgs].join(' '),
     {cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 1024 ** 3},
   );
   if (result.error) throw result.error;
-  return result;
-}
-
-function oxlintJson(oxlintArgs) {
-  const result = oxlint(oxlintArgs);
   try {
     return JSON.parse(result.stdout);
   } catch {
@@ -57,23 +57,22 @@ function oxlintJson(oxlintArgs) {
 
 // The name of a plugin as used in config files (e.g. jsx_a11y -> jsx-a11y)
 const pluginName = (scope) => scope.replaceAll('_', '-');
-// The key used for a rule in the config's `rules` object
-const ruleKey = (rule) =>
-  rule.scope === 'eslint'
-    ? rule.value
-    : `${pluginName(rule.scope)}/${rule.value}`;
-// Identifier used to match diagnostics (e.g. "jsx-a11y(alt-text)") to rules
-const ruleId = (scope, name) => `${scope.replaceAll('-', '_')}/${name}`;
-
-function isOn(setting) {
-  const severity = Array.isArray(setting) ? setting[0] : setting;
-  return (
-    severity !== undefined &&
-    severity !== 'allow' &&
-    severity !== 'off' &&
-    severity !== 0
-  );
+// The key used for a rule in the config's `rules` object, which also
+// identifies rules in diagnostics (e.g. "jsx-a11y(alt-text)") and on the
+// oxc website
+function ruleKey(scope, name) {
+  const plugin = pluginName(scope);
+  return plugin === 'eslint' ? name : `${plugin}/${name}`;
 }
+function diagnosticKey(diagnostic) {
+  const match = /^([\w-]+)\((.+)\)$/.exec(diagnostic.code ?? '');
+  return match ? ruleKey(match[1], match[2]) : null;
+}
+
+const isOn = (setting) =>
+  !['allow', 'off', 0, undefined].includes(
+    Array.isArray(setting) ? setting[0] : setting,
+  );
 
 async function fetchVersions() {
   const versions = new Map();
@@ -84,7 +83,7 @@ async function fetchVersions() {
     const rowPattern =
       /<a href="\/docs\/guide\/usage\/linter\/rules\/([^/"]+)\/([^/"]+?)(?:\.html)?"[\s\S]*?title="Added in ([^"]+)"/g;
     for (const [, scope, name, version] of html.matchAll(rowPattern)) {
-      versions.set(ruleId(scope, name), version);
+      versions.set(ruleKey(scope, name), version);
     }
   } catch (ex) {
     console.warn(
@@ -98,83 +97,78 @@ async function main() {
   const versionsPromise = fetchVersions();
 
   const rules = oxlintJson(['--rules', '--format=json']);
+  const keys = rules.map((r) => ruleKey(r.scope, r.value));
   // The resolved config has categories expanded into individual rules
   const config = oxlintJson(['--print-config']);
+  const enabled = new Set(keys.filter((key) => isOn(config.rules[key])));
 
-  const enabled = new Set(
-    rules
-      .filter((r) => isOn(config.rules[ruleKey(r)]))
-      .map((r) => ruleId(r.scope, r.value)),
-  );
+  // Diagnostics from either enabled or disabled rules
+  const lint = (wantEnabled, extraArgs = []) =>
+    oxlintJson([
+      ...extraArgs,
+      ...lintPaths,
+      '--format=json',
+    ]).diagnostics.filter((d) => {
+      const key = diagnosticKey(d);
+      return key !== null && enabled.has(key) === wantEnabled;
+    });
 
-  // Build a config that keeps everything as-is but turns on every rule that
-  // isn't currently enabled. Overrides are dropped because they only exist to
-  // turn rules off for some files.
+  // Errors from enabled rules come from a normal lint run, so they match what
+  // the lint command reports (including overrides for test files)
+  const diagnostics = lint(true);
+
+  // Errors from disabled rules come from a run with every rule turned on.
+  // Categories and overrides are dropped: every rule is listed explicitly, and
+  // overrides only exist to turn rules off for some files.
   const testConfig = {
     ...config,
     plugins: [...new Set(rules.map((r) => pluginName(r.scope)))],
     categories: {},
     overrides: [],
-    rules: {...config.rules},
+    rules: {
+      ...config.rules,
+      ...Object.fromEntries(
+        keys.filter((key) => !enabled.has(key)).map((key) => [key, 'deny']),
+      ),
+    },
   };
-  for (const rule of rules) {
-    if (!enabled.has(ruleId(rule.scope, rule.value))) {
-      testConfig.rules[ruleKey(rule)] = 'deny';
-    }
-  }
-
-  // Errors for each rule, as [fileIndex, line, column, message, help]
-  const errorsByRule = new Map();
-  const files = [];
-  const fileIndexes = new Map();
   fs.writeFileSync(TEMP_CONFIG, JSON.stringify(testConfig, null, 2));
   try {
-    const output = oxlintJson([
-      '-c',
-      path.basename(TEMP_CONFIG),
-      ...lintPaths,
-      '--format=json',
-    ]);
-    for (const diagnostic of output.diagnostics) {
-      const match = /^([\w-]+)\((.+)\)$/.exec(diagnostic.code ?? '');
-      if (!match) continue;
-      const id = ruleId(match[1], match[2]);
-      if (!fileIndexes.has(diagnostic.filename)) {
-        fileIndexes.set(diagnostic.filename, files.length);
-        files.push(diagnostic.filename);
-      }
-      const span = diagnostic.labels?.[0]?.span;
-      const list = errorsByRule.get(id) ?? [];
-      errorsByRule.set(id, list);
-      list.push([
-        fileIndexes.get(diagnostic.filename),
-        span?.line ?? 0,
-        span?.column ?? 0,
-        diagnostic.message,
-        diagnostic.help ?? '',
-      ]);
-    }
+    diagnostics.push(...lint(false, ['-c', path.basename(TEMP_CONFIG)]));
   } finally {
     fs.rmSync(TEMP_CONFIG, {force: true});
   }
 
-  const versions = await versionsPromise;
-  const unmatched = [...errorsByRule.keys()].filter(
-    (id) => !rules.some((r) => ruleId(r.scope, r.value) === id),
+  const files = [...new Set(diagnostics.map((d) => d.filename))].sort((a, b) =>
+    a.localeCompare(b),
   );
+  const fileIndexes = new Map(files.map((file, i) => [file, i]));
+  const errorsByRule = Map.groupBy(diagnostics, diagnosticKey);
+
+  const known = new Set(keys);
+  const unmatched = [...errorsByRule.keys()].filter((key) => !known.has(key));
   if (unmatched.length) {
     console.warn(
       `Diagnostics that did not match a known rule: ${unmatched.join(', ')}`,
     );
   }
 
-  const rows = rules.map((r) => {
-    const id = ruleId(r.scope, r.value);
-    const errorList = enabled.has(id) ? [] : (errorsByRule.get(id) ?? []);
-    errorList.sort(
-      (a, b) =>
-        files[a[0]].localeCompare(files[b[0]]) || a[1] - b[1] || a[2] - b[2],
-    );
+  const versions = await versionsPromise;
+  const rows = rules.map((r, i) => {
+    // Each error is [fileIndex, line, column, message, help]
+    const errorList = (errorsByRule.get(keys[i]) ?? [])
+      .map((d) => {
+        const span = d.labels?.[0]?.span;
+        return [
+          fileIndexes.get(d.filename),
+          span?.line ?? 0,
+          span?.column ?? 0,
+          d.message,
+          d.help ?? '',
+        ];
+      })
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const testErrors = errorList.filter((e) => isTestFile(files[e[0]])).length;
     return {
       name: r.value,
       scope: r.scope,
@@ -183,35 +177,36 @@ async function main() {
       fix: r.fix,
       default: r.default,
       url: r.docs_url,
-      version: versions.get(id) ?? '',
-      status: enabled.has(id)
-        ? 'enabled'
-        : !errorList.length
-          ? 'passes'
-          : errorList.every((e) => isTestFile(files[e[0]]))
-            ? 'fails-tests'
-            : 'fails',
+      version: versions.get(keys[i]) ?? '',
+      enabled: enabled.has(keys[i]),
+      result: !errorList.length
+        ? 'passes'
+        : testErrors === errorList.length
+          ? 'fails-tests'
+          : 'fails',
       errors: errorList.length,
-      testErrors: errorList.filter((e) => isTestFile(files[e[0]])).length,
-      // Turned off by the config's top-level rules (e.g. 'no-shadow': 'off'),
-      // as opposed to simply not being enabled by any category or rule
-      explicitlyOff:
-        ruleKey(r) in config.rules && !isOn(config.rules[ruleKey(r)]),
+      testErrors,
       errorList,
     };
   });
 
-  fs.writeFileSync(outFile, renderHtml(rows, files, lintPaths));
+  fs.writeFileSync(outFile, renderHtml(rows, files));
 
-  const count = (s) => rows.filter((r) => r.status === s).length;
+  const describe = (list) => {
+    const count = (result) => list.filter((r) => r.result === result).length;
+    return (
+      `${list.length} (${count('passes')} passing, ` +
+      `${count('fails-tests')} failing only in tests, ${count('fails')} failing)`
+    );
+  };
   console.log(
     `Wrote ${path.relative(process.cwd(), outFile)}: ${rows.length} rules, ` +
-      `${count('enabled')} enabled, ${count('passes')} passing, ` +
-      `${count('fails-tests')} failing only in tests, ${count('fails')} failing`,
+      `enabled ${describe(rows.filter((r) => r.enabled))}, ` +
+      `disabled ${describe(rows.filter((r) => !r.enabled))}`,
   );
 }
 
-function renderHtml(rows, files, lintPaths) {
+function renderHtml(rows, files) {
   const data = JSON.stringify({
     rows,
     files,
@@ -231,6 +226,7 @@ function renderHtml(rows, files, lintPaths) {
     --bg: #fff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de; --row: #f6f8fa;
     --accent: #0969da;
     --enabled-bg: #dafbe1; --enabled-fg: #1a7f37;
+    --disabled-bg: #eaeef2; --disabled-fg: #57606a;
     --passes-bg: #ddf4ff; --passes-fg: #0969da;
     --fails-tests-bg: #fff8c5; --fails-tests-fg: #9a6700;
     --fails-bg: #ffebe9; --fails-fg: #cf222e;
@@ -240,6 +236,7 @@ function renderHtml(rows, files, lintPaths) {
       --bg: #0d1117; --fg: #e6edf3; --muted: #8d96a0; --border: #30363d; --row: #161b22;
       --accent: #4493f8;
       --enabled-bg: #12361f; --enabled-fg: #3fb950;
+      --disabled-bg: #21262d; --disabled-fg: #8d96a0;
       --passes-bg: #0c2d4f; --passes-fg: #58a6ff;
       --fails-tests-bg: #3b2e05; --fails-tests-fg: #d29922;
       --fails-bg: #42161a; --fails-fg: #f85149;
@@ -253,7 +250,8 @@ function renderHtml(rows, files, lintPaths) {
   }
   h1 { font-size: 24px; margin: 0 0 4px; }
   .meta { color: var(--muted); margin: 0 0 16px; }
-  .summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .summary { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-bottom: 16px; }
+  .summary-group { display: flex; gap: 6px; flex-wrap: wrap; }
   .legend { color: var(--muted); margin: 0 0 16px; padding-left: 20px; }
   .filters {
     display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
@@ -268,8 +266,9 @@ function renderHtml(rows, files, lintPaths) {
   .shown { color: var(--muted); margin-bottom: 8px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
-  th { position: sticky; top: 0; background: var(--bg); cursor: pointer; user-select: none; white-space: nowrap; }
-  th:focus-visible { outline: 2px solid var(--accent); }
+  th { position: sticky; top: 0; background: var(--bg); white-space: nowrap; }
+  th button { all: unset; cursor: pointer; user-select: none; }
+  th button:focus-visible { outline: 2px solid var(--accent); }
   tbody tr:nth-child(even) { background: var(--row); }
   td.center { text-align: center; }
   a { color: var(--accent); text-decoration: none; }
@@ -279,10 +278,10 @@ function renderHtml(rows, files, lintPaths) {
     font-size: 12px; font-weight: 600; white-space: nowrap;
   }
   .badge.enabled { background: var(--enabled-bg); color: var(--enabled-fg); }
+  .badge.disabled { background: var(--disabled-bg); color: var(--disabled-fg); }
   .badge.passes { background: var(--passes-bg); color: var(--passes-fg); }
   .badge.fails-tests { background: var(--fails-tests-bg); color: var(--fails-tests-fg); }
   .badge.fails { background: var(--fails-bg); color: var(--fails-fg); }
-  .off-note { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .summary .badge { font-size: 13px; padding: 3px 10px; }
   button.badge { border: none; font-family: inherit; cursor: pointer; }
   button.badge:hover { text-decoration: underline; }
@@ -336,32 +335,36 @@ function renderHtml(rows, files, lintPaths) {
 <p class="meta" id="meta"></p>
 <div class="summary" id="summary"></div>
 <ul class="legend">
-  <li><span class="badge enabled">Enabled</span> This is currently enabled for this project.</li>
-  <li><span class="badge passes">Passes</span> This is not enabled, but would produce no errors if we enable it.</li>
-  <li><span class="badge fails-tests">Fails in tests</span> This is not enabled and would produce errors if we enable it, but only in <code>.test.</code> files (number of errors shown).</li>
-  <li><span class="badge fails">Fails</span> This is not enabled and would produce errors if we enable it, including in files that are not <code>.test.</code> files (number of errors shown).</li>
+  <li><span class="badge enabled">Enabled</span> / <span class="badge disabled">Disabled</span> Whether this project's oxlint config enables the rule.</li>
+  <li>The lint result is what the lint currently reports for an enabled rule, or what it would report if a disabled rule were enabled:</li>
+  <li><span class="badge passes">Passes</span> No errors.</li>
+  <li><span class="badge fails-tests">Fails in tests</span> Errors, but only in <code>.test.</code> files (number of errors shown).</li>
+  <li><span class="badge fails">Fails</span> Errors, including in files that are not <code>.test.</code> files (number of errors shown).</li>
   <li>Fixable: 🛠️ auto-fix, 💡 suggestion, ⚠️ dangerous, 🚧 fix possible but not implemented. 💭 marks a type-aware rule.</li>
-  <li><span class="off-note">off in config</span> marks rules that the oxlint config explicitly turns off.</li>
 </ul>
-<div class="filters">
+<form class="filters" id="filters">
   <label>Category <select id="category"><option value="all">All</option></select></label>
   <label>Source/Plugin <button type="button" id="scope-button" aria-haspopup="dialog"></button></label>
-  <label>Status
-    <select id="status">
+  <label>Enabled
+    <select id="enabled">
       <option value="all">All</option>
       <option value="enabled">Enabled</option>
+      <option value="disabled">Disabled</option>
+    </select>
+  </label>
+  <label>Lint result
+    <select id="result">
+      <option value="all">All</option>
       <option value="passes">Passes</option>
       <option value="fails-tests">Fails in tests</option>
       <option value="fails">Fails</option>
       <option value="any-fails">Fails or Fails in tests</option>
-      <option value="not-enabled">Not enabled (Passes or either Fails)</option>
     </select>
   </label>
   <label><input type="checkbox" id="typeAware" checked> Include type-aware rules</label>
-  <label><input type="checkbox" id="explicitlyOff" checked> Include rules turned off in config</label>
   <label><input type="checkbox" id="fixable"> Has fix available</label>
-  <button type="button" id="reset">Reset filters</button>
-</div>
+  <button type="reset">Reset filters</button>
+</form>
 <div class="shown" id="shown"></div>
 <table>
   <thead><tr id="head"></tr></thead>
@@ -396,84 +399,64 @@ function renderHtml(rows, files, lintPaths) {
 <script>
 const DATA = ${data};
 
-const FIX = {
-  none: ['', 'No fix available'],
-  pending: ['🚧', 'Fix implementation pending'],
-  fixable_fix: ['🛠️', 'Has automatic fix'],
-  conditional_fix: ['🛠️', 'Has conditional automatic fix'],
-  fixable_dangerous_fix: ['⚠️ 🛠️', 'Has dangerous automatic fix'],
-  conditional_dangerous_fix: ['⚠️ 🛠️', 'Has conditional dangerous fix'],
-  fixable_suggestion: ['💡', 'Has automatic suggestion'],
-  conditional_suggestion: ['💡', 'Has conditional suggestion'],
-  fixable_dangerous_suggestion: ['⚠️ 💡', 'Has dangerous suggestion'],
-  fixable_safe_fix_or_suggestion: ['🛠️ 💡', 'Has fix or suggestion'],
-  conditional_safe_fix_or_suggestion: ['🛠️ 💡', 'Has conditional fix or suggestion'],
-  fixable_dangerous_fix_or_suggestion: ['⚠️ 🛠️ 💡', 'Has dangerous fix or suggestion'],
-  conditional_dangerous_fix_or_suggestion: ['⚠️ 🛠️ 💡', 'Has conditional dangerous fix or suggestion'],
-};
-const fixInfo = (fix) => FIX[fix] ?? [fix, fix];
+// Icons and a description for each kind of fix, e.g. conditional_dangerous_fix
+function fixInfo(fix) {
+  if (fix === 'pending') return ['🚧', 'Fix implementation pending'];
+  const words = fix.split('_');
+  const icons = [['dangerous', '⚠️'], ['fix', '🛠️'], ['suggestion', '💡']]
+    .filter(([word]) => words.includes(word))
+    .map(([, icon]) => icon);
+  return [icons.join(' '), icons.length ? 'Has ' + words.join(' ').replace(/^fixable /, '') : 'No fix available'];
+}
 const hasFix = (fix) => fix !== 'none' && fix !== 'pending';
-const STATUS_LABEL = {enabled: 'Enabled', passes: 'Passes', 'fails-tests': 'Fails in tests', fails: 'Fails'};
-const STATUS_ORDER = {enabled: 0, passes: 1, 'fails-tests': 2, fails: 3};
-const isFailing = (status) => status === 'fails' || status === 'fails-tests';
-const matchesStatus = (rowStatus, filter) =>
-  filter === 'all' ||
-  (filter === 'not-enabled' ? rowStatus !== 'enabled' : filter === 'any-fails' ? isFailing(rowStatus) : rowStatus === filter);
+const RESULT_LABEL = {passes: 'Passes', 'fails-tests': 'Fails in tests', fails: 'Fails'};
+const RESULTS = Object.keys(RESULT_LABEL);
+const isFailing = (result) => result !== 'passes';
 const displayScope = (scope) => scope.replaceAll('_', '-');
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
-const compareVersions = (a, b) => {
-  if (!a || !b) return a ? -1 : b ? 1 : 0;
-  const pa = a.split('.').map(Number);
-  const pb = b.split('.').map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d) return d;
-  }
-  return 0;
-};
-
+// key is the name used for the column in the URL's sort parameter
 const COLUMNS = [
-  {label: 'Rule name', compare: (a, b) => a.name.localeCompare(b.name)},
-  {label: 'Source', compare: (a, b) => a.scope.localeCompare(b.scope)},
-  {label: 'Category', compare: (a, b) => a.category.localeCompare(b.category)},
-  {label: 'Default', compare: (a, b) => Number(b.default) - Number(a.default)},
-  {label: 'Fixable?', compare: (a, b) => Number(hasFix(b.fix)) - Number(hasFix(a.fix)) || a.fix.localeCompare(b.fix)},
-  {label: 'Version', compare: (a, b) => compareVersions(a.version, b.version)},
-  {label: 'Status', compare: (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.errors - b.errors},
+  {key: 'name', label: 'Rule name', compare: (a, b) => a.name.localeCompare(b.name)},
+  {key: 'source', label: 'Source', compare: (a, b) => a.scope.localeCompare(b.scope)},
+  {key: 'category', label: 'Category', compare: (a, b) => a.category.localeCompare(b.category)},
+  {key: 'default', label: 'Default', compare: (a, b) => Number(b.default) - Number(a.default)},
+  {key: 'fixable', label: 'Fixable?', compare: (a, b) => Number(hasFix(b.fix)) - Number(hasFix(a.fix)) || a.fix.localeCompare(b.fix)},
+  // Rules with no known version go last
+  {key: 'version', label: 'Version', compare: (a, b) =>
+    !a.version || !b.version
+      ? Number(!a.version) - Number(!b.version)
+      : a.version.localeCompare(b.version, 'en', {numeric: true})},
+  {key: 'enabled', label: 'Enabled', compare: (a, b) => Number(b.enabled) - Number(a.enabled)},
+  {key: 'result', label: 'Lint result', compare: (a, b) => RESULTS.indexOf(a.result) - RESULTS.indexOf(b.result) || a.errors - b.errors},
 ];
 
 const $ = (id) => document.getElementById(id);
 const sort = {column: 0, dir: 1};
-const SORT_KEYS = ['name', 'source', 'category', 'default', 'fixable', 'version', 'status'];
-
-// Filters (and sort order) are kept in the URL fragment, e.g.
-// #status=fails&scope=typescript,unicorn&fixable=1&sort=-status, so that
-// refreshing or sharing the link restores them. Only non-default values are
-// written.
-const DEFAULTS = {category: 'all', status: 'all', typeAware: true, explicitlyOff: true, fixable: false};
-const CHECKBOXES = ['typeAware', 'explicitlyOff', 'fixable'];
+// The filter controls; each one's default is its initial state in the HTML
+const CONTROLS = [...$('filters').querySelectorAll('select, input')];
+const isDefault = (c) => (c.type === 'checkbox' ? c.checked === c.defaultChecked : c.selectedIndex === 0);
 const ALL_SCOPES = [...new Set(DATA.rows.map((r) => r.scope))].sort();
 // Plugins with at least one rule enabled in this project's config
-const PROJECT_SCOPES = ALL_SCOPES.filter((scope) =>
-  DATA.rows.some((r) => r.scope === scope && r.status === 'enabled'),
-);
+const PROJECT_SCOPES = ALL_SCOPES.filter((scope) => DATA.rows.some((r) => r.scope === scope && r.enabled));
 // Selected plugins; empty means all plugins are shown
 const selectedScopes = new Set();
 
+// Filters (and sort order) are kept in the URL fragment, e.g.
+// #enabled=disabled&result=fails&scope=typescript,unicorn&sort=-result, so that
+// refreshing or sharing the link restores them. Only non-default values are
+// written.
 function writeHash() {
   const params = new URLSearchParams();
-  for (const id of ['category', 'status']) {
-    if ($(id).value !== DEFAULTS[id]) params.set(id, $(id).value);
+  for (const c of CONTROLS) {
+    if (!isDefault(c)) params.set(c.id, c.type === 'checkbox' ? (c.checked ? '1' : '0') : c.value);
   }
   if (selectedScopes.size) {
     params.set('scope', ALL_SCOPES.filter((s) => selectedScopes.has(s)).join(','));
   }
-  for (const id of CHECKBOXES) {
-    if ($(id).checked !== DEFAULTS[id]) params.set(id, $(id).checked ? '1' : '0');
-  }
   if (sort.column !== 0 || sort.dir !== 1) {
-    params.set('sort', (sort.dir === 1 ? '' : '-') + SORT_KEYS[sort.column]);
+    params.set('sort', (sort.dir === 1 ? '' : '-') + COLUMNS[sort.column].key);
   }
   // Commas don't need escaping in a fragment, and are easier to read as-is
   const hash = params.size ? '#' + String(params).replaceAll('%2C', ',') : '';
@@ -484,22 +467,20 @@ function writeHash() {
 
 function readHash() {
   const params = new URLSearchParams(location.hash.slice(1));
-  for (const id of ['category', 'status']) {
-    const value = params.get(id);
-    const valid = [...$(id).options].some((o) => o.value === value);
-    $(id).value = valid ? value : DEFAULTS[id];
+  for (const c of CONTROLS) {
+    const value = params.get(c.id);
+    if (c.type === 'checkbox') c.checked = value === null ? c.defaultChecked : value === '1';
+    else c.value = [...c.options].some((o) => o.value === value) ? value : c.options[0].value;
   }
-  selectedScopes.clear();
-  for (const scope of (params.get('scope') ?? '').split(',')) {
-    if (ALL_SCOPES.includes(scope)) selectedScopes.add(scope);
-  }
-  for (const id of CHECKBOXES) {
-    const value = params.get(id);
-    $(id).checked = value === null ? DEFAULTS[id] : value === '1';
-  }
+  setScopes((params.get('scope') ?? '').split(',').filter((s) => ALL_SCOPES.includes(s)));
   const sortParam = params.get('sort') ?? '';
-  const column = SORT_KEYS.indexOf(sortParam.replace(/^-/, ''));
+  const column = COLUMNS.findIndex((col) => col.key === sortParam.replace(/^-/, ''));
   Object.assign(sort, column === -1 ? {column: 0, dir: 1} : {column, dir: sortParam.startsWith('-') ? -1 : 1});
+}
+
+function setScopes(scopes) {
+  selectedScopes.clear();
+  for (const scope of scopes) selectedScopes.add(scope);
 }
 
 function el(tag, props = {}, ...children) {
@@ -514,11 +495,14 @@ for (const category of [...new Set(DATA.rows.map((r) => r.category))].sort()) {
 }
 $('plugin-list').append(
   ...ALL_SCOPES.map((scope) => {
-    const checkbox = el('input', {type: 'checkbox', value: scope});
-    checkbox.addEventListener('change', () => {
-      if (checkbox.checked) selectedScopes.add(scope);
-      else selectedScopes.delete(scope);
-      render();
+    const checkbox = el('input', {
+      type: 'checkbox',
+      value: scope,
+      onchange: () => {
+        if (checkbox.checked) selectedScopes.add(scope);
+        else selectedScopes.delete(scope);
+        render();
+      },
     });
     const count = DATA.rows.filter((r) => r.scope === scope).length;
     return el('label', {}, checkbox, displayScope(scope), el('span', {className: 'count', textContent: count + ' rules'}));
@@ -527,80 +511,80 @@ $('plugin-list').append(
 
 $('meta').textContent =
   'Generated ' + new Date(DATA.generatedAt).toLocaleString() +
-  ' by linting ' + DATA.lintPaths.join(' ') + ' with every rule that is not enabled turned on.';
-for (const status of ['enabled', 'passes', 'fails-tests', 'fails']) {
-  const n = DATA.rows.filter((r) => r.status === status).length;
-  $('summary').append(el('span', {className: 'badge ' + status, textContent: STATUS_LABEL[status] + ': ' + n}));
-}
-
-function renderHead() {
-  $('head').replaceChildren(
-    ...COLUMNS.map((col, i) => {
-      const th = el('th', {tabIndex: 0, textContent: col.label + ' '});
-      if (sort.column === i) th.append(sort.dir === 1 ? '▲' : '▼');
-      const activate = () => {
-        if (sort.column === i) sort.dir = -sort.dir;
-        else Object.assign(sort, {column: i, dir: 1});
-        render();
-      };
-      th.addEventListener('click', activate);
-      th.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          activate();
-        }
-      });
-      return th;
-    }),
+  ' by linting ' + DATA.lintPaths.join(' ') + ', once with the project config and once with every rule that is not enabled turned on.';
+for (const [enabled, label] of [[true, 'Enabled'], [false, 'Disabled']]) {
+  const rows = DATA.rows.filter((r) => r.enabled === enabled);
+  $('summary').append(
+    el('div', {className: 'summary-group'},
+      el('span', {className: 'badge ' + label.toLowerCase(), textContent: label + ': ' + rows.length}),
+      ...RESULTS.map((result) =>
+        el('span', {
+          className: 'badge ' + result,
+          textContent: RESULT_LABEL[result] + ': ' + rows.filter((r) => r.result === result).length,
+        }),
+      ),
+    ),
   );
 }
 
 function render() {
   const category = $('category').value;
-  const status = $('status').value;
+  const enabled = $('enabled').value;
+  const result = $('result').value;
   const typeAware = $('typeAware').checked;
-  const explicitlyOff = $('explicitlyOff').checked;
   const fixable = $('fixable').checked;
 
   const rows = DATA.rows
     .filter((r) =>
       (category === 'all' || r.category === category) &&
       (!selectedScopes.size || selectedScopes.has(r.scope)) &&
-      matchesStatus(r.status, status) &&
+      (enabled === 'all' || r.enabled === (enabled === 'enabled')) &&
+      (result === 'all' || (result === 'any-fails' ? isFailing(r.result) : r.result === result)) &&
       (typeAware || !r.typeAware) &&
-      (explicitlyOff || !r.explicitlyOff) &&
       (!fixable || hasFix(r.fix)),
     )
     .sort((a, b) => sort.dir * COLUMNS[sort.column].compare(a, b) || a.name.localeCompare(b.name));
 
   writeHash();
   renderScopeFilter();
-  renderHead();
+  $('head').replaceChildren(
+    ...COLUMNS.map((col, i) =>
+      el('th', {},
+        el('button', {
+          type: 'button',
+          textContent: col.label + (sort.column === i ? (sort.dir === 1 ? ' ▲' : ' ▼') : ''),
+          onclick: () => {
+            Object.assign(sort, {column: i, dir: sort.column === i ? -sort.dir : 1});
+            render();
+          },
+        }),
+      ),
+    ),
+  );
   $('shown').textContent = 'Showing ' + rows.length + ' of ' + DATA.rows.length + ' rules';
   $('body').replaceChildren(
     ...rows.map((r) => {
       const [fixIcon, fixTitle] = fixInfo(r.fix);
-      const nameCell = el('td', {}, el('a', {href: r.url, textContent: r.name, target: '_blank', rel: 'noopener'}));
-      if (r.typeAware) nameCell.append(el('span', {title: 'Type-aware rule', textContent: ' 💭'}));
-      const statusText = STATUS_LABEL[r.status] + (isFailing(r.status) ? ' (' + r.errors + ')' : '');
       return el('tr', {},
-        nameCell,
+        el('td', {},
+          el('a', {href: r.url, textContent: r.name, target: '_blank', rel: 'noopener'}),
+          r.typeAware ? el('span', {title: 'Type-aware rule', textContent: ' 💭'}) : ''),
         el('td', {textContent: displayScope(r.scope)}),
         el('td', {textContent: r.category}),
         el('td', {className: 'center', title: r.default ? 'Default enabled' : '', textContent: r.default ? '✅' : ''}),
         el('td', {className: 'center', title: fixTitle, textContent: fixIcon}),
         el('td', {textContent: r.version ? 'v' + r.version : ''}),
-        el('td', {}, isFailing(r.status)
-          ? withClick(el('button', {
+        el('td', {},
+          el('span', {className: 'badge ' + (r.enabled ? 'enabled' : 'disabled'), textContent: r.enabled ? 'Enabled' : 'Disabled'})),
+        el('td', {}, isFailing(r.result)
+          ? el('button', {
               type: 'button',
-              className: 'badge ' + r.status,
-              textContent: statusText,
-              title: 'Show the ' + r.errors + ' error(s) this rule would report',
-            }), () => showErrors(r))
-          : el('span', {className: 'badge ' + r.status, textContent: statusText}),
-          r.explicitlyOff
-            ? el('span', {className: 'off-note', title: 'Explicitly turned off in the oxlint config', textContent: ' off in config'})
-            : ''),
+              className: 'badge ' + r.result,
+              textContent: RESULT_LABEL[r.result] + ' (' + r.errors + ')',
+              title: 'Show the ' + r.errors + ' error(s) this rule ' + (r.enabled ? 'reports' : 'would report'),
+              onclick: () => showErrors(r),
+            })
+          : el('span', {className: 'badge passes', textContent: RESULT_LABEL.passes})),
       );
     }),
   );
@@ -616,35 +600,26 @@ function renderScopeFilter() {
   }
 }
 
-$('scope-button').addEventListener('click', () => $('plugins').showModal());
-$('plugins-clear').addEventListener('click', () => {
-  selectedScopes.clear();
+$('scope-button').onclick = () => $('plugins').showModal();
+$('plugins-clear').onclick = () => {
+  setScopes([]);
   render();
-});
-$('plugins-project').addEventListener('click', () => {
-  selectedScopes.clear();
-  for (const scope of PROJECT_SCOPES) selectedScopes.add(scope);
+};
+$('plugins-project').onclick = () => {
+  setScopes(PROJECT_SCOPES);
   render();
-});
-
-for (const id of ['category', 'status', ...CHECKBOXES]) {
-  $(id).addEventListener('change', render);
-}
-$('reset').addEventListener('click', () => {
-  selectedScopes.clear();
-  for (const id of ['category', 'status']) $(id).value = DEFAULTS[id];
-  for (const id of CHECKBOXES) $(id).checked = DEFAULTS[id];
-  render();
-});
-window.addEventListener('hashchange', () => {
+};
+$('filters').onchange = render;
+// The reset event fires before the form's controls are reset
+$('filters').onreset = () =>
+  setTimeout(() => {
+    setScopes([]);
+    render();
+  });
+window.onhashchange = () => {
   readHash();
   render();
-});
-
-function withClick(node, handler) {
-  node.addEventListener('click', handler);
-  return node;
-}
+};
 
 // Link that opens the file at the error location in VS Code
 const editorUrl = (file, line, column) =>
@@ -654,36 +629,26 @@ function showErrors(rule) {
   $('errors-title').replaceChildren(
     el('a', {href: rule.url, target: '_blank', rel: 'noopener', textContent: displayScope(rule.scope) + '/' + rule.name}),
   );
-  const byFile = new Map();
-  for (const error of rule.errorList) {
-    const list = byFile.get(error[0]) ?? [];
-    byFile.set(error[0], list);
-    list.push(error);
-  }
+  const byFile = Map.groupBy(rule.errorList, ([fileIndex]) => fileIndex);
   $('errors-subtitle').textContent =
-    rule.errors + ' error' + (rule.errors === 1 ? '' : 's') + ' in ' +
-    byFile.size + ' file' + (byFile.size === 1 ? '' : 's') + ' if this rule were enabled' +
+    plural(rule.errors, 'error') + ' in ' + plural(byFile.size, 'file') +
+    (rule.enabled ? ' currently reported by the lint' : ' if this rule were enabled') +
     (rule.testErrors === rule.errors
       ? ', all in test files'
       : rule.testErrors
         ? ' (' + rule.testErrors + ' in test files)'
         : ', none in test files');
   const renderFile = ([fileIndex, errors]) => {
-      const file = DATA.files[fileIndex];
-      return el('section', {className: 'file'},
-        el('h3', {},
-          file + ' ',
-          el('span', {className: 'count', textContent: '(' + errors.length + ')'}),
-        ),
-        el('ul', {}, ...errors.map(([, line, column, message, help]) => {
-          const item = el('li', {},
-            el('a', {className: 'loc', href: editorUrl(file, line, column), title: 'Open in VS Code', textContent: line + ':' + column}),
-            message,
-          );
-          if (help) item.append(el('div', {className: 'help', textContent: help}));
-          return item;
-        })),
-      );
+    const file = DATA.files[fileIndex];
+    return el('section', {className: 'file'},
+      el('h3', {}, file + ' ', el('span', {className: 'count', textContent: '(' + errors.length + ')'})),
+      el('ul', {}, ...errors.map(([, line, column, message, help]) =>
+        el('li', {},
+          el('a', {className: 'loc', href: editorUrl(file, line, column), title: 'Open in VS Code', textContent: line + ':' + column}),
+          message,
+          help ? el('div', {className: 'help', textContent: help}) : ''),
+      )),
+    );
   };
   // Errors in other code come first, then errors in test files
   const isTest = ([fileIndex]) => DATA.files[fileIndex].split('/').pop().includes('.test.');
@@ -697,7 +662,7 @@ function showErrors(rule) {
       return [
         el('h2', {className: 'error-section'},
           title + ' ',
-          el('span', {className: 'count', textContent: '(' + count + ' error' + (count === 1 ? '' : 's') + ' in ' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')'}),
+          el('span', {className: 'count', textContent: '(' + plural(count, 'error') + ' in ' + plural(files.length, 'file') + ')'}),
         ),
         ...files.map(renderFile),
       ];
@@ -707,18 +672,12 @@ function showErrors(rule) {
   $('errors').showModal();
 }
 
+// Close dialogs with their close buttons, or by clicking the backdrop (which
+// targets the dialog itself, since its contents fill it)
 for (const dialog of document.querySelectorAll('dialog')) {
-  for (const button of dialog.querySelectorAll('button.close')) {
-    button.addEventListener('click', () => dialog.close());
-  }
-  // Close when clicking the backdrop (outside the dialog's box)
-  dialog.addEventListener('click', (e) => {
-    if (e.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
-    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) {
-      dialog.close();
-    }
-  });
+  dialog.onclick = (e) => {
+    if (e.target === dialog || e.target.closest('.close')) dialog.close();
+  };
 }
 
 readHash();

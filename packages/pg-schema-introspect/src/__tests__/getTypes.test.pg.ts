@@ -200,6 +200,7 @@ test('get built in types', async () => {
     const category = Object.keys(TypeCategory).find(
       (c) => (TypeCategory as any)[c] === ty.category,
     )!;
+    // oxlint-disable-next-line typescript/no-unnecessary-condition
     result[category] = [...(result[category] || []), ty];
     return result;
   }, {});

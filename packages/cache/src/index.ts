@@ -459,13 +459,11 @@ export default function createCacheRealm(
       const now = getTime();
 
       if (!item) {
-        if (onGet) {
-          onGet({name: this.name, key: k, isCacheHit: false});
-        }
+        if (onGet) onGet({name: this.name, key: k, isCacheHit: false});
         return undefined;
       }
 
-      if (item?.expiry != null && item.expiry <= now) {
+      if (item.expiry != null && item.expiry <= now) {
         removeItemFromEvictionQueue(item);
         this._items.delete(k);
         usedSize -= item.size;
@@ -481,9 +479,7 @@ export default function createCacheRealm(
         addItemToBackOfEvictionQueue(item);
       }
 
-      if (onGet) {
-        onGet({name: this.name, key: k, isCacheHit: true});
-      }
+      if (onGet) onGet({name: this.name, key: k, isCacheHit: true});
       item.lastAccessed = now;
       return item.value;
     }

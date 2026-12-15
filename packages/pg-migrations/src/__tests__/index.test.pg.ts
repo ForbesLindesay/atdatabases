@@ -13,8 +13,10 @@ const env = {...process.env, FORCE_COLOR: 'false'};
 function output(proc: ReturnType<typeof spawnSync>) {
   return [
     `stdout:`,
+    // oxlint-disable-next-line typescript/no-unnecessary-condition
     proc.stdout?.toString('utf8').replaceAll(/^/gm, '  '),
     `stderr:`,
+    // oxlint-disable-next-line typescript/no-unnecessary-condition
     proc.stderr?.toString('utf8').replaceAll(/^/gm, '  '),
   ].join('\n');
 }

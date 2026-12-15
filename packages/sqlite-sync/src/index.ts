@@ -126,6 +126,7 @@ function* runQueryStream(
   const {text, values} = query.format(sqliteFormat);
   const stm = database.prepare(text);
   const rows = stm.iterate(...values);
+  // oxlint-disable-next-line typescript/no-unnecessary-condition
   for (const row of rows || []) {
     yield row;
   }

@@ -45,7 +45,10 @@ const config: OxlintConfig = defineConfig({
 
     // Nursery
     'no-undef': 'off', // checked by TypeScript anyway
-    'no-unnecessary-condition': 'off', // TODO: turn this rule on
+    'no-unnecessary-condition': [
+      'error',
+      {allowConstantLoopConditions: 'only-allowed-literals'},
+    ],
 
     // Perf
     'no-await-in-loop': 'off', // TODO: turn this rule on

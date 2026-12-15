@@ -1295,6 +1295,7 @@ function getTable<TRecord, TInsertParameters>(
       let bulkOperationsBase = bulkOperationOptionsCache.get(queryable.sql);
       if (tableSchema && !bulkOperationsBase) {
         bulkOperationsBase =
+          // oxlint-disable-next-line typescript/no-unnecessary-condition
           tableSchema &&
           getBulkOperationOptionsBase<
             keyof TRecord | keyof TInsertParameters,
@@ -1489,6 +1490,7 @@ function getTableSerializeValue(
       .filter((c) => c.typeId === 199 || c.typeId === 3_807)
       .map((c) => c.name),
   );
+  // oxlint-disable-next-line typescript/no-unnecessary-condition
   return tableSchema
     ? (columnName, value) => {
         if (jsonColumns.has(columnName)) {

@@ -12,6 +12,7 @@ const seconds = <TName extends string>(keys: string[], name: TName) => {
     }
     try {
       const value = ms(str);
+      // oxlint-disable-next-line typescript/no-unnecessary-condition
       if (value !== undefined) {
         return {valid: true, value: Math.round(value / 1_000)};
       }
