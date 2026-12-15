@@ -336,7 +336,7 @@ function getDateTimeParser(
           throw new Error('Expected yyyy-mm-dd HH:MM:SS');
         }
         let ms = match[7]
-          ? parseInt(match[7].length > 3 ? match[7].substr(0, 3) : match[7], 10)
+          ? parseInt(match[7].length > 3 ? match[7].slice(0, 3) : match[7], 10)
           : 0;
         if (match[7]?.length === 2) {
           ms = ms * 10;

@@ -264,7 +264,7 @@ function formatStandard(
         .map((l) => /^\s*/.exec(l)![0].length),
     );
     if (min) {
-      text = lines.map((line) => line.substr(min)).join('\n');
+      text = lines.map((line) => line.slice(min)).join('\n');
     }
   }
   return {text: text.trim(), values};

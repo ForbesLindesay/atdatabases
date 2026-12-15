@@ -54,6 +54,7 @@ const config: OxlintConfig = defineConfig({
     'no-empty': 'error',
     'no-eval': 'error',
     'typescript/no-floating-promises': 'error',
+    'typescript/no-deprecated': 'error',
     'typescript/unbound-method': 'error',
     'typescript/no-for-in-array': 'error',
     'no-template-curly-in-string': 'error',

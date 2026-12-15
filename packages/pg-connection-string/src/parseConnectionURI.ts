@@ -21,9 +21,9 @@ export default function parseConnectionURI(
 ): Configuration {
   const config = new ConfigurationBuilder(options);
   let str = originalString.startsWith('postgresql://')
-    ? originalString.substr('postgresql://'.length)
+    ? originalString.slice('postgresql://'.length)
     : originalString.startsWith('postgres://')
-      ? originalString.substr('postgres://'.length)
+      ? originalString.slice('postgres://'.length)
       : fail(
           `Expected the connection string to start with "postgresql://" or "postgres://"`,
         );
@@ -36,7 +36,7 @@ export default function parseConnectionURI(
   while (str !== afterParsingHost) {
     str = afterParsingHost;
     if (str[0] === ',') {
-      str = str.substr(1);
+      str = str.slice(1);
       // parsing multiple hosts
       afterParsingHost = parsePort(config, parseHost(config, str));
     }
@@ -65,7 +65,7 @@ function parseAuth(config: ConfigurationBuilder, str: string) {
     if (char === '@') {
       config.set('user', decodeURIComponent(user));
       if (inPassword) config.set('password', decodeURIComponent(pass));
-      return str.substr(`${user}${inPassword ? `:${pass}` : ''}@`.length);
+      return str.slice(`${user}${inPassword ? `:${pass}` : ''}@`.length);
     }
     if (!inPassword && char === ':') {
       inPassword = true;
@@ -94,7 +94,7 @@ function parseHost(config: ConfigurationBuilder, str: string) {
   if (netloc) {
     config.set('host', decodeURIComponent(netloc));
   }
-  return str.substr(netloc.length);
+  return str.slice(netloc.length);
 }
 
 // [:port]
@@ -115,7 +115,7 @@ function parsePort(config: ConfigurationBuilder, str: string) {
     }
   }
   config.set('port', decodeURIComponent(port));
-  return str.substr(port.length + 1);
+  return str.slice(port.length + 1);
 }
 
 // [/dbname]
@@ -136,7 +136,7 @@ function parseDbName(config: ConfigurationBuilder, str: string) {
     }
   }
   config.set('dbname', decodeURIComponent(dbname));
-  return str.substr(dbname.length + 1);
+  return str.slice(dbname.length + 1);
 }
 
 // [?param1=value1&...]

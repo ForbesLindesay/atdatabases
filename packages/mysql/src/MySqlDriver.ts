@@ -276,14 +276,14 @@ function parseMySqlError(ex: unknown, queryText: string) {
     if (match) {
       const index = queryText.indexOf(match[1]);
       if (index === queryText.lastIndexOf(match[1])) {
-        const linesUptoStart = queryText.substr(0, index).split('\n');
+        const linesUptoStart = queryText.slice(0, index).split('\n');
         const line = linesUptoStart.length;
         const start = {
           line,
           column: linesUptoStart[linesUptoStart.length - 1].length,
         };
         const linesUptoEnd = queryText
-          .substr(0, index + match[1].length)
+          .slice(0, index + match[1].length)
           .split('\n');
         const end = {
           line: linesUptoEnd.length,

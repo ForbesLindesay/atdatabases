@@ -271,6 +271,7 @@ export default function createConnectionPool(
     keepAliveInitialDelayMilliseconds = 0,
     maxUses = Infinity,
     bigIntMode = null,
+    // oxlint-disable-next-line typescript/no-deprecated
     bigIntAsString = false,
     schema,
     types: typeOverrides,
