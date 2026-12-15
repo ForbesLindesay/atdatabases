@@ -5,6 +5,7 @@ import PgDriver from './PgDriver';
 import definePrecondition from './definePrecondition';
 import TypeOverrides from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
+
 const {Client} = pg;
 type SSLConfig = null | {
   allowFallback: boolean;

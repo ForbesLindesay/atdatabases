@@ -103,6 +103,15 @@ const config: OxlintConfig = defineConfig({
     'catch-error-name': 'off',
     'typescript/consistent-indexed-object-style': 'off', // TODO'
     'typescript/consistent-type-definitions': 'error',
+    'typescript/consistent-type-imports': 'off', // TODO?
+    'import/consistent-type-specifier-style': 'off',
+    curly: 'off',
+    'import/newline-after-import': 'error',
+    'unicorn/no-await-expression-member': 'off',
+    'no-implicit-coercion': 'error',
+    'typescript/no-inferrable-types': 'off',
+    'no-nested-ternary': 'off',
+    'unicorn/no-null': 'off',
     'typescript/adjacent-overload-signatures': 'error',
     'prefer-arrow-callback': [
       'error',

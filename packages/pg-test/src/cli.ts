@@ -1,6 +1,7 @@
 #! /usr/bin/env node
 
 import * as commands from './commands';
+
 const command = process.argv[2];
 const args = process.argv.slice(3);
 

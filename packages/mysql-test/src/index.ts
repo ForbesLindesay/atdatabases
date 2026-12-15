@@ -7,7 +7,7 @@ import {getMySqlConfigSync} from '@databases/mysql-config';
 import {createConnection} from 'mysql2';
 
 const config = getMySqlConfigSync();
-const DEFAULT_MYSQL_DEBUG = !!process.env.MYSQL_TEST_DEBUG || config.test.debug;
+const DEFAULT_MYSQL_DEBUG = Boolean(process.env.MYSQL_TEST_DEBUG) || config.test.debug;
 const DEFAULT_IMAGE = process.env.MYSQL_TEST_IMAGE || config.test.image;
 const DEFAULT_CONTAINER_NAME =
   process.env.MYSQL_TEST_CONTAINER_NAME || config.test.containerName;

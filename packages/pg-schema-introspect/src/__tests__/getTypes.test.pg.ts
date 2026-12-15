@@ -3,6 +3,7 @@ import getTypes from '../getTypes';
 import TypeCategory from '../enums/TypeCategory';
 import {readFileSync, writeFileSync} from 'fs';
 import TypeKind from '../enums/TypeKind';
+
 const prettier = require('prettier');
 
 vi.setConfig({testTimeout: 30_000});
