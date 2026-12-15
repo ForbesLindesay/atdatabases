@@ -295,6 +295,9 @@ function parseValuesList(input: string): string[] {
         rest = rest.substring(1);
         state = 'default';
         break;
+      default:
+        state satisfies never;
+        throw new Error(`Invalid values list: "${input}"`);
     }
   }
   throw new Error(`Invalid values list: "${input}"`);

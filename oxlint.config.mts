@@ -85,13 +85,25 @@ const config: OxlintConfig = defineConfig({
 
     // Restriction
     'promise/catch-or-return': 'off', // TODO
+    'class-methods-use-this': 'off', // TODO
+    complexity: 'off',
+    'default-case': 'error',
+    'typescript/explicit-function-return-type': 'off',
+    'typescript/explicit-member-accessibility': 'off', // TODO
+    'typescript/explicit-module-boundary-types': 'off',
+    'unicorn/no-array-for-each': 'off',
+    'unicorn/no-array-reduce': 'off',
+    'oxc/no-async-await': 'off',
     'no-bitwise': 'error',
+    'import/no-commonjs': 'error',
     'no-console': [
       'error',
       {
         allow: ['warn', 'error', 'info', 'debug', 'trace'],
       },
     ],
+    'import/no-cycle': 'off', // TODO
+    'import/no-default-export': 'off',
     'no-empty': 'error',
     'typescript/no-namespace': 'error',
     'no-param-reassign': 'error',
@@ -182,6 +194,9 @@ const config: OxlintConfig = defineConfig({
         // Perf
         'no-accumulating-spread': 'off',
         'no-await-in-loop': 'off',
+
+        // Restriction
+        'import/no-commonjs': 'off',
 
         // Style
         'node/global-require': 'off',

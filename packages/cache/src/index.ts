@@ -590,6 +590,8 @@ export default function createCacheRealm(
         case 'DELETE_PREFIX':
           cache._deletePrefix(e.prefix);
           break;
+        default:
+          e satisfies never;
       }
     }
   }

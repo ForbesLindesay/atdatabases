@@ -63,6 +63,10 @@ function setRecordState<T>(
     case PoolRecordState.Disposed:
       record.connection = undefined;
       break;
+    case PoolRecordState.Idle:
+      break;
+    default:
+      state satisfies never;
   }
   return record;
 }

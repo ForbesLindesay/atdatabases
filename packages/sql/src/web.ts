@@ -253,6 +253,9 @@ function formatStandard(
           .join('.');
         break;
       }
+
+      default:
+        item satisfies never;
     }
   }
 

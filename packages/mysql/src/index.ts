@@ -200,8 +200,9 @@ export default function createConnectionPool(
             return dateTimeParser(field);
           case 'TIMESTAMP':
             return timeStampParser(field);
+          default:
+            return next();
         }
-        return next();
       },
     },
     {
