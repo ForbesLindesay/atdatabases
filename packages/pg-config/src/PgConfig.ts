@@ -16,8 +16,8 @@ function withDefault<TValue, TDefault = TValue>(
 }
 
 function integer({
-  min = -Math.pow(2, 31),
-  max = Math.pow(2, 32),
+  min = -(2 ** 31),
+  max = 2 ** 32,
 }: {
   min?: number;
   max?: number;

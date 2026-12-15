@@ -345,10 +345,10 @@ function getDateTimeParser(
           ? parseInt(match[7].length > 3 ? match[7].slice(0, 3) : match[7], 10)
           : 0;
         if (match[7]?.length === 2) {
-          ms = ms * 10;
+          ms *= 10;
         }
         if (match[7]?.length === 1) {
-          ms = ms * 100;
+          ms *= 100;
         }
         if (timeZone === 'utc') {
           return new Date(

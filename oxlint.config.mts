@@ -126,6 +126,7 @@ const config: OxlintConfig = defineConfig({
     'unicorn/number-literal-case': 'error',
     'unicorn/numeric-separators-style': ['error', {number: {minimumDigits: 4}}],
     'object-shorthand': 'error',
+    'operator-assignment': 'error',
     'one-var': ['error', 'never'],
     'prefer-arrow-callback': [
       'error',
@@ -134,8 +135,12 @@ const config: OxlintConfig = defineConfig({
       },
     ],
     'prefer-const': 'error',
+    'prefer-destructuring': 'off',
+    'prefer-exponentiation-operator': 'error',
+    'unicorn/prefer-export-from': 'off', // TODO?
     'typescript/prefer-for-of': 'error',
     'typescript/prefer-function-type': 'error',
+    'unicorn/prefer-includes': 'error',
     'typescript/prefer-readonly': 'error',
     'typescript/unified-signatures': 'error',
   },
