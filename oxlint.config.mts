@@ -72,12 +72,7 @@ const config: OxlintConfig = defineConfig({
     'typescript/no-this-alias': 'error',
     'typescript/no-extraneous-class': 'error',
     'no-unsafe-finally': 'error',
-    'no-unused-expressions': [
-      'error',
-      {
-        allowShortCircuit: true,
-      },
-    ],
+    'no-unused-expressions': 'error',
     'no-var': 'error',
     'typescript/no-confusing-void-expression': [
       'error',
