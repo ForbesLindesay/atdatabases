@@ -35,7 +35,7 @@ export default function parseConnectionURI(
   let afterParsingHost = parsePort(config, parseHost(config, str));
   while (str !== afterParsingHost) {
     str = afterParsingHost;
-    if (str[0] === ',') {
+    if (str.startsWith(',')) {
       str = str.slice(1);
       // parsing multiple hosts
       afterParsingHost = parsePort(config, parseHost(config, str));

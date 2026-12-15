@@ -25,7 +25,7 @@ export default async function readMigrationsDir(
     await Promise.all(
       (await migrationsDirectory.listFiles()).map(
         async (fileName): Promise<MigrationFile | null> => {
-          if (fileName[0] === '_') return null;
+          if (fileName.startsWith('_')) return null;
 
           if (
             IGNORED_EXTENSIONS.some((e) => fileName.endsWith(e)) ||

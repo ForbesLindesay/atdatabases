@@ -74,9 +74,10 @@ function normalizeOptions<
     },
     getKeyMap: (depth) => {
       const option = options[depth];
-      return option?.mapKey
-        ? option.mapKey
-        : (identityFn as (key: TKeys[keyof TKeys]) => TMappedKeys[keyof TKeys]);
+      return (
+        option?.mapKey ??
+        (identityFn as (key: TKeys[keyof TKeys]) => TMappedKeys[keyof TKeys])
+      );
     },
   };
 }

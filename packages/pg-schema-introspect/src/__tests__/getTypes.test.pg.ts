@@ -200,7 +200,7 @@ test('get built in types', async () => {
     const category = Object.keys(TypeCategory).find(
       (c) => (TypeCategory as any)[c] === ty.category,
     )!;
-    result[category] = (result[category] || []).concat([ty]);
+    result[category] = [...(result[category] || []), ty];
     return result;
   }, {});
   expect(

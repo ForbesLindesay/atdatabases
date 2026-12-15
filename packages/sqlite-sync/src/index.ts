@@ -110,7 +110,7 @@ function runOneQuery(query: SQLQuery, database: Database): any[] {
   } catch (_err) {
     const err = _err as Error;
     // TODO we should be able to catch this before calling all()
-    if (err.message.indexOf('This statement does not return data') >= 0) {
+    if (err.message.includes('This statement does not return data')) {
       stm.run(...values);
       return [];
     }

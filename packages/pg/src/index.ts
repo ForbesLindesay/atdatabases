@@ -260,9 +260,7 @@ export default function createConnectionPool(
           ? host.length
           : host === undefined
             ? 1
-            : parsedConnectionString.host.length
-              ? parsedConnectionString.host.length
-              : 1) *
+            : parsedConnectionString.host.length || 1) *
         2,
     ),
     acquireLockTimeoutMilliseconds = 60_000,

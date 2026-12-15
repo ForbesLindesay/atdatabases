@@ -167,7 +167,7 @@ class FileContent<TypeID> {
                   const relativePath = relative(dirname(this.file), imp.file);
                   return imp.getImportStatement(
                     `${
-                      relativePath[0] === '.' ? '' : './'
+                      relativePath.startsWith('.') ? '' : './'
                     }${relativePath.replace(/(\.d)?\.tsx?$/, '')}`,
                   );
                 })

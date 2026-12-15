@@ -168,7 +168,7 @@ export default class TypeOverrides {
  * @param value The raw string.
  */
 export function parseComposite(value: string): string[] {
-  if (value[0] !== '(') {
+  if (!value.startsWith('(')) {
     throw new Error('composite values should start with (');
   }
   const values = [];

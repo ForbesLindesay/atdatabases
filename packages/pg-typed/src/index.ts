@@ -600,7 +600,7 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
         `Cannot add distinct field after adding order by field or add distinct multiple times without ordering`,
       );
     }
-    this._distinctColumnNames = columnNames.slice() as string[];
+    this._distinctColumnNames = [...columnNames] as string[];
     return this;
   }
   private _orderByDistinct(columnName: string, direction: 'ASC' | 'DESC') {

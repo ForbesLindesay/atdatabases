@@ -141,7 +141,10 @@ const config: OxlintConfig = defineConfig({
     'typescript/prefer-for-of': 'error',
     'typescript/prefer-function-type': 'error',
     'unicorn/prefer-includes': 'error',
+    'unicorn/prefer-logical-operator-over-ternary': 'error',
     'typescript/prefer-readonly': 'error',
+    'unicorn/prefer-spread': 'error',
+    'typescript/prefer-string-starts-ends-with': 'error',
     'typescript/unified-signatures': 'error',
   },
   overrides: [

@@ -45,7 +45,7 @@ export function escapeMySqlIdentifier(
     'http://dev.mysql.com/doc/refman/5.7/en/identifiers.html',
   );
 
-  if (str[str.length - 1] === ' ') {
+  if (str.endsWith(' ')) {
     throw new Error('MySQL identifiers may not end in whitespace');
   }
 

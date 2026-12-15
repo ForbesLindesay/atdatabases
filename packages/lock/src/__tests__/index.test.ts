@@ -45,7 +45,7 @@ function promisesState() {
     await clearPromiseQueue();
     previousPromises = promises.filter((_, i) => results[i][0] === 'pending');
     running = false;
-    return results.slice();
+    return [...results];
   }
   function push(...value: Promise<any>[]) {
     newPromises.push(...value);
