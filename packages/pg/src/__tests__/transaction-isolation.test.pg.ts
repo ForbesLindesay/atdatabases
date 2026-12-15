@@ -1,4 +1,4 @@
-import connect, {IsolationLevel, Transaction, sql} from '..';
+import connect, {IsolationLevel, sql, Transaction} from '..';
 
 vi.setConfig({testTimeout: 30_000});
 

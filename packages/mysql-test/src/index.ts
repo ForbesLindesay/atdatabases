@@ -1,6 +1,6 @@
 import startContainer, {
-  WithContainerOptions,
   killOldContainers,
+  WithContainerOptions,
 } from '@databases/with-container';
 import {ChildProcess} from 'child_process';
 import {getMySqlConfigSync} from '@databases/mysql-config';

@@ -1,4 +1,4 @@
-import connect, {sql, DataTypeID} from '@databases/pg';
+import connect, {DataTypeID, sql} from '@databases/pg';
 import getTypes from '../getTypes';
 import TypeCategory from '../enums/TypeCategory';
 import {readFileSync, writeFileSync} from 'fs';

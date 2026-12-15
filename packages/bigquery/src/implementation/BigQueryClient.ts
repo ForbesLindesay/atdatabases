@@ -1,4 +1,4 @@
-import sql, {SQLQuery, SQL} from '@databases/sql';
+import sql, {SQL, SQLQuery} from '@databases/sql';
 import {BigQuery} from '@google-cloud/bigquery';
 import BigQueryClient from '../types/BigQueryClient';
 import BigQueryDriver from './BigQueryDriver';

@@ -1,4 +1,4 @@
-import {Schema, ClassDetails, Type} from '@databases/pg-schema-introspect';
+import {ClassDetails, Schema, Type} from '@databases/pg-schema-introspect';
 import {FileContext, PrintContext} from '@databases/shared-print-types';
 import PgPrintOptions from './PgPrintOptions';
 import TypeID from './TypeID';

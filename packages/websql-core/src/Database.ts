@@ -1,10 +1,10 @@
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {
-  SQLQuery,
-  isSqlQuery,
-  FormatConfig,
   assertSqlQuery,
+  FormatConfig,
+  isSqlQuery,
+  SQLQuery,
 } from '@databases/sql/web';
 import * as ws from './websql-types';
 

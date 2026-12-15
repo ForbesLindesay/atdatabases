@@ -1,5 +1,5 @@
 import {Readable} from 'stream';
-import connect, {sql, BigQueryTableType, BigQueryPartitionType} from '..';
+import connect, {BigQueryPartitionType, BigQueryTableType, sql} from '..';
 
 // TO test locally, you must run both these commands:
 //

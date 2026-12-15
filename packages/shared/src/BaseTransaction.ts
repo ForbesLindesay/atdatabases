@@ -8,7 +8,7 @@ import {
 } from './Factory';
 import Driver from './Driver';
 import QueryableType from './QueryableType';
-import {Lock, createLock} from '@databases/lock';
+import {createLock, Lock} from '@databases/lock';
 import {queryStreamInternal} from './utils';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 

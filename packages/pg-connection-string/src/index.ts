@@ -1,6 +1,6 @@
 import Configuration, {
-  ConfigurationOptions,
   ConfigurationBuilder,
+  ConfigurationOptions,
 } from './Configuration';
 import parseConnectionURI, {isConnectionURI} from './parseConnectionURI';
 import parseKeywordValueConnectionString, {

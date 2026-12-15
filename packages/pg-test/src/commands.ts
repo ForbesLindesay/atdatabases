@@ -1,8 +1,8 @@
 import ms from 'ms';
-import {parse, startChain, param} from 'parameter-reducers';
+import {param, parse, startChain} from 'parameter-reducers';
 import * as ta from 'type-assertions';
 import {getPgConfigSync} from '@databases/pg-config';
-import getDatabase, {PgTestOptions, killDatabase} from '.';
+import getDatabase, {killDatabase, PgTestOptions} from '.';
 import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const seconds = <TName extends string>(keys: string[], name: TName) => {

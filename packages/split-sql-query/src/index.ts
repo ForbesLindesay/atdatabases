@@ -1,4 +1,4 @@
-import sql, {SQLQuery, SQLItem, SQLItemType} from '@databases/sql/web';
+import sql, {SQLItem, SQLItemType, SQLQuery} from '@databases/sql/web';
 
 function hasValuesFormatter(query: readonly SQLItem[]): boolean {
   return query.some((q) => q.type === SQLItemType.VALUE);

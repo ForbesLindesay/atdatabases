@@ -1,10 +1,10 @@
 import type PgConfig from '@databases/pg-config';
 import PgDataTypeID from '@databases/pg-data-type-id';
-import {TypeKind, type Schema} from '@databases/pg-schema-introspect';
+import {type Schema, TypeKind} from '@databases/pg-schema-introspect';
 import {
+  FileWithContent,
   getIgnoreTest,
   writeFiles,
-  FileWithContent,
 } from '@databases/shared-print-types';
 import PgPrintContext from './PgPrintContext';
 import getTypeScriptType from './getTypeScriptType';

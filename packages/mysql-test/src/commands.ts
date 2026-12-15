@@ -1,8 +1,8 @@
 import ms from 'ms';
-import {parse, startChain, param} from 'parameter-reducers';
+import {param, parse, startChain} from 'parameter-reducers';
 import * as ta from 'type-assertions';
 import {getMySqlConfigSync} from '@databases/mysql-config';
-import getDatabase, {MySqlTestOptions, killDatabase} from '.';
+import getDatabase, {killDatabase, MySqlTestOptions} from '.';
 import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const seconds = <TName extends string>(keys: string[], name: TName) => {

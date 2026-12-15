@@ -1,4 +1,4 @@
-import sql, {SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
 import {
   BigQuery,
   BigQueryDate,
@@ -19,10 +19,10 @@ import BigQueryTableType from './types/BigQueryTableType';
 import BigQueryPartitionType from './types/BigQueryPartitionType';
 import BigQueryFieldSchema from './types/BigQueryFieldSchema';
 import CreateTableOptions, {
-  CreateMaterializedViewOptions,
-  CreateViewOptions,
   CreateExternalTableOptions,
+  CreateMaterializedViewOptions,
   CreateStandardTableOptions,
+  CreateViewOptions,
 } from './types/CreateTableOptions';
 import Queryable from './types/Queryable';
 

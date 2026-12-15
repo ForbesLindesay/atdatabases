@@ -10,7 +10,7 @@ import {
   queryStreamInternal,
   txInternal,
 } from './utils';
-import {Lock, createLock} from '@databases/lock';
+import {createLock, Lock} from '@databases/lock';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =

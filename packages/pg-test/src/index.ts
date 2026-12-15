@@ -1,6 +1,6 @@
 import startContainer, {
-  WithContainerOptions,
   killOldContainers,
+  WithContainerOptions,
 } from '@databases/with-container';
 import {getPgConfigSync} from '@databases/pg-config';
 import {ChildProcess} from 'child_process';

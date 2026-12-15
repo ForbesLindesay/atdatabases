@@ -2,8 +2,8 @@ import validateMigrationsSequence from '../methods/validateMigrationsSequence';
 import Result from '../types/Result';
 import {
   DuplicateMigrationFilesError,
-  MigrationFileMissingError,
   MigrationFileEditedError,
+  MigrationFileMissingError,
   MigrationOrderChangeError,
 } from '../types/MigrationError';
 import {Command} from '../runCommand';

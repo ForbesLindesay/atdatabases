@@ -1,4 +1,4 @@
-import {relative, dirname} from 'path';
+import {dirname, relative} from 'path';
 import PrintOptions, {
   isDefaultExportCandidate,
   resolveExportName,

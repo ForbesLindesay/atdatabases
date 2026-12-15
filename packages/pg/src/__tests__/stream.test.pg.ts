@@ -1,5 +1,5 @@
 import {Readable} from 'stream';
-import connect, {sql, Queryable} from '..';
+import connect, {Queryable, sql} from '..';
 import QueryStreamOptions from '../types/QueryStreamOptions';
 import {randomInt} from 'crypto';
 

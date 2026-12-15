@@ -1,15 +1,15 @@
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {
-  SQLQuery,
-  isSqlQuery,
-  FormatConfig,
   assertSqlQuery,
+  FormatConfig,
+  isSqlQuery,
+  SQLQuery,
 } from '@databases/sql';
 import splitSqlQuery from '@databases/split-sql-query';
 import DatabaseConstructor, {
-  Statement,
-  Options as DatabaseOptions,
   Database,
+  Options as DatabaseOptions,
+  Statement,
 } from 'better-sqlite3';
 
 export type {SQLQuery};

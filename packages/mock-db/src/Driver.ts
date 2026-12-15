@@ -1,6 +1,6 @@
 /* oxlint-disable typescript/no-confusing-void-expression */
 
-import {SQLQuery, FormatConfig} from '@databases/sql/web';
+import {FormatConfig, SQLQuery} from '@databases/sql/web';
 import {Driver, StreamSource} from '@databases/shared';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';

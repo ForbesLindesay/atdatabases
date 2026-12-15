@@ -1,6 +1,6 @@
 import {URL} from 'url';
 import {getMySqlConfigSync} from '@databases/mysql-config';
-import sql, {SQL, SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql';
 import Queryable, {
   Connection,
   ConnectionPool,

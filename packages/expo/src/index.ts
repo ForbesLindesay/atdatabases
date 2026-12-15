@@ -1,10 +1,10 @@
 import {
-  websql,
   Database,
+  isSqlQuery,
   sql,
   SQLQuery,
-  isSqlQuery,
   Transaction,
+  websql,
 } from '@databases/websql-core';
 import {openDatabase} from 'expo-sqlite';
 

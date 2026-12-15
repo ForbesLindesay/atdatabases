@@ -1,4 +1,4 @@
-import type {SQL, SQLQuery, Queryable} from '@databases/mock-db';
+import type {Queryable, SQL, SQLQuery} from '@databases/mock-db';
 
 export interface SelectQuery<TRecord> {
   all(): Promise<TRecord[]>;

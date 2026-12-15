@@ -1,12 +1,12 @@
 import connect, {
-  sql,
-  BigQueryTableType,
   Big,
-  BigQueryInt,
   BigQueryDate,
   BigQueryDatetime,
+  BigQueryInt,
+  BigQueryTableType,
   BigQueryTime,
   BigQueryTimestamp,
+  sql,
 } from '..';
 
 // TO test locally, you must run both these commands:

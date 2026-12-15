@@ -1,4 +1,4 @@
-import sql, {SQLQuery, SQL} from '@databases/sql';
+import sql, {SQL, SQLQuery} from '@databases/sql';
 import {Dataset, TableMetadata} from '@google-cloud/bigquery';
 import BigQueryDriver from './BigQueryDriver';
 import BigQueryDataset from '../types/BigQueryDataset';

@@ -1,8 +1,8 @@
 import {
-  ClassDetails,
   Attribute,
-  ConstraintType,
+  ClassDetails,
   ClassKind,
+  ConstraintType,
 } from '@databases/pg-schema-introspect';
 import {FileContext, FileExport} from '@databases/shared-print-types';
 import PgPrintContext from '../PgPrintContext';

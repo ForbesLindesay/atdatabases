@@ -1,10 +1,10 @@
 import {resolve} from 'path';
-import {parse, startChain, param} from 'parameter-reducers';
+import {param, parse, startChain} from 'parameter-reducers';
 import isInteractive from 'is-interactive';
 import * as interrogator from 'interrogator';
 import {styleText} from 'util';
 import getSchema, {connect} from '@databases/pg-schema-introspect';
-import {readPgConfigSync, getPgConfigSync} from '@databases/pg-config';
+import {getPgConfigSync, readPgConfigSync} from '@databases/pg-config';
 import {writeSchema} from '@databases/pg-schema-print-types';
 
 const parameterParser = startChain()

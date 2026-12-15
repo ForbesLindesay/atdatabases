@@ -1,9 +1,9 @@
 import * as semver from 'semver';
 import DatabaseEngine from './types/DatabaseEngine';
 import {
-  DatabaseVersionError,
   DatabaseUsesNewerVersionError,
   DatabaseUsesOlderVersionError,
+  DatabaseVersionError,
   MigrationFilenamesError,
 } from './types/MigrationError';
 import Result from './types/Result';

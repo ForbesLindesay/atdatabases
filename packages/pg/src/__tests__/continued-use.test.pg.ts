@@ -1,4 +1,4 @@
-import connect, {sql, Queryable} from '..';
+import connect, {Queryable, sql} from '..';
 
 vi.setConfig({testTimeout: 30_000});
 

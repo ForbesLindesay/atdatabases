@@ -1,6 +1,6 @@
 import getDatabase, {PgTestOptions} from '../';
 import {getPgConfigSync} from '@databases/pg-config';
-import {spawnBuffered, execBuffered} from 'modern-spawn';
+import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const config = getPgConfigSync();
 

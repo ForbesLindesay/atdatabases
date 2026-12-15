@@ -1,10 +1,10 @@
-import {SQLQuery, Queryable} from '@databases/pg';
+import {Queryable, SQLQuery} from '@databases/pg';
 import {
-  bulkUpdate,
-  bulkDelete,
-  BulkOperationOptions,
   bulkCondition,
+  bulkDelete,
   bulkInsertStatement,
+  BulkOperationOptions,
+  bulkUpdate,
 } from '@databases/pg-bulk';
 
 const NO_RESULT_FOUND = `NO_RESULT_FOUND`;

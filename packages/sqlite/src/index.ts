@@ -1,10 +1,10 @@
 import sqlite from 'sqlite3';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {
-  SQLQuery,
-  isSqlQuery,
-  FormatConfig,
   assertSqlQuery,
+  FormatConfig,
+  isSqlQuery,
+  SQLQuery,
 } from '@databases/sql';
 import Mutex from './Mutex';
 

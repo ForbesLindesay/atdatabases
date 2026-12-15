@@ -1,6 +1,6 @@
 import {getMySqlConfigSync} from '@databases/mysql-config';
 import getDatabase, {MySqlTestOptions} from '../';
-import {spawnBuffered, execBuffered} from 'modern-spawn';
+import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const config = getMySqlConfigSync();
 const DEFAULT_ENV_VAR =

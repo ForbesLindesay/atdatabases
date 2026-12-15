@@ -3,8 +3,8 @@ import MigrationsContext, {sortMigrations} from '../MigrationContext';
 import DatabaseEngine from '../types/DatabaseEngine';
 import Result from '../types/Result';
 import {
-  MigrationWithNoValidExport,
   ConcurrentMigrationsError,
+  MigrationWithNoValidExport,
 } from '../types/MigrationError';
 import Operation from '../types/Operation';
 

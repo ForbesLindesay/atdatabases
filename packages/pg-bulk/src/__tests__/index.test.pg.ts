@@ -1,10 +1,10 @@
 import connect, {sql} from '@databases/pg';
 import {
+  bulkDelete,
   bulkInsert,
+  BulkOperationOptions,
   bulkSelect,
   bulkUpdate,
-  bulkDelete,
-  BulkOperationOptions,
 } from '..';
 
 const SCHEMA_NAME = `bulk_utils_test`;

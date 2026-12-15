@@ -1,14 +1,14 @@
 import {QueryableType} from '@databases/shared';
-import sql, {SQL, SQLQuery, isSqlQuery} from '@databases/sql/web';
+import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql/web';
 import ConnectionPoolImplementation from './ConnectionPool';
 import IsolationLevel from './types/IsolationLevel';
 import Queryable, {
-  Transaction,
   Connection,
   ConnectionPool,
-  isTransaction,
   isConnection,
   isConnectionPool,
+  isTransaction,
+  Transaction,
 } from './types/Queryable';
 import MockDbOptions from './types/MockDbOptions';
 

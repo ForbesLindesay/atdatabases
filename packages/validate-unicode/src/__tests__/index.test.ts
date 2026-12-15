@@ -1,4 +1,4 @@
-import assertValidUnicode, {removeInvalidUnicode, isValidUnicode} from '..';
+import assertValidUnicode, {isValidUnicode, removeInvalidUnicode} from '..';
 
 const pairEscaped = '\ud83d\ude00';
 const pairUnescaped = '😀';

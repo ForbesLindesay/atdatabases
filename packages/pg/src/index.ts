@@ -6,17 +6,17 @@ import parseConnectionString, {
 } from '@databases/pg-connection-string';
 import DataTypeID from '@databases/pg-data-type-id';
 import {isSQLError, SQLError, SQLErrorCode} from '@databases/pg-errors';
-import sql, {SQL, SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql';
 import {getPgConfigSync} from '@databases/pg-config';
 import ConnectionPoolImplementation from './ConnectionPool';
 import IsolationLevel from './types/IsolationLevel';
 import Queryable, {
-  Transaction,
   Connection,
   ConnectionPool,
-  isTransaction,
   isConnection,
   isConnectionPool,
+  isTransaction,
+  Transaction,
 } from './types/Queryable';
 import TransactionOptions from './types/TransactionOptions';
 import QueryStreamOptions from './types/QueryStreamOptions';

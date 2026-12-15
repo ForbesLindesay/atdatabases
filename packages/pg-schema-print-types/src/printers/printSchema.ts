@@ -1,4 +1,4 @@
-import {Schema, ClassKind} from '@databases/pg-schema-introspect';
+import {ClassKind, Schema} from '@databases/pg-schema-introspect';
 import PgDataTypeID from '@databases/pg-data-type-id';
 import PgPrintContext from '../PgPrintContext';
 import printClassDetails from './printClassDetails';

@@ -1,4 +1,4 @@
-import type {SQL, SQLQuery, Queryable} from '@databases/mysql';
+import type {Queryable, SQL, SQLQuery} from '@databases/mysql';
 
 export interface SelectQuery<TRecord> {
   all(): Promise<TRecord[]>;

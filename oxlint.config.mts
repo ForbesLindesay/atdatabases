@@ -145,6 +145,14 @@ const config: OxlintConfig = defineConfig({
     'typescript/prefer-readonly': 'error',
     'unicorn/prefer-spread': 'error',
     'typescript/prefer-string-starts-ends-with': 'error',
+    'sort-imports': [
+      'error',
+      {
+        ignoreDeclarationSort: true,
+        ignoreCase: true,
+        allowSeparatedGroups: true,
+      },
+    ],
     'typescript/unified-signatures': 'error',
   },
   overrides: [

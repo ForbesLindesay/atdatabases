@@ -1,7 +1,7 @@
 import assertValidUnicode, {
   removeInvalidUnicode,
 } from '@databases/validate-unicode';
-import sql, {SQLQuery, SQLItem, SQLItemType} from '@databases/sql/web';
+import sql, {SQLItem, SQLItemType, SQLQuery} from '@databases/sql/web';
 
 /**
  * A set of key/value pairs to attach to a query as a

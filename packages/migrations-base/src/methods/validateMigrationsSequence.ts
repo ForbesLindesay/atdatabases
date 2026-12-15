@@ -2,8 +2,8 @@ import MigrationsContext from '../MigrationContext';
 import Result from '../types/Result';
 import {
   DuplicateMigrationFilesError,
-  MigrationFileMissingError,
   MigrationFileEditedError,
+  MigrationFileMissingError,
   MigrationOrderChangeError,
 } from '../types/MigrationError';
 

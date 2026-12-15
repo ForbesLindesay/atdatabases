@@ -1,10 +1,10 @@
 import {
+  invalid,
+  param,
+  ParameterReducer,
   parse,
   startChain,
   valid,
-  invalid,
-  ParameterReducer,
-  param,
 } from 'parameter-reducers';
 import {styleText} from 'util';
 import runCommand, {Command} from './runCommand';

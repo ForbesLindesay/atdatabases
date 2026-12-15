@@ -2,7 +2,7 @@
 
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
-import {SQLQuery, FormatConfig} from '@databases/sql';
+import {FormatConfig, SQLQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
 import {Connection as MySqlClient} from 'mysql2/promise';
 import TransactionOptions from './types/TransactionOptions';
