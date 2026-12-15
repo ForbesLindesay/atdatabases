@@ -99,7 +99,7 @@ const config: OxlintConfig = defineConfig({
     'no-unsafe-enum-comparison': 'off', // TODO: turn this rule on
     'no-shadow': 'off', // I don't like this rule
     'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
-    'consistent-return': 'off', // TODO: turn this rule on
+    'consistent-return': 'error', // TODO: turn this rule on
   },
   overrides: [
     {

@@ -139,7 +139,7 @@ async function executeQueryInternal(
     const result = client.exec(q.text, q.values);
     return result;
   } catch (ex) {
-    handleError(ex, query, q, handlers);
+    return handleError(ex, query, q, handlers);
   }
 }
 

@@ -260,6 +260,8 @@ function getTinyIntParser(
       return (f) => parseNullable(f.string(), (s) => parseInt(s, 10));
     case 'boolean':
       return (f) => parseNullable(f.string(), (s) => s !== '0');
+    default:
+      return mode satisfies never;
   }
 }
 function getBigIntParser(
@@ -272,6 +274,8 @@ function getBigIntParser(
       return (f) => f.string();
     case 'bigint':
       return (f) => parseNullable(f.string(), (s) => BigInt(s));
+    default:
+      return mode satisfies never;
   }
 }
 function getDateParser(
@@ -312,6 +316,8 @@ function getDateParser(
             );
           }
         });
+    default:
+      return mode satisfies never;
   }
 }
 
@@ -368,5 +374,7 @@ function getDateTimeParser(
           );
         }
       };
+    default:
+      return mode satisfies never;
   }
 }

@@ -34,6 +34,8 @@ export default function printDomainType(
         type.typeName,
         context,
       )};`;
+    default:
+      return context.options.domainTypeMode satisfies never;
   }
 }
 
@@ -46,5 +48,7 @@ function getBrand(typeName: string, context: PgPrintContext): string {
     case PgTypesDomainTypeMode.alias:
     case PgTypesDomainTypeMode.inline:
       return '';
+    default:
+      return context.options.domainTypeMode satisfies never;
   }
 }

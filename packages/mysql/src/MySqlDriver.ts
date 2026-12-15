@@ -242,7 +242,7 @@ async function executeQueryInternal(
     const [result] = await client.query(q.text, q.values);
     return result as any[];
   } catch (ex) {
-    handleError(ex, query, q, handlers);
+    return handleError(ex, query, q, handlers);
   }
 }
 

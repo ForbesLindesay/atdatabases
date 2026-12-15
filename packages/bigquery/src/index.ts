@@ -62,6 +62,8 @@ function shouldWrapIntegers(bigIntMode: ConnectionOptions['bigIntMode']) {
     case 'BigQueryInt':
     case undefined:
       return true;
+    default:
+      return bigIntMode satisfies never;
   }
 }
 

@@ -390,7 +390,7 @@ async function executeQueryInternal(
       return result;
     }
   } catch (ex) {
-    handleError(ex, query, q, handlers);
+    return handleError(ex, query, q, handlers);
   }
 }
 

@@ -216,6 +216,8 @@ function handleBrand(
         className,
         attribute,
       )}`;
+    default:
+      return context.options.primaryKeyTypeMode satisfies never;
   }
 }
 
@@ -233,5 +235,7 @@ function getBrand(
       return ` & {readonly __brand: '${className}_${attribute.attributeName}'}`;
     case 'inline_no_brand':
       return '';
+    default:
+      return context.options.primaryKeyTypeMode satisfies never;
   }
 }

@@ -46,6 +46,8 @@ export default function printEnumType(
       );
     case 'inline':
       return getUnion(type);
+    default:
+      return context.options.enumTypeMode satisfies never;
   }
 }
 

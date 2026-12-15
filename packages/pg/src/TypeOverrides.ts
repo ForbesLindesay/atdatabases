@@ -106,7 +106,7 @@ export default class TypeOverrides {
         },
         setTypeParser: (type: number | string, ...rest: any[]): any => {
           if (typeof type === 'number') {
-            (this as any).setTypeParser(type, ...rest);
+            return (this as any).setTypeParser(type, ...rest);
           } else {
             return resolveTypeID(type).then((id) =>
               (this as any).setTypeParser(id, ...rest),
