@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "NODE_ENV=production next build && next-sitemap",
+    "dev": "next dev --webpack",
+    "build": "NODE_ENV=production next build --webpack && next-sitemap",
     "start": "next start"
   },
   "dependencies": {
@@ -23,7 +23,7 @@
     "mdast-util-from-markdown": "^0.8.5",
     "mdast-util-gfm-table": "^0.1.6",
     "micromark-extension-gfm-table": "^0.4.3",
-    "next": "^15.5.29",
+    "next": "^16.5.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
