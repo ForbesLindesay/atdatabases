@@ -8,7 +8,7 @@ import Configuration, {
 } from './Configuration';
 
 export function isKeywordValueConnectionString(str: string): boolean {
-  return /^\s*[a-z_]+\s*\=/.test(str);
+  return /^\s*[a-z_]+\s*=/.test(str);
 }
 export default function parseKeywordValueConnectionString(
   str: string,
@@ -27,34 +27,32 @@ export default function parseKeywordValueConnectionString(
       } else {
         key += char;
       }
-    } else {
-      if (escaped) {
-        escaped = false;
-        value += char;
-      } else if (quoted) {
-        if (char === `'`) {
-          quoted = false;
-          config.set(key.trim(), value);
-          isKey = true;
-          key = '';
-          value = '';
-        } else if (char === '\\') {
-          escaped = true;
-        } else {
-          value += char;
-        }
-      } else if (char === ' ') {
-        if (value) {
-          config.set(key.trim(), value);
-          isKey = true;
-          key = '';
-          value = '';
-        }
-      } else if (char === `'`) {
-        quoted = true;
+    } else if (escaped) {
+      escaped = false;
+      value += char;
+    } else if (quoted) {
+      if (char === `'`) {
+        quoted = false;
+        config.set(key.trim(), value);
+        isKey = true;
+        key = '';
+        value = '';
+      } else if (char === '\\') {
+        escaped = true;
       } else {
         value += char;
       }
+    } else if (char === ' ') {
+      if (value) {
+        config.set(key.trim(), value);
+        isKey = true;
+        key = '';
+        value = '';
+      }
+    } else if (char === `'`) {
+      quoted = true;
+    } else {
+      value += char;
     }
   }
   if (key.trim() && isKey) {

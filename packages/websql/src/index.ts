@@ -1,10 +1,10 @@
 import {
-  websql,
   Database,
+  isSqlQuery,
   sql,
   SQLQuery,
   Transaction,
-  isSqlQuery,
+  websql,
 } from '@databases/websql-core';
 // @ts-expect-error
 import openDatabase from 'websql';

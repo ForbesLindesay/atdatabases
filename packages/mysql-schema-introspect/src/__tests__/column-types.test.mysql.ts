@@ -53,20 +53,20 @@ const TYPE_NAMES = [
   ...(SUPPORTS_JSON_TYPE ? ['JSON'] : []),
 ];
 
-const TYPE_NAMES_WITH_TWO_LENGTHS = ['DECIMAL', 'NUMERIC'];
-const TYPE_NAMES_WITH_LENGTH = ['VARCHAR', 'VARBINARY'];
-const TYPE_NAMES_WITH_VALUES = ['ENUM', 'SET'];
+const TYPE_NAMES_WITH_TWO_LENGTHS = new Set(['DECIMAL', 'NUMERIC']);
+const TYPE_NAMES_WITH_LENGTH = new Set(['VARCHAR', 'VARBINARY']);
+const TYPE_NAMES_WITH_VALUES = new Set(['ENUM', 'SET']);
 
 // Newer versions of MySQL have renamed some types
 const aliases = new Map([[`geometrycollection`, `geomcollection`]]);
 function getSuffix(typeName: string) {
-  if (TYPE_NAMES_WITH_TWO_LENGTHS.includes(typeName)) {
+  if (TYPE_NAMES_WITH_TWO_LENGTHS.has(typeName)) {
     return `(10,5)`;
   }
-  if (TYPE_NAMES_WITH_LENGTH.includes(typeName)) {
+  if (TYPE_NAMES_WITH_LENGTH.has(typeName)) {
     return `(32)`;
   }
-  if (TYPE_NAMES_WITH_VALUES.includes(typeName)) {
+  if (TYPE_NAMES_WITH_VALUES.has(typeName)) {
     return `('small', 'medium', "large", 'Forbes\\'s\\tSize')`;
   }
   return ``;

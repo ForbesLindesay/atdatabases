@@ -53,6 +53,7 @@ export interface BigQueryRecordFieldSchema extends BigQueryFieldSchemaBase {
 }
 
 type BigQueryFieldSchema =
-  BigQueryRecordFieldSchema | BigQuerySimpleFieldSchema;
+  | BigQueryRecordFieldSchema
+  | BigQuerySimpleFieldSchema;
 
 export default BigQueryFieldSchema;

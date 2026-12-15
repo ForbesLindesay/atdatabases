@@ -28,18 +28,16 @@ export default function printTableDetails(
     (identifierName, file) => [
       ...getClassComment(type),
       `interface ${identifierName} {`,
-      ...type.columns
-        .map((column) => [
-          ...getColumnComment(column),
-          `  ${column.columnName}: ${getColumnType(
-            type,
-            column,
-            context,
-            file,
-            options,
-          )}`,
-        ])
-        .reduce((a, b) => [...a, ...b], []),
+      ...type.columns.flatMap((column) => [
+        ...getColumnComment(column),
+        `  ${column.columnName}: ${getColumnType(
+          type,
+          column,
+          context,
+          file,
+          options,
+        )}`,
+      ]),
       `}`,
     ],
   );
@@ -48,18 +46,16 @@ export default function printTableDetails(
     (identifierName, file) => [
       ...getClassComment(type),
       `interface ${identifierName} {`,
-      ...type.columns
-        .map((column) => [
-          ...getColumnComment(column),
-          `  ${column.columnName}${optionalOnInsert(column)}: ${getColumnType(
-            type,
-            column,
-            context,
-            file,
-            options,
-          )}`,
-        ])
-        .reduce((a, b) => [...a, ...b], []),
+      ...type.columns.flatMap((column) => [
+        ...getColumnComment(column),
+        `  ${column.columnName}${optionalOnInsert(column)}: ${getColumnType(
+          type,
+          column,
+          context,
+          file,
+          options,
+        )}`,
+      ]),
       `}`,
     ],
   );

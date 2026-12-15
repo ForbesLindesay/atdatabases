@@ -1,12 +1,12 @@
 import {readFileSync} from 'fs';
 import sqlBase, {
   assertSqlQuery,
-  SQL as SQLBase,
-  SQLQuery,
-  SQLItem,
-  SQLItemType,
   FormatConfig,
   isSqlQuery,
+  SQL as SQLBase,
+  SQLItem,
+  SQLItemType,
+  SQLQuery,
 } from './web';
 
 export type {SQLQuery, SQLItem, FormatConfig};

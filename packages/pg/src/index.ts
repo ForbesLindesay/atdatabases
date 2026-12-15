@@ -6,17 +6,17 @@ import parseConnectionString, {
 } from '@databases/pg-connection-string';
 import DataTypeID from '@databases/pg-data-type-id';
 import {isSQLError, SQLError, SQLErrorCode} from '@databases/pg-errors';
-import sql, {SQL, SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql';
 import {getPgConfigSync} from '@databases/pg-config';
 import ConnectionPoolImplementation from './ConnectionPool';
 import IsolationLevel from './types/IsolationLevel';
 import Queryable, {
-  Transaction,
   Connection,
   ConnectionPool,
-  isTransaction,
   isConnection,
   isConnectionPool,
+  isTransaction,
+  Transaction,
 } from './types/Queryable';
 import TransactionOptions from './types/TransactionOptions';
 import QueryStreamOptions from './types/QueryStreamOptions';
@@ -258,11 +258,10 @@ export default function createConnectionPool(
       (connectionConfigObject.connectionTimeoutMilliseconds ?? 10_000) *
         (Array.isArray(host)
           ? host.length
-          : host === undefined
+          : // oxlint-disable-next-line typescript/no-unnecessary-condition
+            host === undefined
             ? 1
-            : parsedConnectionString.host.length
-              ? parsedConnectionString.host.length
-              : 1) *
+            : parsedConnectionString.host.length || 1) *
         2,
     ),
     acquireLockTimeoutMilliseconds = 60_000,
@@ -271,7 +270,7 @@ export default function createConnectionPool(
     keepAliveInitialDelayMilliseconds = 0,
     maxUses = Infinity,
     bigIntMode = null,
-    // tslint:disable-next-line:deprecation
+    // oxlint-disable-next-line typescript/no-deprecated
     bigIntAsString = false,
     schema,
     types: typeOverrides,

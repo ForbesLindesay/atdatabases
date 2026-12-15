@@ -64,10 +64,8 @@ export default class BaseConnectionPool<
           .canRecycleConnectionAfterError(ex)
           .catch(returnFalse)
       ) {
-        releasing = true;
         driver.release();
       } else {
-        releasing = true;
         driver.dispose();
       }
       throw ex;
@@ -139,7 +137,7 @@ export default class BaseConnectionPool<
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream<any> {
+  ): ReadableStream {
     assertSqlQuery(query);
     this._throwIfDisposed();
 

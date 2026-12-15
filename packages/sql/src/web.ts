@@ -10,7 +10,7 @@ export enum SQLItemType {
 export type SQLItem =
   | {type: SQLItemType.RAW; text: string}
   | {type: SQLItemType.VALUE; value: any}
-  | {type: SQLItemType.IDENTIFIER; names: Array<any>};
+  | {type: SQLItemType.IDENTIFIER; names: any[]};
 
 export interface FormatConfig {
   escapeIdentifier: (str: string) => string;
@@ -23,7 +23,14 @@ export interface FormatConfig {
 const formatter = Symbol('SQL Query Formatter');
 
 type LiteralSeparator =
-  '' | ',' | ', ' | ' AND ' | ' OR ' | ') AND (' | ') OR (' | ';';
+  | ''
+  | ','
+  | ', '
+  | ' AND '
+  | ' OR '
+  | ') AND ('
+  | ') OR ('
+  | ';';
 const literalSeparators = new Set<LiteralSeparator>([
   '',
   ',',
@@ -56,9 +63,9 @@ class SQLQuery {
    */
   public static query(
     strings: TemplateStringsArray,
-    ...values: Array<any>
+    ...values: any[]
   ): SQLQuery {
-    const items: Array<SQLItem> = [];
+    const items: SQLItem[] = [];
 
     // Add all of the strings as raw items and values as placeholder values.
     for (let i = 0; i < strings.length; i++) {
@@ -72,34 +79,31 @@ class SQLQuery {
         // If the value is a `SQLQuery`, add all of its items.
         if (value instanceof SQLQuery) {
           for (const item of value._items) items.push(item);
+        } else if (value && typeof value === 'object' && formatter in value) {
+          const formatted = value[formatter](value);
+          if (!(formatted instanceof SQLQuery)) {
+            throw new TypeError(
+              'Formatters should always return SQLQuery objects',
+            );
+          }
+          for (const item of formatted._items) items.push(item);
         } else {
-          if (value && typeof value === 'object' && formatter in value) {
-            const formatted = value[formatter](value);
-            if (!(formatted instanceof SQLQuery)) {
-              throw new Error(
-                'Formatters should always return SQLQuery objects',
-              );
-            }
-            for (const item of formatted._items) items.push(item);
+          const before = strings[i][strings[i].length - 1];
+          const after = strings.length > i + 1 ? strings[i + 1][0] : undefined;
+          if (
+            after &&
+            ((before === `'` && after === `'`) ||
+              (before === `"` && after === `"`) ||
+              (before === '`' && after === '`'))
+          ) {
+            throw new Error(
+              `You do not need to wrap values in 'quotes' when using @databases. Any JavaScript string passed via \${...} syntax is already treated as a string. Please remove the quotes around this value.`,
+            );
+          }
+          if (typeof value === 'bigint') {
+            items.push({type: SQLItemType.VALUE, value: value.toString(10)});
           } else {
-            const before = strings[i][strings[i].length - 1];
-            const after =
-              strings.length > i + 1 ? strings[i + 1][0] : undefined;
-            if (
-              after &&
-              ((before === `'` && after === `'`) ||
-                (before === `"` && after === `"`) ||
-                (before === '`' && after === '`'))
-            ) {
-              throw new Error(
-                `You do not need to wrap values in 'quotes' when using @databases. Any JavaScript string passed via \${...} syntax is already treated as a string. Please remove the quotes around this value.`,
-              );
-            }
-            if (typeof value === 'bigint') {
-              items.push({type: SQLItemType.VALUE, value: value.toString(10)});
-            } else {
-              items.push({type: SQLItemType.VALUE, value});
-            }
+            items.push({type: SQLItemType.VALUE, value});
           }
         }
       }
@@ -113,7 +117,7 @@ class SQLQuery {
    * separator was defined.
    */
   public static join(
-    queries: Array<SQLQuery>,
+    queries: SQLQuery[],
     separator?: LiteralSeparator | SQLQuery,
   ): SQLQuery {
     if (typeof separator === 'string' && !literalSeparators.has(separator)) {
@@ -125,7 +129,7 @@ class SQLQuery {
           .join(', ')}`,
       );
     }
-    const items: Array<SQLItem> = [];
+    const items: SQLItem[] = [];
     const separatorItems: readonly SQLItem[] | undefined = separator
       ? typeof separator === 'string'
         ? [{type: SQLItemType.RAW, text: separator}]
@@ -175,7 +179,7 @@ class SQLQuery {
    * Creates an identifier query. Each name will be escaped, and the
    * names will be concatenated with a period (`.`).
    */
-  public static ident(...names: Array<any>): SQLQuery {
+  public static ident(...names: any[]): SQLQuery {
     return new SQLQuery([{type: SQLItemType.IDENTIFIER, names}]);
   }
 
@@ -253,6 +257,9 @@ function formatStandard(
           .join('.');
         break;
       }
+
+      default:
+        item satisfies never;
     }
   }
 
@@ -264,7 +271,7 @@ function formatStandard(
         .map((l) => /^\s*/.exec(l)![0].length),
     );
     if (min) {
-      text = lines.map((line) => line.substr(min)).join('\n');
+      text = lines.map((line) => line.slice(min)).join('\n');
     }
   }
   return {text: text.trim(), values};
@@ -283,7 +290,7 @@ export type SQL = typeof SQLQuery.query & {
   readonly isSqlQuery: (query: unknown) => query is SQLQuery;
 };
 
-// tslint:disable:no-unbound-method
+/* oxlint-disable typescript/unbound-method */
 // Create the SQL interface we export.
 const sql: SQL = Object.assign(SQLQuery.query, {
   join: SQLQuery.join,
@@ -294,7 +301,7 @@ const sql: SQL = Object.assign(SQLQuery.query, {
   registerFormatter: SQLQuery.registerFormatter,
   isSqlQuery,
 });
-// tslint:enable:no-unbound-method
+/* oxlint-enable typescript/unbound-method */
 
 export default sql;
 

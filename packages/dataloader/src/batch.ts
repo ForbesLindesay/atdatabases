@@ -6,11 +6,12 @@ export type BatchResponseFunction<TKey, TResult> = (
   index: number,
   keys: TKey[],
 ) => Promise<TResult> | TResult;
-export type BatchResponseMap<TKey, TResult> = {
+export interface BatchResponseMap<TKey, TResult> {
   get: (key: TKey) => Promise<TResult> | TResult;
-};
+}
 export type BatchResponseArray<TResult> = readonly (
-  Promise<TResult> | TResult
+  | Promise<TResult>
+  | TResult
 )[];
 
 export type BatchResponse<TKey, TResult> =
@@ -96,8 +97,7 @@ export default function batch<TKey, TResult>(
     if (batch === null) {
       const newBatch = new Batch<TKey, TResult>(load);
       batch = newBatch;
-      /* tslint:disable:no-floating-promises */
-      batchScheduleFn().then(() => {
+      void batchScheduleFn().then(() => {
         if (batch === newBatch) {
           newBatch.processBatch();
           batch = null;
@@ -199,7 +199,7 @@ export function batchGroups<
         return await load(group, requests);
       });
       groupMap.set(groupKey, newBatch);
-      batchScheduleFn().then(() => {
+      void batchScheduleFn().then(() => {
         if (groupMap.get(groupKey) === newBatch) {
           newBatch.processBatch();
           groupMap.delete(groupKey);

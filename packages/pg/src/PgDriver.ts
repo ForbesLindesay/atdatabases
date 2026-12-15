@@ -1,4 +1,4 @@
-/* tslint:disable:no-void-expression */
+/* oxlint-disable typescript/no-confusing-void-expression */
 
 import {codeFrameColumns} from '@babel/code-frame';
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';
@@ -15,7 +15,9 @@ import QueryStreamOptions, {
 } from './types/QueryStreamOptions';
 import pgFormat from './format';
 
-type QueryResult = {rows: any[]};
+interface QueryResult {
+  rows: any[];
+}
 
 const RECOVERABLE_ERRORS: ReadonlySet<SQLErrorCode> = new Set<SQLErrorCode>([
   SQLErrorCode.INTEGRITY_CONSTRAINT_VIOLATION,
@@ -67,8 +69,8 @@ export default class PgDriver implements Driver<
       if (this._idleErrorEventHandler) {
         this._idleErrorEventHandler(err);
       }
-    } else if (!this._idleError) {
-      this._idleError = err;
+    } else {
+      this._idleError ??= err;
     }
 
     if (this._removeFromPool) {
@@ -177,7 +179,7 @@ export default class PgDriver implements Driver<
 
       // Make sure we report a decent stack trace
       const err = Object.assign(
-        new Error(isError(ex) ? ex.message : `${ex}`),
+        new Error(isError(ex) ? ex.message : String(ex)),
         ex,
       );
       throw err;
@@ -187,7 +189,7 @@ export default class PgDriver implements Driver<
     try {
       this._throwPendingIdleError();
       await execute(this.client, `ROLLBACK`);
-    } catch (ex) {
+    } catch {
       this._canRecycleConnection = false;
       throw err;
     }
@@ -204,16 +206,18 @@ export default class PgDriver implements Driver<
         : typeof transactionOptions.retrySerializationFailures === 'number'
           ? transactionOptions.retrySerializationFailures
           : 0;
-    if (isSQLError(ex) && ex.code === SQLErrorCode.SERIALIZATION_FAILURE) {
-      if (retrySerializationFailuresCount > failureCount) {
-        await new Promise((resolve) =>
-          setTimeout(
-            resolve,
-            Math.max(10, Math.floor(Math.random() * 100 * failureCount)),
-          ),
-        );
-        return true;
-      }
+    if (
+      isSQLError(ex) &&
+      ex.code === SQLErrorCode.SERIALIZATION_FAILURE &&
+      retrySerializationFailuresCount > failureCount
+    ) {
+      await new Promise((resolve) =>
+        setTimeout(
+          resolve,
+          Math.max(10, Math.floor(Math.random() * 100 * failureCount)),
+        ),
+      );
+      return true;
     }
     return false;
   }
@@ -276,9 +280,9 @@ export default class PgDriver implements Driver<
     }
   }
   async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results = new Array(queries.length);
-    for (let i = 0; i < queries.length; i++) {
-      results[i] = await this._executeQuery(queries[i]);
+    const results: any[][] = [];
+    for (const query of queries) {
+      results.push(await this._executeQuery(query));
     }
     return results;
   }
@@ -311,7 +315,7 @@ export default class PgDriver implements Driver<
 
     let isPulling = false;
     let isClosed = false;
-    let controller: ReadableStreamDefaultController<any>;
+    let controller: ReadableStreamDefaultController;
     const onPull = (err: Error | null, rows: any[]) => {
       if (isClosed) return;
       if (err) {
@@ -390,7 +394,7 @@ async function executeQueryInternal(
       return result;
     }
   } catch (ex) {
-    handleError(ex, query, q, handlers);
+    return handleError(ex, query, q, handlers);
   }
 }
 
@@ -405,8 +409,8 @@ function handleError(
     // position in the error message is 1-based, code-frame columns and string indexes are 0-based
     const position = parseInt(ex.position, 10) - 1;
     const match =
-      /syntax error at or near \"([^\"\n]+)\"/.exec(ex.message) ||
-      /relation \"([^\"\n]+)\" does not exist/.exec(ex.message);
+      /syntax error at or near "([^"\n]+)"/.exec(ex.message) ??
+      /relation "([^"\n]+)" does not exist/.exec(ex.message);
     let column = 0;
     let line = 1;
     for (let i = 0; i < position; i++) {
@@ -429,7 +433,7 @@ function handleError(
       ex,
     );
   } else {
-    err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
+    err = Object.assign(new Error(isError(ex) ? ex.message : String(ex)), ex);
   }
   if (handlers.onQueryError) {
     enforceUndefined(handlers.onQueryError(query, q, err));

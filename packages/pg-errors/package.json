@@ -13,6 +13,7 @@
   "types": "./lib/index.d.ts",
   "dependencies": {},
   "devDependencies": {
+    "oxfmt": "^0.83.0",
     "pg-error-constants": "^1.0.0"
   },
   "engines": {

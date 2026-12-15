@@ -47,7 +47,7 @@ function setRecordState<T>(
   onTimeout?:
     | ((record: IActivePoolRecord<T>) => void)
     | ((record: IIdlePoolRecord<T>) => void),
-  timeoutMilliseconds?: number | undefined,
+  timeoutMilliseconds?: number,
 ): IPoolRecord<T> {
   if (record.idleTimeout !== undefined) {
     clearTimeout(record.idleTimeout);
@@ -63,6 +63,10 @@ function setRecordState<T>(
     case PoolRecordState.Disposed:
       record.connection = undefined;
       break;
+    case PoolRecordState.Idle:
+      break;
+    default:
+      state satisfies never;
   }
   return record;
 }

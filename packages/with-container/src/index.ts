@@ -53,7 +53,7 @@ export async function imageExists(
     .map((str) => {
       try {
         return JSON.parse(str);
-      } catch (ex) {
+      } catch {
         console.warn('Unable to parse: ' + str);
         return null;
       }
@@ -69,7 +69,7 @@ export async function pullDockerImage(
 ): Promise<void> {
   if (
     !options.refreshImage &&
-    /.+\:.+/.test(options.image) &&
+    /.+:.+/.test(options.image) &&
     (await imageExists(options))
   ) {
     console.warn(
@@ -85,7 +85,7 @@ export async function pullDockerImage(
 }
 
 export function startDockerContainer(options: NormalizedOptions): ChildProcess {
-  const env = options.environment || {};
+  const env = options.environment ?? {};
   const envArgs: string[] = [];
   Object.keys(env).forEach((key) => {
     envArgs.push('--env');
@@ -132,7 +132,7 @@ export async function waitForDatabaseToStart(
           }`,
         ),
       );
-    }, options.connectTimeoutSeconds * 1000);
+    }, options.connectTimeoutSeconds * 1_000);
     function test() {
       console.warn(
         `Waiting for ${options.containerName} on port ${options.externalPort}...`,
@@ -149,7 +149,7 @@ export async function waitForDatabaseToStart(
           if (isConnected) {
             finished = true;
             clearTimeout(timeout);
-            setTimeout(resolve, 1000);
+            setTimeout(resolve, 1_000);
           } else {
             setTimeout(test, 500);
           }
@@ -194,7 +194,7 @@ export default async function startContainer(
   kill: () => Promise<void>;
 }> {
   if (isNaN(options.connectTimeoutSeconds)) {
-    throw new Error('connectTimeoutSeconds must be a valid integer.');
+    throw new TypeError('connectTimeoutSeconds must be a valid integer.');
   }
 
   await Promise.all([pullDockerImage(options), killOldContainers(options)]);
@@ -203,7 +203,7 @@ export default async function startContainer(
   const externalPort =
     rawOptions.externalPort || (await detectPort(defaultExternalPort));
   if (typeof externalPort !== 'number') {
-    throw new Error('Expected external port to be a number');
+    throw new TypeError('Expected external port to be a number');
   }
   const opts: NormalizedOptions = {
     detached: false,

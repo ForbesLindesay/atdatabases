@@ -58,6 +58,8 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
         return 4;
       case 're_export':
         return 5;
+      default:
+        return id satisfies never;
     }
   }
   getExportNameTemplate(id: TypeID): string {
@@ -78,6 +80,8 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
         return this._v('serializeValueTypeName');
       case 're_export':
         return this.getExportNameTemplate(id.of);
+      default:
+        return id satisfies never;
     }
   }
   getFilenameTemplate(id: TypeID): string {
@@ -119,6 +123,8 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
             id.of satisfies never;
             throw new Error('Invalid generated type kind');
         }
+      default:
+        return id satisfies never;
     }
   }
   getTemplateValues(id: TypeID): Record<string, string> {
@@ -139,6 +145,8 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
         return {TYPE_NAME: id.name};
       case 're_export':
         return this.getTemplateValues(id.of);
+      default:
+        return id satisfies never;
     }
   }
 }

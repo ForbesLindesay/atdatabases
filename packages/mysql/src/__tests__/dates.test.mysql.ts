@@ -48,8 +48,8 @@ test('dates', async () => {
     const sampleDate = new Date('2000-06-03T05:40:10.123Z');
     await db.query(sql`
       INSERT INTO dates_test_dates (id, a, b, c, d)
-      VALUES (1, ${sampleDate}, ${sampleDate}, ${sampleDate}, ${2000}),
-            (2, ${'2000-06-03 05:40:10'}, ${'2000-06-03 05:40:10'}, ${'05:40:10.123'}, ${2000});
+      VALUES (1, ${sampleDate}, ${sampleDate}, ${sampleDate}, ${2_000}),
+            (2, ${'2000-06-03 05:40:10'}, ${'2000-06-03 05:40:10'}, ${'05:40:10.123'}, ${2_000});
     `);
     await db.query(sql`
       INSERT INTO dates_test_pure_dates (id, date_value)
@@ -66,14 +66,14 @@ test('dates', async () => {
         a: '2000-06-03 15:10:10',
         b: '2000-06-03 15:10:10',
         c: '15:10:10',
-        d: 2000,
+        d: 2_000,
         id: 1,
       },
       {
         a: '2000-06-03 05:40:10',
         b: '2000-06-03 05:40:10',
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 2,
       },
     ]);
@@ -108,14 +108,14 @@ test('dates', async () => {
         a: new Date('2000-06-03T05:40:10.000Z'),
         b: new Date('2000-06-03T05:40:10.000Z'),
         c: '15:10:10',
-        d: 2000,
+        d: 2_000,
         id: 1,
       },
       {
         a: new Date('2000-06-02T20:10:10.000Z'),
         b: new Date('2000-06-02T20:10:10.000Z'),
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 2,
       },
     ]);
@@ -172,8 +172,8 @@ test('dates with timezone set to local', async () => {
     const sampleDate = new Date('2000-06-03T05:40:10.123Z');
     await db.query(sql`
       INSERT INTO dates_test_dates (id, a, b, c, d)
-      VALUES (1, ${sampleDate}, ${sampleDate}, ${sampleDate}, ${2000}),
-            (2, ${'2000-06-03 05:40:10'}, ${'2000-06-03 05:40:10'}, ${'05:40:10.123'}, ${2000});
+      VALUES (1, ${sampleDate}, ${sampleDate}, ${sampleDate}, ${2_000}),
+            (2, ${'2000-06-03 05:40:10'}, ${'2000-06-03 05:40:10'}, ${'05:40:10.123'}, ${2_000});
     `);
     await db.query(sql`
       INSERT INTO dates_test_pure_dates (id, date_value)
@@ -190,14 +190,14 @@ test('dates with timezone set to local', async () => {
         a: '2000-06-03 15:10:10',
         b: '2000-06-03 05:40:10',
         c: '15:10:10',
-        d: 2000,
+        d: 2_000,
         id: 1,
       },
       {
         a: '2000-06-03 05:40:10',
         b: '2000-06-02 20:10:10',
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 2,
       },
     ]);
@@ -232,14 +232,14 @@ test('dates with timezone set to local', async () => {
         a: new Date('2000-06-03T05:40:10.000Z'),
         b: new Date('2000-06-03T05:40:10.000Z'),
         c: '15:10:10',
-        d: 2000,
+        d: 2_000,
         id: 1,
       },
       {
         a: new Date('2000-06-02T20:10:10.000Z'),
         b: new Date('2000-06-02T20:10:10.000Z'),
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 2,
       },
     ]);
@@ -293,8 +293,8 @@ test('dates with timezone set to utc', async () => {
     const sampleDate = new Date('2000-06-03T05:40:10.123Z');
     await db.query(sql`
       INSERT INTO dates_test_dates (id, a, b, c, d)
-      VALUES (1, ${sampleDate}, ${sampleDate}, ${sampleDate}, ${2000}),
-            (2, ${'2000-06-03 05:40:10'}, ${'2000-06-03 05:40:10'}, ${'05:40:10.123'}, ${2000});
+      VALUES (1, ${sampleDate}, ${sampleDate}, ${sampleDate}, ${2_000}),
+            (2, ${'2000-06-03 05:40:10'}, ${'2000-06-03 05:40:10'}, ${'05:40:10.123'}, ${2_000});
     `);
     await db.query(sql`
       INSERT INTO dates_test_pure_dates (id, date_value)
@@ -311,14 +311,14 @@ test('dates with timezone set to utc', async () => {
         a: '2000-06-03 05:40:10',
         b: '2000-06-03 05:40:10',
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 1,
       },
       {
         a: '2000-06-03 05:40:10',
         b: '2000-06-03 05:40:10',
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 2,
       },
     ]);
@@ -353,14 +353,14 @@ test('dates with timezone set to utc', async () => {
         a: new Date('2000-06-03T05:40:10.000Z'),
         b: new Date('2000-06-03T05:40:10.000Z'),
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 1,
       },
       {
         a: new Date('2000-06-03T05:40:10.000Z'),
         b: new Date('2000-06-03T05:40:10.000Z'),
         c: '05:40:10',
-        d: 2000,
+        d: 2_000,
         id: 2,
       },
     ]);

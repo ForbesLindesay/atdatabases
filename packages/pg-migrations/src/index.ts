@@ -1,10 +1,10 @@
 import {getPublicApi, PublicAPI} from '@databases/migrations-base';
 import connect, {
-  ConnectionPool,
   Connection,
-  Transaction,
+  ConnectionPool,
   Queryable,
   sql,
+  Transaction,
 } from '@databases/pg';
 import PostgresDatabaseEngine, {
   Migration,

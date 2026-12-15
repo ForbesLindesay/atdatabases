@@ -6,15 +6,13 @@ import {SequenceErrorIgnoreCode} from './methods/validateMigrationsSequence';
 export function sortMigrations<
   T extends {readonly index: number; readonly applied_at?: Date},
 >(migrations: readonly T[]): T[] {
-  return migrations
-    .slice()
-    .sort(
-      (a, b) =>
-        a.index - b.index ||
-        (a.applied_at && b.applied_at
-          ? a.applied_at.getTime() - b.applied_at.getTime()
-          : 0),
-    );
+  return [...migrations].sort(
+    (a, b) =>
+      a.index - b.index ||
+      (a.applied_at && b.applied_at
+        ? a.applied_at.getTime() - b.applied_at.getTime()
+        : 0),
+  );
 }
 
 function insertMigration<T extends {readonly index: number}, S extends T>(
@@ -82,7 +80,7 @@ export default class MigrationsContext {
       this._transactions.length > 1 &&
       this._transactions[this._transactions.length - 1].operations.length === 0
     ) {
-      return this._transactions.slice(0, this._transactions.length - 1);
+      return this._transactions.slice(0, -1);
     }
     return this._transactions;
   }

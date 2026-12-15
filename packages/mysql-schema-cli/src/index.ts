@@ -1,10 +1,10 @@
 import {resolve} from 'path';
-import {parse, startChain, param} from 'parameter-reducers';
+import {param, parse, startChain} from 'parameter-reducers';
 import isInteractive from 'is-interactive';
 import * as interrogator from 'interrogator';
 import {styleText} from 'util';
 import getSchema, {connect} from '@databases/mysql-schema-introspect';
-import {readMySqlConfigSync, getMySqlConfigSync} from '@databases/mysql-config';
+import {getMySqlConfigSync, readMySqlConfigSync} from '@databases/mysql-config';
 import {writeSchema} from '@databases/mysql-schema-print-types';
 
 const parameterParser = startChain()

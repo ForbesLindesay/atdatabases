@@ -6,7 +6,10 @@ import EnvironmentVariables from './EnvironmentVariables';
 
 export interface ConfigurationOptions {
   unrecognisedOptionMode:
-    'ignore' | 'warn' | 'error' | ((key: string, value: string) => void);
+    | 'ignore'
+    | 'warn'
+    | 'error'
+    | ((key: string, value: string) => void);
   invalidOptionMode: 'ignore' | 'warn' | 'error';
   env: {
     readonly [key: string]: string | undefined;
@@ -597,12 +600,11 @@ function parseInteger<TKey extends string>(
   const val = parseInt(value, 10);
   if (typeof obj === 'function') {
     obj(val);
-  } else {
-    if (val > 0) {
-      obj[paramName] = val;
-    } else if (paramName in obj) {
-      delete obj[paramName];
-    }
+  } else if (val > 0) {
+    obj[paramName] = val;
+  } else if (paramName in obj) {
+    // oxlint-disable-next-line typescript/no-dynamic-delete
+    delete obj[paramName];
   }
 }
 
@@ -628,7 +630,7 @@ function parseEnum<TValue>(
     if (options.invalidOptionMode === 'error') {
       throw new Error(
         `Expected "${options.envVarName ?? paramName}" to be one of ${mapping
-          .map((value) =>
+          .map(([value]) =>
             typeof value === 'string'
               ? `"${value}"`
               : value.map((v) => `"${v}"`).join(', '),
@@ -640,7 +642,7 @@ function parseEnum<TValue>(
         `Warning: Expected "${
           options.envVarName ?? paramName
         }" to be one of ${mapping
-          .map((value) =>
+          .map(([value]) =>
             typeof value === 'string'
               ? `"${value}"`
               : value.map((v) => `"${v}"`).join(', '),

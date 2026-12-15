@@ -1,13 +1,13 @@
 import {extname} from 'path';
 import {
+  AppliedMigration,
   DatabaseEngine,
   DatabaseEngineTransaction,
-  AppliedMigration,
-  Result,
   DatabaseVersionError,
-  MigrationWithNoValidExport,
   DirectoryContext,
   IDirectoryContext,
+  MigrationWithNoValidExport,
+  Result,
 } from '@databases/migrations-base';
 import type {ConnectionPool, Queryable, Transaction} from '@databases/pg';
 import {createJiti} from 'jiti';
@@ -17,7 +17,7 @@ const jiti = createJiti(import.meta.url);
 
 const packageVersion: string = pkg.version;
 if (typeof packageVersion !== 'string')
-  throw new Error('Missing package version');
+  throw new TypeError('Missing package version');
 
 export interface MigrationsConfig {
   migrationsDirectory: string;
@@ -75,6 +75,7 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
   async tx<TResult>(
     fn: (tx: DatabaseEngineTransaction<Migration>) => Promise<TResult>,
   ): Promise<TResult> {
+    const versionTableNameString = this._config.versionTableName;
     const versionTableName = this._connection.sql.ident(
       ...this._config.versionTableName.split('.'),
     );
@@ -92,7 +93,7 @@ export default class PostgresDatabaseEngine implements DatabaseEngine<Migration>
               return versionRecords[0].version;
             } else {
               throw new Error(
-                `The schema of the ${versionTableName} does not match the expected schema.`,
+                `The schema of the ${versionTableNameString} table does not match the expected schema.`,
               );
             }
           }
@@ -235,7 +236,7 @@ function getExport(mod: any, filename: string) {
   }
   return Result.fail<MigrationWithNoValidExport>({
     code: 'migration_has_no_export',
-    filename: filename,
+    filename,
   });
 }
 

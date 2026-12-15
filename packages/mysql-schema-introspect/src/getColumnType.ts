@@ -155,7 +155,11 @@ const ColumnTypeWithLengthSchema: t.Codec<ColumnTypeWithLength> = t.Named(
 );
 
 export type ColumnType =
-  SimpleColumnType | DecimalType | EnumType | SetType | ColumnTypeWithLength;
+  | SimpleColumnType
+  | DecimalType
+  | EnumType
+  | SetType
+  | ColumnTypeWithLength;
 export const ColumnTypeSchema: t.Codec<ColumnType> = t.Union(
   SimpleColumnTypeSchema,
   DecimalTypeSchema,
@@ -209,7 +213,7 @@ function getColumnTypeInternal(column: {
         length: column.numeric_precision,
       };
 
-    case DataType.decimal:
+    case DataType.decimal: {
       const match = /^decimal\((\d+),(\d+)\)/.exec(column.column_type);
       if (!match) {
         throw new Error(
@@ -223,15 +227,16 @@ function getColumnTypeInternal(column: {
         digits: parseInt(match[1], 10),
         decimals: parseInt(match[2], 10),
       };
+    }
     case DataType.enum:
       return {
         kind: column.data_type,
-        values: parseValuesList(column.column_type.substring(`enum`.length)),
+        values: parseValuesList(column.column_type.slice(`enum`.length)),
       };
     case DataType.set:
       return {
         kind: column.data_type,
-        values: parseValuesList(column.column_type.substring(`set`.length)),
+        values: parseValuesList(column.column_type.slice(`set`.length)),
       };
 
     // case DataType.bigint:
@@ -251,7 +256,7 @@ function getColumnTypeInternal(column: {
 
 function parseValuesList(input: string): string[] {
   const result: string[] = [];
-  let rest = input.substring(1);
+  let rest = input.slice(1);
   let state: 'default' | 'in_string' | 'found_quote' | 'in_list' = 'default';
   let current = '';
   while (rest) {
@@ -262,23 +267,22 @@ function parseValuesList(input: string): string[] {
             `Invalid values list: "${input}", expected "'" but got "${rest}"`,
           );
         }
-        rest = rest.substring(1);
+        rest = rest.slice(1);
         state = 'in_string';
         break;
       case 'in_string':
         if (rest.startsWith(`'`)) {
           state = 'found_quote';
-          rest = rest.substring(1);
         } else {
           current += rest[0];
-          rest = rest.substring(1);
         }
+        rest = rest.slice(1);
         break;
       case 'found_quote':
         if (rest.startsWith(`'`)) {
           state = 'in_string';
           current += `'`;
-          rest = rest.substring(1);
+          rest = rest.slice(1);
         } else {
           state = 'in_list';
           result.push(current);
@@ -292,9 +296,12 @@ function parseValuesList(input: string): string[] {
         if (!rest.startsWith(`,'`)) {
           throw new Error(`Invalid values list: "${input}"`);
         }
-        rest = rest.substring(1);
+        rest = rest.slice(1);
         state = 'default';
         break;
+      default:
+        state satisfies never;
+        throw new Error(`Invalid values list: "${input}"`);
     }
   }
   throw new Error(`Invalid values list: "${input}"`);

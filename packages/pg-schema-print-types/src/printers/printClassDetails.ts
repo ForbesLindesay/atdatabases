@@ -1,8 +1,8 @@
 import {
-  ClassDetails,
   Attribute,
-  ConstraintType,
+  ClassDetails,
   ClassKind,
+  ConstraintType,
 } from '@databases/pg-schema-introspect';
 import {FileContext, FileExport} from '@databases/shared-print-types';
 import PgPrintContext from '../PgPrintContext';
@@ -24,17 +24,15 @@ export default function printClassDetails(
     (identifierName, file) => [
       ...getClassComment(type),
       `interface ${identifierName} {`,
-      ...type.attributes
-        .map((attribute) => [
-          ...getAttributeComment(attribute),
-          `  ${attribute.attributeName}: ${getAttributeType(
-            type,
-            attribute,
-            context,
-            file,
-          )}`,
-        ])
-        .reduce((a, b) => [...a, ...b], []),
+      ...type.attributes.flatMap((attribute) => [
+        ...getAttributeComment(attribute),
+        `  ${attribute.attributeName}: ${getAttributeType(
+          type,
+          attribute,
+          context,
+          file,
+        )}`,
+      ]),
       `}`,
     ],
   );
@@ -49,15 +47,13 @@ export default function printClassDetails(
     (identifierName, file) => [
       ...getClassComment(type),
       `interface ${identifierName} {`,
-      ...type.attributes
-        .map((attribute) => [
-          ...getAttributeComment(attribute),
-          `  ${attribute.attributeName}${optionalOnInsert(
-            attribute,
-            context,
-          )}: ${getAttributeType(type, attribute, context, file)}`,
-        ])
-        .reduce((a, b) => [...a, ...b], []),
+      ...type.attributes.flatMap((attribute) => [
+        ...getAttributeComment(attribute),
+        `  ${attribute.attributeName}${optionalOnInsert(
+          attribute,
+          context,
+        )}: ${getAttributeType(type, attribute, context, file)}`,
+      ]),
       `}`,
     ],
   );
@@ -83,6 +79,7 @@ function getClassComment(cls: ClassDetails): string[] {
 }
 function getAttributeComment(attribute: Attribute): string[] {
   const commentLines = [];
+  // oxlint-disable-next-line typescript/no-unnecessary-condition
   if (attribute.comment?.trim()) {
     commentLines.push(...attribute.comment.trim().split('\n'));
   }
@@ -220,6 +217,8 @@ function handleBrand(
         className,
         attribute,
       )}`;
+    default:
+      return context.options.primaryKeyTypeMode satisfies never;
   }
 }
 
@@ -237,5 +236,7 @@ function getBrand(
       return ` & {readonly __brand: '${className}_${attribute.attributeName}'}`;
     case 'inline_no_brand':
       return '';
+    default:
+      return context.options.primaryKeyTypeMode satisfies never;
   }
 }

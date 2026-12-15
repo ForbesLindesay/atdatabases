@@ -524,9 +524,7 @@ function createMultiKeyMap<
   TKeys extends Path,
   TValue,
   TMappedKeys extends Record<keyof TKeys, unknown> = TKeys,
->(
-  options?: MultiKeyMapOptions<TKeys, TValue, TMappedKeys>,
-): MultiKeyMap<TKeys, TValue>;
+>(options?: MultiKeyMapOptions<TKeys, TMappedKeys>): MultiKeyMap<TKeys, TValue>;
 ```
 
 #### MultiKeyMapOptions

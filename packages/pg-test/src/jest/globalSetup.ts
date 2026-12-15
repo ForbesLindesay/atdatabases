@@ -1,13 +1,13 @@
 import getDatabase, {PgTestOptions} from '../';
 import {getPgConfigSync} from '@databases/pg-config';
-import {spawnBuffered, execBuffered} from 'modern-spawn';
+import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const config = getPgConfigSync();
 
 const DEFAULT_ENV_VAR =
   process.env.PG_TEST_ENV_VAR || config.connectionStringEnvironmentVariable;
 
-export const killers: Array<() => Promise<void>> = [];
+export const killers: (() => Promise<void>)[] = [];
 export default async function setup(
   opts: Partial<PgTestOptions> & {
     environmentVariable?: string;
@@ -16,7 +16,7 @@ export default async function setup(
 ): Promise<void> {
   const envVar: string = opts.environmentVariable || DEFAULT_ENV_VAR;
   const migrationsScript =
-    opts.migrationsScript ||
+    opts.migrationsScript ??
     (process.env.PG_TEST_MIGRATIONS_SCRIPT
       ? process.env.PG_TEST_MIGRATIONS_SCRIPT.split(' ')
       : config.test.migrationsScript);
@@ -46,6 +46,7 @@ export default async function setup(
     }
   }
   killers.push(async () => {
+    // oxlint-disable-next-line typescript/no-dynamic-delete
     delete process.env[envVar];
     await kill();
   });

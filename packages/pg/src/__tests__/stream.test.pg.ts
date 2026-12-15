@@ -1,11 +1,11 @@
 import {Readable} from 'stream';
-import connect, {sql, Queryable} from '..';
+import connect, {Queryable, sql} from '..';
 import QueryStreamOptions from '../types/QueryStreamOptions';
 import {randomInt} from 'crypto';
 
 vi.setConfig({testTimeout: 30_000});
 const BATCH_COUNT = 10;
-const BATCH_SIZE = 1000;
+const BATCH_SIZE = 1_000;
 
 // setting pool size to 1 to test connections are properly released
 const db = connect({poolSize: 1, bigIntMode: 'number'});
@@ -38,7 +38,6 @@ afterAll(async () => {
 
 async function gatherResults(stream: ReadableStream<{id: number}>) {
   const results: number[] = [];
-  // tslint:disable-next-line
   for await (const {id} of stream) {
     results.push(id);
   }
@@ -85,7 +84,6 @@ function addTests(
     for (let i = 0; i < 100; i++) {
       const results: number[] = [];
       await withConnection(async (db) => {
-        // tslint:disable-next-line
         for await (const {id} of db.queryStream(
           sql`SELECT * FROM streaming_test.values`,
           {batchSize: 10, highWaterMark: 10},
@@ -108,7 +106,6 @@ function addTests(
     passing = false;
     const results: number[] = [];
     await withConnection(async (db) => {
-      // tslint:disable-next-line
       for await (const batch of db.queryStream(
         sql`SELECT * FROM streaming_test.values`,
         {batchSize: 100, highWaterMark: 2, emitBatches: true},

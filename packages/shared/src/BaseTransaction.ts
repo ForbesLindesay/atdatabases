@@ -8,7 +8,7 @@ import {
 } from './Factory';
 import Driver from './Driver';
 import QueryableType from './QueryableType';
-import {Lock, createLock} from '@databases/lock';
+import {createLock, Lock} from '@databases/lock';
 import {queryStreamInternal} from './utils';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
@@ -51,7 +51,7 @@ export default class BaseTransaction<
     this._throwIfDisposed();
     await this._lock.acquireLock();
     try {
-      const savepointName = 's' + randomUUID().replace(/-/g, '');
+      const savepointName = 's' + randomUUID().replaceAll('-', '');
       await this._driver.createSavepoint(savepointName);
       const subTransaction = this._factories.createTransaction(
         this._driver,
@@ -98,7 +98,7 @@ export default class BaseTransaction<
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream<any> {
+  ): ReadableStream {
     assertSqlQuery(query);
     this._throwIfDisposed();
     return queryStreamInternal(
@@ -111,6 +111,6 @@ export default class BaseTransaction<
   }
 
   async dispose(): Promise<void> {
-    return this._disposed || (this._disposed = this._lock.pool());
+    return (this._disposed ??= this._lock.pool());
   }
 }

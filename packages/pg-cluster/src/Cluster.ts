@@ -3,12 +3,12 @@ import {
   pgFormat,
   Queryable,
   QueryableType,
-  Transaction,
+  QueryStreamOptions,
   sql,
   SQL,
   SQLQuery,
+  Transaction,
   TransactionOptions,
-  QueryStreamOptions,
 } from '@databases/pg';
 
 export default class Cluster implements Queryable {
@@ -45,19 +45,14 @@ export default class Cluster implements Queryable {
       } else {
         return this._getReplica().query(query);
       }
+    } else if (isQueryWriteable(query)) {
+      return this._primary.query(query);
     } else {
-      if (isQueryWriteable(query)) {
-        return this._primary.query(query);
-      } else {
-        return this._getReplica().query(query);
-      }
+      return this._getReplica().query(query);
     }
   }
 
-  queryStream(
-    query: SQLQuery,
-    options?: QueryStreamOptions,
-  ): ReadableStream<any> {
+  queryStream(query: SQLQuery, options?: QueryStreamOptions): ReadableStream {
     if (isQueryWriteable(query)) {
       return this._primary.queryStream(query, options);
     } else {

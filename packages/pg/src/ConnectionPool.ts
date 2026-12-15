@@ -6,9 +6,9 @@ import Transaction from './Transaction';
 import PgClient from './types/PgClient';
 import {ConnectionPool as IConnectionPool} from './types/Queryable';
 import TypeOverrides, {
-  parseComposite,
-  parseArray,
   getTypeResolver,
+  parseArray,
+  parseComposite,
 } from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
 import PgDriver from './PgDriver';

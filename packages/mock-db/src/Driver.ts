@@ -1,6 +1,6 @@
-/* tslint:disable:no-void-expression */
+/* oxlint-disable typescript/no-confusing-void-expression */
 
-import {SQLQuery, FormatConfig} from '@databases/sql/web';
+import {FormatConfig, SQLQuery} from '@databases/sql/web';
 import {Driver, StreamSource} from '@databases/shared';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';
@@ -96,9 +96,9 @@ export default class MockDbDriver implements Driver<
     return results;
   }
   async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results = new Array(queries.length);
-    for (let i = 0; i < queries.length; i++) {
-      results[i] = await this._executeQuery(queries[i]);
+    const results: any[][] = [];
+    for (const query of queries) {
+      results.push(await this._executeQuery(query));
     }
     return results;
   }
@@ -139,7 +139,7 @@ async function executeQueryInternal(
     const result = client.exec(q.text, q.values);
     return result;
   } catch (ex) {
-    handleError(ex, query, q, handlers);
+    return handleError(ex, query, q, handlers);
   }
 }
 
@@ -149,7 +149,10 @@ function handleError(
   q: {text: string; values: unknown[]},
   handlers: EventHandlers,
 ): never {
-  const err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
+  const err = Object.assign(
+    new Error(isError(ex) ? ex.message : String(ex)),
+    ex,
+  );
   if (handlers.onQueryError) {
     enforceUndefined(handlers.onQueryError(query, q, err));
   }

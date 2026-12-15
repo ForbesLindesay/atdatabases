@@ -203,6 +203,7 @@ export default async function handleError(
           return result satisfies never;
       }
     }
+    default:
+      return Result.fail(error);
   }
-  return Result.fail(error);
 }

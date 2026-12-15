@@ -1,10 +1,10 @@
 import type {SQLQuery} from '@databases/sql';
 import {Lock} from '@databases/lock';
 import Factory, {
-  TransactionParentContext,
-  Disposable,
   ConnectionFactory,
+  Disposable,
   TransactionFactory,
+  TransactionParentContext,
 } from './Factory';
 import Driver from './Driver';
 import QueryableType from './QueryableType';

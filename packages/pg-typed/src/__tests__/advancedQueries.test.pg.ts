@@ -1,16 +1,16 @@
 import connect, {sql} from '@databases/pg';
 import Schema from './__generated__';
 import defineTables, {
-  not,
+  allOf,
+  and,
   anyOf,
+  caseInsensitive,
   greaterThan,
-  lessThan,
   inQueryResults,
   jsonPath,
-  allOf,
+  lessThan,
+  not,
   or,
-  caseInsensitive,
-  and,
 } from '..';
 import User from './__generated__/users';
 

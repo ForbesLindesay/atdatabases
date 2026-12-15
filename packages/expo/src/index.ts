@@ -1,10 +1,10 @@
 import {
-  websql,
   Database,
+  isSqlQuery,
   sql,
   SQLQuery,
-  isSqlQuery,
   Transaction,
+  websql,
 } from '@databases/websql-core';
 import {openDatabase} from 'expo-sqlite';
 
@@ -14,15 +14,9 @@ export {sql, isSqlQuery};
 export default function connect(name: string): Database {
   return new Database(
     new Promise((resolve) => {
-      openDatabase(
-        name,
-        undefined as any,
-        undefined as any,
-        undefined as any,
-        (database) => {
-          resolve(database as any as websql.WebSqlDatabase);
-        },
-      );
+      openDatabase(name, undefined, undefined, undefined, (database) => {
+        resolve(database as any as websql.WebSqlDatabase);
+      });
     }),
   );
 }

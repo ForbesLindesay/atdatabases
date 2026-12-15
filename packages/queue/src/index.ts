@@ -47,7 +47,7 @@ export default class Queue<T> {
    * Remove (and return) all items from the queue
    */
   clear(): T[] {
-    const removed = this._head.reverse().concat(this._tail);
+    const removed = [...this._head.reverse(), ...this._tail];
     this._head = [];
     this._tail = [];
     return removed;

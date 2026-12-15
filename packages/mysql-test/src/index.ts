@@ -1,13 +1,14 @@
 import startContainer, {
-  WithContainerOptions,
   killOldContainers,
+  WithContainerOptions,
 } from '@databases/with-container';
 import {ChildProcess} from 'child_process';
 import {getMySqlConfigSync} from '@databases/mysql-config';
 import {createConnection} from 'mysql2';
 
 const config = getMySqlConfigSync();
-const DEFAULT_MYSQL_DEBUG = !!process.env.MYSQL_TEST_DEBUG || config.test.debug;
+const DEFAULT_MYSQL_DEBUG =
+  Boolean(process.env.MYSQL_TEST_DEBUG) || config.test.debug;
 const DEFAULT_IMAGE = process.env.MYSQL_TEST_IMAGE || config.test.image;
 const DEFAULT_CONTAINER_NAME =
   process.env.MYSQL_TEST_CONTAINER_NAME || config.test.containerName;
@@ -23,7 +24,7 @@ const DEFAULT_CONNECT_TIMEOUT_SECONDS = process.env
   .MYSQL_TEST_CONNECT_TIMEOUT_SECONDS
   ? parseInt(process.env.MYSQL_TEST_CONNECT_TIMEOUT_SECONDS, 10)
   : config.test.connectTimeoutSeconds;
-const DEFAULT_MYSQL_PORT = 3306;
+const DEFAULT_MYSQL_PORT = 3_306;
 const DEFAULT_MYSQL_USER = process.env.MYSQL_TEST_USER || config.test.mySqlUser;
 const DEFAULT_MYSQL_PASSWORD =
   process.env.MYSQL_TEST_PASSWORD || config.test.mySqlPassword;
@@ -43,17 +44,17 @@ export async function waitForConnection(
   timeoutSeconds: number,
 ): Promise<void> {
   const start = Date.now();
-  const timeoutMilliseconds = timeoutSeconds * 1000;
+  const timeoutMilliseconds = timeoutSeconds * 1_000;
   let lastAttempt = false;
   while (true) {
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+    await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
     let conn: any;
     try {
       try {
         await new Promise<void>((resolve, reject) => {
           let errored = false;
           conn = createConnection(databaseURL);
-          const createConnectionErr: any = new Error();
+          const createConnectionErr: any = new Error('Connection error');
           conn.once('connect', () => {
             resolve();
           });
@@ -68,7 +69,7 @@ export async function waitForConnection(
           });
         });
         const result = await new Promise<any>((resolve, reject) => {
-          const queryErr: any = new Error();
+          const queryErr: any = new Error('Query error');
           conn.query(`SELECT 1 + 1 AS foo;`, (err: any, result: any) => {
             if (err) {
               queryErr.message = err.message;
@@ -78,12 +79,10 @@ export async function waitForConnection(
             }
           });
         });
-        if (result && result[0] && result[0].foo === 2) {
+        if (result?.[0]?.foo === 2) {
           break;
-        } else {
-          if (lastAttempt) {
-            throw new Error('Got unexpected result: ' + JSON.stringify(result));
-          }
+        } else if (lastAttempt) {
+          throw new Error('Got unexpected result: ' + JSON.stringify(result));
         }
       } catch (ex) {
         if (lastAttempt) {
@@ -153,7 +152,6 @@ export default async function getDatabase(
   });
 
   const databaseURL =
-    // tslint:disable-next-line
     `mysql://${mysqlUser}:${mysqlPassword}@localhost:${externalPort}/${mysqlDb}` as const;
 
   await waitForConnection(databaseURL, rawOptions.connectTimeoutSeconds);

@@ -45,20 +45,15 @@ export default function printSchemaWithContext(
         `}`,
       ];
     }
-    const columnCondition = (columns: string[]) =>
-      columns.length === 0
-        ? `false`
-        : columns.length === 1
-          ? `c === ${JSON.stringify(columns[0])}`
-          : `(${columns
+    const tableConditions = tables.map(({tableName, jsonAttributes}) => {
+      const columnConditions =
+        jsonAttributes.length === 1
+          ? `c === ${JSON.stringify(jsonAttributes[0])}`
+          : `(${jsonAttributes
               .map((columnName) => `c === ${JSON.stringify(columnName)}`)
               .join(' || ')})`;
-    const tableConditions = tables.map(
-      ({tableName, jsonAttributes}) =>
-        `t === ${JSON.stringify(tableName)} && ${columnCondition(
-          jsonAttributes,
-        )}`,
-    );
+      return `t === ${JSON.stringify(tableName)} && ${columnConditions}`;
+    });
     return [
       `/**`,
       ` * JSON serialize values (v) if the table name (t) and column name (c)`,

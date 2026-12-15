@@ -1,10 +1,10 @@
-import {SQLQuery, Queryable} from '@databases/pg';
+import {Queryable, SQLQuery} from '@databases/pg';
 import {
-  bulkUpdate,
-  bulkDelete,
-  BulkOperationOptions,
   bulkCondition,
+  bulkDelete,
   bulkInsertStatement,
+  BulkOperationOptions,
+  bulkUpdate,
 } from '@databases/pg-bulk';
 
 const NO_RESULT_FOUND = `NO_RESULT_FOUND`;
@@ -56,7 +56,9 @@ export type UnorderedSelectQueryMethods =
   | 'orderByDesc'
   | 'andWhere';
 export type SelectQueryMethods =
-  UnorderedSelectQueryMethods | 'first' | 'limit';
+  | UnorderedSelectQueryMethods
+  | 'first'
+  | 'limit';
 export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
   toSql(): SQLQuery;
 
@@ -166,6 +168,7 @@ class FieldQuery<T> {
   }
   static query<T>(
     columnName: SQLQuery,
+    // oxlint-disable-next-line typescript/no-redundant-type-constituents
     q: FieldQuery<T> | unknown,
     sql: Queryable['sql'],
     toValue: (value: unknown) => unknown,
@@ -349,7 +352,8 @@ export function greaterThan<T>(value: T): FieldQuery<T> {
 
 export function jsonPath(
   path: readonly string[],
-  query: any | FieldQuery<any>,
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents
+  query: FieldQuery<unknown> | unknown,
 ): FieldQuery<any> {
   return new FieldQuery<any>(
     (columnName, sql, toValue) =>
@@ -371,7 +375,7 @@ export function caseInsensitive(
         sql`LOWER(CAST(${columnName} AS TEXT))`,
         query,
         sql,
-        (v) => `${toValue(v)}`.toLowerCase(),
+        (v) => String(toValue(v)).toLowerCase(),
       ),
     {type: 'case_insensitive', query},
   );
@@ -598,7 +602,7 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
         `Cannot add distinct field after adding order by field or add distinct multiple times without ordering`,
       );
     }
-    this._distinctColumnNames = columnNames.slice() as string[];
+    this._distinctColumnNames = [...columnNames] as string[];
     return this;
   }
   private _orderByDistinct(columnName: string, direction: 'ASC' | 'DESC') {
@@ -607,7 +611,7 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
         `Cannot call orderByAscDistinct or orderByDescDistinct after calling distinct`,
       );
     }
-    if (!this._distinctColumnNames) this._distinctColumnNames = [];
+    this._distinctColumnNames ??= [];
     if (this._distinctColumnNames.length !== this._orderByQueries.length) {
       throw new Error(
         `Cannot call orderByAscDistinct or orderByDescDistinct after calling orderByAscDistinct or orderByDescDistinct`,
@@ -703,7 +707,10 @@ type BulkRecord<TParameters, TKey extends keyof TParameters> = {
   readonly [key in Exclude<keyof TParameters, TKey>]?: undefined;
 };
 
-type BulkInsertFields<TInsertParameters, TKey extends keyof TInsertParameters> =
+type BulkInsertFields<
+  TInsertParameters,
+  TKey extends keyof TInsertParameters,
+> =
   | TKey
   | {
       readonly [
@@ -821,6 +828,7 @@ class Table<TRecord, TInsertParameters> {
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
+        // oxlint-disable-next-line typescript/require-array-sort-compare
         columnsToInsert: [
           ...new Set([
             ...columnsToInsert,
@@ -853,6 +861,7 @@ class Table<TRecord, TInsertParameters> {
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
+        // oxlint-disable-next-line typescript/require-array-sort-compare
         columnsToInsert: [
           ...new Set([
             ...columnsToInsert,
@@ -895,6 +904,7 @@ class Table<TRecord, TInsertParameters> {
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
+        // oxlint-disable-next-line typescript/require-array-sort-compare
         columnsToInsert: [
           ...new Set([
             ...columnsToInsert,
@@ -988,7 +998,8 @@ class Table<TRecord, TInsertParameters> {
 
   private async _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
     onConflict:
-      null | ((columnNames: Array<keyof TRecordsToInsert[number]>) => SQLQuery),
+      | null
+      | ((columnNames: (keyof TRecordsToInsert[number])[]) => SQLQuery),
     ...rows: TRecordsToInsert
   ): Promise<TRecord[]> {
     if (rows.length === 0) return [];
@@ -1000,6 +1011,7 @@ class Table<TRecord, TInsertParameters> {
         columnNamesSet.add(columnName as keyof typeof row);
       }
     }
+    // oxlint-disable-next-line typescript/require-array-sort-compare
     const columnNames = [...columnNamesSet].sort();
     const columnNamesSql = sql.join(
       columnNames.map((columnName) => sql.ident(columnName)),
@@ -1289,6 +1301,7 @@ function getTable<TRecord, TInsertParameters>(
       let bulkOperationsBase = bulkOperationOptionsCache.get(queryable.sql);
       if (tableSchema && !bulkOperationsBase) {
         bulkOperationsBase =
+          // oxlint-disable-next-line typescript/no-unnecessary-condition
           tableSchema &&
           getBulkOperationOptionsBase<
             keyof TRecord | keyof TInsertParameters,
@@ -1475,14 +1488,15 @@ function getTableSerializeValue(
 ): (columnName: string, value: unknown) => unknown {
   const jsonColumns = new Set(
     tableSchema.columns
-      .filter((c) => c.typeId === 114 || c.typeId === 3802)
+      .filter((c) => c.typeId === 114 || c.typeId === 3_802)
       .map((c) => c.name),
   );
   const jsonArrayColumns = new Set(
     tableSchema.columns
-      .filter((c) => c.typeId === 199 || c.typeId === 3807)
+      .filter((c) => c.typeId === 199 || c.typeId === 3_807)
       .map((c) => c.name),
   );
+  // oxlint-disable-next-line typescript/no-unnecessary-condition
   return tableSchema
     ? (columnName, value) => {
         if (jsonColumns.has(columnName)) {

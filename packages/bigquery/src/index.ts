@@ -1,4 +1,4 @@
-import sql, {SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
 import {
   BigQuery,
   BigQueryDate,
@@ -9,7 +9,6 @@ import {
   BigQueryTimestamp,
   Geography,
 } from '@google-cloud/bigquery';
-// tslint:disable-next-line
 import {createRequire} from 'node:module';
 import BigQueryClientImplementation from './implementation/BigQueryClient';
 import BigQueryClient from './types/BigQueryClient';
@@ -20,10 +19,10 @@ import BigQueryTableType from './types/BigQueryTableType';
 import BigQueryPartitionType from './types/BigQueryPartitionType';
 import BigQueryFieldSchema from './types/BigQueryFieldSchema';
 import CreateTableOptions, {
-  CreateMaterializedViewOptions,
-  CreateViewOptions,
   CreateExternalTableOptions,
+  CreateMaterializedViewOptions,
   CreateStandardTableOptions,
+  CreateViewOptions,
 } from './types/CreateTableOptions';
 import Queryable from './types/Queryable';
 
@@ -57,12 +56,14 @@ function shouldWrapIntegers(bigIntMode: ConnectionOptions['bigIntMode']) {
     case 'number':
       return {integerTypeCastFunction: (value: string) => parseInt(value, 10)};
     case 'string':
-      return {integerTypeCastFunction: (value: string) => `${value}`};
+      return {integerTypeCastFunction: String};
     case 'bigint':
-      return {integerTypeCastFunction: (value: string) => BigInt(value)};
+      return {integerTypeCastFunction: BigInt};
     case 'BigQueryInt':
     case undefined:
       return true;
+    default:
+      return bigIntMode satisfies never;
   }
 }
 

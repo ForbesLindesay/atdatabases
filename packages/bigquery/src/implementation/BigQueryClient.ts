@@ -1,4 +1,4 @@
-import sql, {SQLQuery, SQL} from '@databases/sql';
+import sql, {SQL, SQLQuery} from '@databases/sql';
 import {BigQuery} from '@google-cloud/bigquery';
 import BigQueryClient from '../types/BigQueryClient';
 import BigQueryDriver from './BigQueryDriver';
@@ -29,7 +29,7 @@ export default class BigQueryClientImplementation implements BigQueryClient {
   queryStream(
     query: SQLQuery,
     options: BigQueryStreamOptions = {},
-  ): ReadableStream<any> {
+  ): ReadableStream {
     return this._driver.queryStream(query, options, this._createQueryJob);
   }
 

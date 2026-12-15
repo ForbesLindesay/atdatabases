@@ -3,8 +3,8 @@ import MigrationsContext, {sortMigrations} from '../MigrationContext';
 import DatabaseEngine from '../types/DatabaseEngine';
 import Result from '../types/Result';
 import {
-  MigrationWithNoValidExport,
   ConcurrentMigrationsError,
+  MigrationWithNoValidExport,
 } from '../types/MigrationError';
 import Operation from '../types/Operation';
 
@@ -36,7 +36,7 @@ export default async function applyOperations<TMigration>(
         while (rolllbackSteps.length) {
           try {
             await rolllbackSteps.pop()!();
-          } catch (_ex) {
+          } catch {
             // ignore nested error
           }
         }
@@ -51,7 +51,7 @@ export default async function applyOperations<TMigration>(
             return Result.ok();
           }
           switch (op.kind) {
-            case 'apply':
+            case 'apply': {
               const migrationLoadResult = await engine.directory.loadMigration(
                 op.value.name,
               );
@@ -62,6 +62,7 @@ export default async function applyOperations<TMigration>(
               }
               await tx.applyMigration(migrationLoadResult.value);
               break;
+            }
             case 'applied':
               await tx.markAsApplied(op.value);
               break;
@@ -77,7 +78,7 @@ export default async function applyOperations<TMigration>(
               try {
                 await engine.directory.read(op.value.name);
                 exists = true;
-              } catch (ex) {
+              } catch {
                 exists = false;
               }
               if (exists) {
@@ -112,7 +113,6 @@ export default async function applyOperations<TMigration>(
             default:
               op satisfies never;
               throw new Error('Invalid op type');
-              break;
           }
           await logging.afterOperation(op);
         }

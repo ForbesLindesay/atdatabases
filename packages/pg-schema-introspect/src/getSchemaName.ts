@@ -6,7 +6,7 @@ export default async function getSchemaName(
 ): Promise<string> {
   const namespaces = (await connection.query(
     sql`SELECT nspname FROM pg_catalog.pg_namespace WHERE oid = ${schemaID}`,
-  )) as Array<{nspname: string}>;
+  )) as {nspname: string}[];
   if (namespaces.length !== 1) {
     throw new Error(`Could not find schema with oid ${schemaID}`);
   }

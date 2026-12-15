@@ -45,7 +45,7 @@ export function escapeMySqlIdentifier(
     'http://dev.mysql.com/doc/refman/5.7/en/identifiers.html',
   );
 
-  if (str[str.length - 1] === ' ') {
+  if (str.endsWith(' ')) {
     throw new Error('MySQL identifiers may not end in whitespace');
   }
 
@@ -87,7 +87,8 @@ function quoteString(str: string, quoteChar: string) {
   );
 }
 
-const NON_ASCII = /[^\u0001-\u007f]/;
+// oxlint-disable-next-line no-control-regex
+const NON_ASCII = /[^\u0001-\u007F]/;
 function assertAscii(str: string, db: string, unicodeAvailable: boolean) {
   if (NON_ASCII.test(str)) {
     throw new Error(
@@ -100,7 +101,8 @@ function assertAscii(str: string, db: string, unicodeAvailable: boolean) {
   }
 }
 
-const NON_UNICODE = /[^\u0001-\uffff]/;
+// oxlint-disable-next-line no-control-regex
+const NON_UNICODE = /[^\u0001-\uFFFF]/;
 function assertUnicode(str: string, db: string) {
   // U+0001 .. U+007F
   // U+0080 .. U+FFFF
@@ -119,7 +121,7 @@ function minLength(str: string, db: string) {
 function maxLength(str: string, length: number, db: string, ref: string) {
   if (str.length > length) {
     throw new Error(
-      `${db} identifiers must not be longer than ${length} characters. ${str}`,
+      `${db} identifiers must not be longer than ${length} characters (see ${ref}). ${str}`,
     );
   }
 }

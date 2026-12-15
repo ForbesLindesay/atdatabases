@@ -1,8 +1,8 @@
 import ms from 'ms';
-import {parse, startChain, param} from 'parameter-reducers';
+import {param, parse, startChain} from 'parameter-reducers';
 import * as ta from 'type-assertions';
 import {getMySqlConfigSync} from '@databases/mysql-config';
-import getDatabase, {MySqlTestOptions, killDatabase} from '.';
+import getDatabase, {killDatabase, MySqlTestOptions} from '.';
 import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const seconds = <TName extends string>(keys: string[], name: TName) => {
@@ -12,10 +12,11 @@ const seconds = <TName extends string>(keys: string[], name: TName) => {
     }
     try {
       const value = ms(str);
+      // oxlint-disable-next-line typescript/no-unnecessary-condition
       if (value !== undefined) {
-        return {valid: true, value: Math.round(value / 1000)};
+        return {valid: true, value: Math.round(value / 1_000)};
       }
-    } catch (ex) {
+    } catch {
       // return default error message
     }
     return {
@@ -158,7 +159,7 @@ export async function stop(args: string[]): Promise<number> {
   return 0;
 }
 
-// prettier-ignore
+// oxfmt-ignore
 export function help(command?: string): void {
   switch (command) {
     case 'start':
@@ -225,4 +226,4 @@ export function help(command?: string): void {
       console.info(`For detailed help about a specific command, use: mysql-test help <command>`);
       break;
   }
-};
+}

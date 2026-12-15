@@ -11,7 +11,6 @@ export interface MultiKeyMap<TKeys extends Path, TValue> {
 
 export interface MultiKeyMapOptionWithMapKey<
   TKeys extends Path,
-  TValue,
   TDepth extends keyof TKeys,
   TMappedKeys extends Record<keyof TKeys, unknown>,
 > {
@@ -21,7 +20,6 @@ export interface MultiKeyMapOptionWithMapKey<
 
 export interface MultiKeyMapOptionWithoutMapKey<
   TKeys extends Path,
-  TValue,
   TDepth extends keyof TKeys,
 > {
   getCache?: () => CacheMapInput<TKeys[TDepth], unknown>;
@@ -30,24 +28,17 @@ export interface MultiKeyMapOptionWithoutMapKey<
 
 export type MultiKeyMapOption<
   TKeys extends Path,
-  TValue,
   TDepth extends keyof TKeys,
   TMappedKeys extends Record<keyof TKeys, unknown> = TKeys,
 > =
-  | MultiKeyMapOptionWithMapKey<TKeys, TValue, TDepth, TMappedKeys>
-  | MultiKeyMapOptionWithoutMapKey<TKeys, TValue, TDepth>;
+  | MultiKeyMapOptionWithMapKey<TKeys, TDepth, TMappedKeys>
+  | MultiKeyMapOptionWithoutMapKey<TKeys, TDepth>;
 
 export type MultiKeyMapOptions<
   TKeys extends Path,
-  TValue,
   TMappedKeys extends Record<keyof TKeys, unknown> = TKeys,
 > = {
-  [TDepth in keyof TKeys]: MultiKeyMapOption<
-    TKeys,
-    TValue,
-    TDepth,
-    TMappedKeys
-  >;
+  [TDepth in keyof TKeys]: MultiKeyMapOption<TKeys, TDepth, TMappedKeys>;
 };
 
 interface NormalizedMultiKeyMapOptions<TKeys extends Path, TValue, TMappedKey> {
@@ -67,13 +58,14 @@ function normalizeOptions<
   TValue,
   TMappedKeys extends Record<keyof TKeys, unknown> = TKeys,
 >(
-  options?: MultiKeyMapOptions<TKeys, TValue, TMappedKeys>,
+  options?: MultiKeyMapOptions<TKeys, TMappedKeys>,
 ): NormalizedMultiKeyMapOptions<TKeys, TValue, TMappedKeys[keyof TKeys]> {
   if (!options) return DEFAULT_OPTIONS;
 
   return {
     getCache: (depth) => {
       const option = options[depth];
+      // oxlint-disable-next-line typescript/no-unnecessary-condition
       return option?.getCache
         ? (option.getCache() as CacheMapInput<
             any,
@@ -83,11 +75,11 @@ function normalizeOptions<
     },
     getKeyMap: (depth) => {
       const option = options[depth];
-      return option?.mapKey
-        ? (option.mapKey as (
-            key: TKeys[keyof TKeys],
-          ) => TMappedKeys[keyof TKeys])
-        : (identityFn as (key: TKeys[keyof TKeys]) => TMappedKeys[keyof TKeys]);
+      return (
+        // oxlint-disable-next-line typescript/no-unnecessary-condition
+        option?.mapKey ??
+        (identityFn as (key: TKeys[keyof TKeys]) => TMappedKeys[keyof TKeys])
+      );
     },
   };
 }
@@ -97,7 +89,7 @@ export default function createMultiKeyMap<
   TValue,
   TMappedKeys extends Record<keyof TKeys, unknown> = TKeys,
 >(
-  options?: MultiKeyMapOptions<TKeys, TValue, TMappedKeys>,
+  options?: MultiKeyMapOptions<TKeys, TMappedKeys>,
 ): MultiKeyMap<TKeys, TValue> {
   return new MultiKeyMapImplementation<TKeys, TValue, TMappedKeys[keyof TKeys]>(
     normalizeOptions<TKeys, TValue, TMappedKeys>(options),
@@ -253,9 +245,7 @@ class LeafNode<TKeys extends Path, TValue> implements MultiKeyMapNode<
   constructor(value: any) {
     this._value = value;
   }
-  get size() {
-    return 1;
-  }
+  readonly size = 1;
   get(_keys: TKeys): TValue {
     return this._value;
   }

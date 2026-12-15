@@ -64,10 +64,10 @@
 			"isBackground": false,
 		},
 		{
-			"type": "npm",
-			"script": "tslint",
+			"type": "shell",
+			"command": "npx oxlint -f unix packages/*/src",
 			"group": "build",
-			"label": "Lint - TSLint",
+			"label": "Lint - oxlint",
 			"detail": "Lint all files in the workspace",
 			"presentation": {
 				"reveal": "never",
@@ -76,15 +76,16 @@
 			"problemMatcher": {
 				"applyTo": "allDocuments",
 				"owner": "javascript",
-				"fileLocation": "absolute",
+				"fileLocation": ["relative", "${workspaceFolder}"],
 				"pattern": [
 					{
-						"regexp": "^ERROR: \\(([a-z-]+)\\) (.*)\\[(\\d+), (\\d+)\\]: (.+)$",
-						"code": 1,
-						"file": 2,
-						"line": 3,
-						"column": 4,
-						"message": 5,
+						"regexp": "^(.+):(\\d+):(\\d+): (.+) \\[(Error|Warning)\\/(.+)\\]$",
+						"file": 1,
+						"line": 2,
+						"column": 3,
+						"message": 4,
+						"severity": 5,
+						"code": 6,
 					}
 				],
 			},
@@ -102,9 +103,9 @@
 		},
 		{
 			"type": "npm",
-			"script": "prettier:write",
+			"script": "format",
 			"group": "build",
-			"label": "Lint - Prettier",
+			"label": "Lint - Format",
 			"presentation": {
 				"reveal": "always",
 			},

@@ -1,6 +1,6 @@
 import {URL} from 'url';
 import {getMySqlConfigSync} from '@databases/mysql-config';
-import sql, {SQL, SQLQuery, isSqlQuery} from '@databases/sql';
+import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql';
 import Queryable, {
   Connection,
   ConnectionPool,
@@ -200,8 +200,9 @@ export default function createConnectionPool(
             return dateTimeParser(field);
           case 'TIMESTAMP':
             return timeStampParser(field);
+          default:
+            return next();
         }
-        return next();
       },
     },
     {
@@ -228,7 +229,7 @@ function validateMySqlUrl(urlString: string) {
   let url;
   try {
     url = new URL(urlString);
-  } catch (ex) {
+  } catch {
     throw new Error(
       'Invalid MySQL connection string, expected a URI: ' + urlString,
     );
@@ -260,6 +261,8 @@ function getTinyIntParser(
       return (f) => parseNullable(f.string(), (s) => parseInt(s, 10));
     case 'boolean':
       return (f) => parseNullable(f.string(), (s) => s !== '0');
+    default:
+      return mode satisfies never;
   }
 }
 function getBigIntParser(
@@ -271,7 +274,9 @@ function getBigIntParser(
     case 'string':
       return (f) => f.string();
     case 'bigint':
-      return (f) => parseNullable(f.string(), (s) => BigInt(s));
+      return (f) => parseNullable(f.string(), BigInt);
+    default:
+      return mode satisfies never;
   }
 }
 function getDateParser(
@@ -284,7 +289,7 @@ function getDateParser(
     case 'date-object':
       return (f) =>
         parseNullable(f.string(), (s) => {
-          const match = /^(\d{4})\-(\d{2})\-(\d{2})$/.exec(s);
+          const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
           if (!match) {
             throw new Error('Expected yyyy-mm-dd');
           }
@@ -312,6 +317,8 @@ function getDateParser(
             );
           }
         });
+    default:
+      return mode satisfies never;
   }
 }
 
@@ -329,20 +336,20 @@ function getDateTimeParser(
           return null;
         }
         const match =
-          /^(\d{4})\-(\d{2})\-(\d{2}) (\d{2})\:(\d{2})\:(\d{2})(?:\.(\d+))?$/.exec(
+          /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$/.exec(
             fBuffer.toString(),
           );
         if (!match) {
           throw new Error('Expected yyyy-mm-dd HH:MM:SS');
         }
         let ms = match[7]
-          ? parseInt(match[7].length > 3 ? match[7].substr(0, 3) : match[7], 10)
+          ? parseInt(match[7].length > 3 ? match[7].slice(0, 3) : match[7], 10)
           : 0;
         if (match[7]?.length === 2) {
-          ms = ms * 10;
+          ms *= 10;
         }
         if (match[7]?.length === 1) {
-          ms = ms * 100;
+          ms *= 100;
         }
         if (timeZone === 'utc') {
           return new Date(
@@ -368,5 +375,7 @@ function getDateTimeParser(
           );
         }
       };
+    default:
+      return mode satisfies never;
   }
 }

@@ -1,4 +1,4 @@
-import {Transaction, sql} from '@databases/pg';
+import {sql, Transaction} from '@databases/pg';
 
 export default async function applyMigration(db: Transaction): Promise<void> {
   await db.query(sql`

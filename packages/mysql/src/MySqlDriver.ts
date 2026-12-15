@@ -1,8 +1,8 @@
-/* tslint:disable:no-void-expression */
+/* oxlint-disable typescript/no-confusing-void-expression */
 
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
-import {SQLQuery, FormatConfig} from '@databases/sql';
+import {FormatConfig, SQLQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
 import {Connection as MySqlClient} from 'mysql2/promise';
 import TransactionOptions from './types/TransactionOptions';
@@ -72,7 +72,7 @@ export default class MySqlDriver implements Driver<
   async canRecycleConnectionAfterError(_err: Error): Promise<boolean> {
     if (!this._canRecycleConnection) return false;
     try {
-      let timeout: any | undefined;
+      let timeout: ReturnType<typeof setTimeout> | undefined;
       const result: undefined | {1?: {rows?: {0?: {result?: number}}}} =
         await Promise.race([
           this.client.query(
@@ -86,7 +86,7 @@ export default class MySqlDriver implements Driver<
         clearTimeout(timeout);
       }
       return result?.[1]?.rows?.[0]?.result === 1;
-    } catch (ex) {
+    } catch {
       return false;
     }
   }
@@ -115,7 +115,7 @@ export default class MySqlDriver implements Driver<
   async rollbackTransaction(err: Error): Promise<void> {
     try {
       await execute(this.client, `ROLLBACK`);
-    } catch (ex) {
+    } catch {
       this._canRecycleConnection = false;
       throw err;
     }
@@ -160,9 +160,9 @@ export default class MySqlDriver implements Driver<
     return results;
   }
   async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results = new Array(queries.length);
-    for (let i = 0; i < queries.length; i++) {
-      results[i] = await this._executeQuery(queries[i]);
+    const results: any[][] = [];
+    for (const query of queries) {
+      results.push(await this._executeQuery(query));
     }
     return results;
   }
@@ -242,7 +242,7 @@ async function executeQueryInternal(
     const [result] = await client.query(q.text, q.values);
     return result as any[];
   } catch (ex) {
-    handleError(ex, query, q, handlers);
+    return handleError(ex, query, q, handlers);
   }
 }
 
@@ -257,12 +257,12 @@ function handleError(
   if (mySqlError) {
     const {start, end, message: oldMessage} = mySqlError;
     const message = oldMessage.replace(
-      / near \'((?:.|\n)+)\' at line (\d+)$/,
+      / near '((?:.|\n)+)' at line (\d+)$/,
       ` near:\n\n${codeFrameColumns(q.text, {start, end})}\n`,
     );
     err = Object.assign(new Error(message), ex, {message});
   } else {
-    err = Object.assign(new Error(isError(ex) ? ex.message : `${ex}`), ex);
+    err = Object.assign(new Error(isError(ex) ? ex.message : String(ex)), ex);
   }
   if (handlers.onQueryError) {
     enforceUndefined(handlers.onQueryError(query, q, err));
@@ -272,18 +272,18 @@ function handleError(
 
 function parseMySqlError(ex: unknown, queryText: string) {
   if (isMySqlError(ex)) {
-    const match = / near \'((?:.|\n)+)\' at line (\d+)$/.exec(ex.sqlMessage);
+    const match = / near '((?:.|\n)+)' at line (\d+)$/.exec(ex.sqlMessage);
     if (match) {
       const index = queryText.indexOf(match[1]);
       if (index === queryText.lastIndexOf(match[1])) {
-        const linesUptoStart = queryText.substr(0, index).split('\n');
+        const linesUptoStart = queryText.slice(0, index).split('\n');
         const line = linesUptoStart.length;
         const start = {
           line,
           column: linesUptoStart[linesUptoStart.length - 1].length,
         };
         const linesUptoEnd = queryText
-          .substr(0, index + match[1].length)
+          .slice(0, index + match[1].length)
           .split('\n');
         const end = {
           line: linesUptoEnd.length,

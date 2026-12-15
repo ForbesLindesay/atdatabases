@@ -1,10 +1,10 @@
 import sqlite from 'sqlite3';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {
-  SQLQuery,
-  isSqlQuery,
-  FormatConfig,
   assertSqlQuery,
+  FormatConfig,
+  isSqlQuery,
+  SQLQuery,
 } from '@databases/sql';
 import Mutex from './Mutex';
 
@@ -19,9 +19,9 @@ const sqliteFormat: FormatConfig = {
 export enum DatabaseConnectionMode {
   ReadOnly = sqlite.OPEN_READONLY,
   ReadWrite = sqlite.OPEN_READWRITE,
-  // tslint:disable-next-line:no-bitwise
+  // oxlint-disable-next-line no-bitwise
   ReadWriteCreate = sqlite.OPEN_READWRITE | sqlite.OPEN_CREATE,
-  // tslint:disable-next-line:no-bitwise
+  // oxlint-disable-next-line no-bitwise
   ReadCreate = sqlite.OPEN_READONLY | sqlite.OPEN_CREATE,
   Create = sqlite.OPEN_CREATE,
 }
@@ -46,7 +46,7 @@ export interface DatabaseConnectionOptions {
 
 export interface DatabaseTransaction {
   query(query: SQLQuery): Promise<any[]>;
-  queryStream(query: SQLQuery): ReadableStream<any>;
+  queryStream(query: SQLQuery): ReadableStream;
 }
 export interface DatabaseConnection extends DatabaseTransaction {
   tx<T>(fn: (db: DatabaseTransaction) => Promise<T>): Promise<T>;
@@ -61,7 +61,7 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
     assertSqlQuery(query);
     return runQuery(query, this._database, async (fn) => fn());
   }
-  queryStream(query: SQLQuery): ReadableStream<any> {
+  queryStream(query: SQLQuery): ReadableStream {
     assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) => fn());
   }
@@ -86,7 +86,7 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
       this._mutex.readLock(fn),
     );
   }
-  queryStream(query: SQLQuery): ReadableStream<any> {
+  queryStream(query: SQLQuery): ReadableStream {
     assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) =>
       this._mutex.readLock(fn),
@@ -161,7 +161,7 @@ function runQueryStream(
   query: SQLQuery,
   database: sqlite.Database,
   lock: <T>(fn: () => Promise<T>) => Promise<T>,
-): ReadableStream<any> {
+): ReadableStream {
   const {text, values} = query.format(sqliteFormat);
   let isClosed = false;
   let isCancelled = false;
@@ -178,8 +178,8 @@ function runQueryStream(
                 isClosed = true;
                 releaseMutex();
                 if (!isCancelled) controller.error(err);
-              } else {
-                if (!isCancelled) controller.enqueue(row);
+              } else if (!isCancelled) {
+                controller.enqueue(row);
               }
             },
             (err) => {

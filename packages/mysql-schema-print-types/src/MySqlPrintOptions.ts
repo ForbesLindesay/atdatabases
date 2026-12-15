@@ -47,6 +47,8 @@ export default class MySqlPrintOptions implements PrintOptions<TypeID> {
         return 2;
       case 'serializeValue':
         return 3;
+      default:
+        return id satisfies never;
     }
   }
   getExportNameTemplate(id: TypeID): string {
@@ -61,6 +63,8 @@ export default class MySqlPrintOptions implements PrintOptions<TypeID> {
         return this._v('primaryKeyTypeName');
       case 'serializeValue':
         return this._v('serializeValueTypeName');
+      default:
+        return id satisfies never;
     }
   }
   getFilenameTemplate(id: TypeID): string {
@@ -75,6 +79,8 @@ export default class MySqlPrintOptions implements PrintOptions<TypeID> {
         return this._v('primaryKeyFileName');
       case 'serializeValue':
         return this._v('serializeValueFileName');
+      default:
+        return id satisfies never;
     }
   }
   getTemplateValues(id: TypeID): Record<string, string> {
@@ -90,6 +96,8 @@ export default class MySqlPrintOptions implements PrintOptions<TypeID> {
           TABLE_NAME: id.name,
           COLUMN_NAME: id.columnName,
         };
+      default:
+        return id satisfies never;
     }
   }
 }

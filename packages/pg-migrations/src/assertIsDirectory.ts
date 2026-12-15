@@ -8,7 +8,7 @@ export default function assertIsDirectory(
 ): string {
   try {
     if (statSync(path).isDirectory()) return resolve(path);
-  } catch (ex) {
+  } catch {
     // treat errors the same as non-directories
   }
 
@@ -23,5 +23,7 @@ export default function assertIsDirectory(
       return process.exit(1);
     case 'throw':
       throw new Error(`${path} is not a valid directory`);
+    default:
+      return mode satisfies never;
   }
 }

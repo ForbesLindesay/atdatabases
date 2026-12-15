@@ -35,7 +35,8 @@ test('parseConnectionString', () => {
   for (const example of examples) {
     const key =
       typeof example === 'string'
-        ? `Env: {} Connection String: ${example ?? undefined}`
+        ? // oxlint-disable-next-line typescript/no-unnecessary-condition
+          `Env: {} Connection String: ${example ?? undefined}`
         : `Env: ${inspect(example.env)} Connection String: ${
             example.connectionString ?? undefined
           }`;

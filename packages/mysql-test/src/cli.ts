@@ -1,6 +1,7 @@
 #! /usr/bin/env node
 
 import * as commands from './commands';
+
 const command = process.argv[2];
 const args = process.argv.slice(3);
 
@@ -43,9 +44,6 @@ switch (command) {
 }
 
 function handle(v: Promise<number>) {
-  if (!v) {
-    process.exit(0);
-  }
   v.then(
     (value) => {
       process.exit(value);

@@ -17,7 +17,11 @@ export default function getTypeScriptType(
       return printDomainType(type, context, file);
     case TypeKind.Enum:
       return printEnumType(type, context, file);
+    case TypeKind.Base:
+    case TypeKind.Composite:
+    case TypeKind.Pseudo:
+      return 'string';
+    default:
+      return type satisfies never;
   }
-
-  return 'string';
 }

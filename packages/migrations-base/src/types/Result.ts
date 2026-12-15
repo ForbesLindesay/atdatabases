@@ -1,5 +1,12 @@
-type ResultOk<TSuccess> = {readonly ok: true; readonly value: TSuccess};
-type ResultFail<TError> = {readonly ok: false; readonly reason: TError};
+interface ResultOk<TSuccess> {
+  readonly ok: true;
+  readonly value: TSuccess;
+}
+interface ResultFail<TError> {
+  readonly ok: false;
+  readonly reason: TError;
+}
+// oxlint-disable-next-line no-redeclare
 type Result<TSuccess, TError> = ResultOk<TSuccess> | ResultFail<TError>;
 
 export function ok(): ResultOk<void>;

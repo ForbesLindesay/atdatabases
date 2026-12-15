@@ -1,6 +1,6 @@
 import DatabaseEngine from './types/DatabaseEngine';
 import MigrationError from './types/MigrationError';
-import runCommand, {RunCommandOptions, Command} from './runCommand';
+import runCommand, {Command, RunCommandOptions} from './runCommand';
 import {SequenceErrorIgnoreCode} from './methods/validateMigrationsSequence';
 import applyMigrations from './commands/applyMigrations';
 import throwError from './methods/throwError';

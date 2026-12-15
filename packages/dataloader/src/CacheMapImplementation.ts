@@ -1,6 +1,6 @@
 import {AsyncCacheMap, CacheMap, CacheMapInput, KeyPrefix} from './types';
 
-const supportsDeleteSpreadCache = new WeakMap<Function, boolean>();
+const supportsDeleteSpreadCache = new WeakMap<object, boolean>();
 
 function supportsDeleteSpreadUncached<TKey, TValue>(
   cacheMap: CacheMapInput<TKey, TValue>,
@@ -60,7 +60,7 @@ class CacheMapImplementation<TKey, TResult, TMappedKey> implements CacheMap<
       for (const key of this._map.keys()) {
         const k: unknown = key;
         if (typeof k !== 'string') {
-          throw new Error(
+          throw new TypeError(
             `This cache contains non-string keys so you cannot use deletePrefix.`,
           );
         }

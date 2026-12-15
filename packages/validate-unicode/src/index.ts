@@ -1,19 +1,20 @@
+/* oxlint-disable unicorn/prefer-code-point */
 /**
  * Replace any un-matched surrogate pairs with \uFFFD so that
  * the string is guaranteed to be a valid utf8 string.
  */
 export function removeInvalidUnicode(str: string): string {
-  return str.replace(/[\uD800-\uDFFF]/g, (chr: string, pos: number) => {
-    if (chr.charCodeAt(0) <= 0xdbff) {
+  return str.replaceAll(/[\uD800-\uDFFF]/g, (chr: string, pos: number) => {
+    if (chr.charCodeAt(0) <= 0xdb_ff) {
       return pos < str.length &&
-        str.charCodeAt(pos + 1) >= 0xdc00 &&
-        str.charCodeAt(pos + 1) <= 0xdfff
+        str.charCodeAt(pos + 1) >= 0xdc_00 &&
+        str.charCodeAt(pos + 1) <= 0xdf_ff
         ? chr
         : '\uFFFD';
     } else {
       return pos > 0 &&
-        str.charCodeAt(pos - 1) >= 0xd800 &&
-        str.charCodeAt(pos - 1) <= 0xdbff
+        str.charCodeAt(pos - 1) >= 0xd8_00 &&
+        str.charCodeAt(pos - 1) <= 0xdb_ff
         ? chr
         : '\uFFFD';
     }
@@ -28,25 +29,22 @@ export function isValidUnicode(str: string): boolean {
   if (typeof str !== 'string') return false;
   const pattern = /[\uD800-\uDFFF]/g;
   let match;
-  // tslint:disable-next-line:no-conditional-assignment
   while ((match = pattern.exec(str))) {
     const pos = match.index;
-    if (str.charCodeAt(pos) <= 0xdbff) {
+    if (str.charCodeAt(pos) <= 0xdb_ff) {
       if (
         pos === str.length - 1 ||
-        str.charCodeAt(pos + 1) < 0xdc00 ||
-        str.charCodeAt(pos + 1) > 0xdfff
+        str.charCodeAt(pos + 1) < 0xdc_00 ||
+        str.charCodeAt(pos + 1) > 0xdf_ff
       ) {
         return false;
       }
-    } else {
-      if (
-        pos === 0 ||
-        str.charCodeAt(pos - 1) < 0xd800 ||
-        str.charCodeAt(pos - 1) > 0xdbff
-      ) {
-        return false;
-      }
+    } else if (
+      pos === 0 ||
+      str.charCodeAt(pos - 1) < 0xd8_00 ||
+      str.charCodeAt(pos - 1) > 0xdb_ff
+    ) {
+      return false;
     }
   }
   return true;

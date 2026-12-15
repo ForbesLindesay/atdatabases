@@ -1,12 +1,12 @@
 import {getMySqlConfigSync} from '@databases/mysql-config';
 import getDatabase, {MySqlTestOptions} from '../';
-import {spawnBuffered, execBuffered} from 'modern-spawn';
+import {execBuffered, spawnBuffered} from 'modern-spawn';
 
 const config = getMySqlConfigSync();
 const DEFAULT_ENV_VAR =
   process.env.MYSQL_TEST_ENV_VAR || config.connectionStringEnvironmentVariable;
 
-export const killers: Array<() => Promise<void>> = [];
+export const killers: (() => Promise<void>)[] = [];
 
 export default async function setup(
   opts: Partial<MySqlTestOptions> & {
@@ -16,7 +16,7 @@ export default async function setup(
 ): Promise<void> {
   const envVar: string = opts.environmentVariable || DEFAULT_ENV_VAR;
   const migrationsScript =
-    opts.migrationsScript ||
+    opts.migrationsScript ??
     (process.env.MYSQL_TEST_MIGRATIONS_SCRIPT
       ? process.env.MYSQL_TEST_MIGRATIONS_SCRIPT.split(' ')
       : config.test.migrationsScript);
@@ -46,6 +46,7 @@ export default async function setup(
     }
   }
   killers.push(async () => {
+    // oxlint-disable-next-line typescript/no-dynamic-delete
     delete process.env[envVar];
     await kill();
   });

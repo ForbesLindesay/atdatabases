@@ -1,12 +1,12 @@
 import {Readable} from 'stream';
-import connect, {sql, BigQueryTableType, BigQueryPartitionType} from '..';
+import connect, {BigQueryPartitionType, BigQueryTableType, sql} from '..';
 
 // TO test locally, you must run both these commands:
 //
 // gcloud init
 // gcloud auth application-default login
 
-const testRunId = new Date().toISOString().replace(/[^0-9]/g, ``);
+const testRunId = new Date().toISOString().replaceAll(/[^0-9]/g, ``);
 const streamTableName = `stream_table_${testRunId}`;
 
 const db = connect({location: `EU`, projectId: `forbeslindesay`});
@@ -40,12 +40,11 @@ test(`insert big records`, async () => {
 
 test(`wait`, async () => {
   // BigQuery is not transactional. We cannot guarantee that the records we wrote will be immediately available
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await new Promise((resolve) => setTimeout(resolve, 2_000));
 });
 
 test(`modern stream in batches`, async () => {
   let i = 0;
-  // tslint:disable-next-line
   for await (const batch of db.queryStream(
     sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
     {emitBatches: true},
@@ -61,7 +60,6 @@ test(`modern stream in batches`, async () => {
 
 test(`modern stream`, async () => {
   let i = 0;
-  // tslint:disable-next-line
   for await (const row of db.queryStream(
     sql`SELECT * FROM ${sql.ident(`atdatabases_test`, streamTableName)}`,
   )) {

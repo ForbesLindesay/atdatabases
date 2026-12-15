@@ -1,10 +1,10 @@
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {
-  SQLQuery,
-  isSqlQuery,
-  FormatConfig,
   assertSqlQuery,
+  FormatConfig,
+  isSqlQuery,
+  SQLQuery,
 } from '@databases/sql/web';
 import * as ws from './websql-types';
 
@@ -34,7 +34,7 @@ export class Transaction {
 
 function convertError(err: any, query: string) {
   if (!err || typeof err.message !== 'string') return err;
-  const match = /near \"([^\"]+)\"/.exec(err.message);
+  const match = /near "([^"]+)"/.exec(err.message);
   if (match) {
     const split = /^[a-z]+$/i.test(match[1])
       ? query.split(new RegExp(`\\b${match[1]}\\b`))
@@ -50,16 +50,12 @@ function convertError(err: any, query: string) {
           end: {line, column: column + match[1].length},
         })}\n`,
       );
-      for (const i in err) {
-        (e as any)[i] = err[i];
-      }
+      Object.assign(e, err);
       return e;
     }
   }
   const e = new Error(`${err.message}\n\n${query}`);
-  for (const i in err) {
-    (e as any)[i] = err[i];
-  }
+  Object.assign(e, err);
   return e;
 }
 export default class Database {
@@ -157,7 +153,6 @@ export default class Database {
                   return;
                 }
                 next(nextResult);
-                return;
               },
               (_, err) => {
                 return txThrow(convertError(err, text));

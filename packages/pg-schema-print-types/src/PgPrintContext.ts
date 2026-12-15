@@ -1,4 +1,4 @@
-import {Schema, ClassDetails, Type} from '@databases/pg-schema-introspect';
+import {ClassDetails, Schema, Type} from '@databases/pg-schema-introspect';
 import {FileContext, PrintContext} from '@databases/shared-print-types';
 import PgPrintOptions from './PgPrintOptions';
 import TypeID from './TypeID';
@@ -42,7 +42,7 @@ export default class PgPrintContext {
   private _getTypeOverride(type: Type): string | null {
     return (
       this.options.typeOverrides[`${type.schemaName}.${type.typeName}`] ??
-      this.options.typeOverrides[`${type.typeName}`] ??
+      this.options.typeOverrides[type.typeName] ??
       null
     );
   }

@@ -106,7 +106,7 @@ export function queryStreamInternal<TDriver extends Driver<any, any>>(
   lock: Lock,
   query: SQLQuery,
   options: QueryStreamOptions<TDriver> | undefined,
-): ReadableStream<any> {
+): ReadableStream {
   let source: StreamSource;
   return new ReadableStream(
     {

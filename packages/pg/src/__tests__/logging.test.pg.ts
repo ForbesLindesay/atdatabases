@@ -1,5 +1,3 @@
-/* tslint:disable:no-console */
-
 import connect from '..';
 import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
 
@@ -18,8 +16,8 @@ test('logging', async () => {
           )
           .join(', ')
           // .replace(/\\n/g, '\n')
-          .replace(/\"/g, `'`)
-          .replace(/\n/gm, '\n  ')})`,
+          .replaceAll('"', `'`)
+          .replaceAll(/\n/gm, '\n  ')})`,
       );
     };
 
@@ -282,7 +280,7 @@ test('docs examples - timing', async () => {
     onQueryStart: (query) => {
       startTimes.set(query, Date.now());
     },
-    onQueryResults: (query, {text}, results) => {
+    onQueryResults: (query, {text}) => {
       const start = startTimes.get(query);
       startTimes.delete(query);
 

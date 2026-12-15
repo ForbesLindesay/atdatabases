@@ -40,14 +40,14 @@ export type TypeOverridesFunction = (ctx: {
   | TypeOverridesObject
   | Promise<undefined | TypeOverridesMap | TypeOverridesObject>;
 
-export type TypeOverridesMap = {
+export interface TypeOverridesMap {
   forEach(
     callbackfn: (
       value: ParseFnText | [number | PgDataTypeID, ParseFnText],
       key: number | PgDataTypeID,
     ) => void,
   ): void;
-};
+}
 function isTypeOverridesMap(value: any): value is TypeOverridesMap {
   return (
     value !== null &&
@@ -77,7 +77,7 @@ export default class TypeOverrides {
       this._overrides.binary.set(PgDataTypeID.int8, (value) =>
         value.readBigInt64BE(0),
       );
-      this._overrides.text.set(PgDataTypeID.int8, (value) => BigInt(value));
+      this._overrides.text.set(PgDataTypeID.int8, BigInt);
     } else if (config.bigIntMode === 'number') {
       this._overrides.binary.set(PgDataTypeID.int8, (value) =>
         parseInt(value.readBigInt64BE(0).toString(10), 10),
@@ -106,7 +106,7 @@ export default class TypeOverrides {
         },
         setTypeParser: (type: number | string, ...rest: any[]): any => {
           if (typeof type === 'number') {
-            (this as any).setTypeParser(type, ...rest);
+            return (this as any).setTypeParser(type, ...rest);
           } else {
             return resolveTypeID(type).then((id) =>
               (this as any).setTypeParser(id, ...rest),
@@ -168,7 +168,7 @@ export default class TypeOverrides {
  * @param value The raw string.
  */
 export function parseComposite(value: string): string[] {
-  if (value[0] !== '(') {
+  if (!value.startsWith('(')) {
     throw new Error('composite values should start with (');
   }
   const values = [];

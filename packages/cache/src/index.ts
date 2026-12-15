@@ -207,7 +207,9 @@ export interface Cache<TKey, TValue> {
   dispose: () => void;
 }
 
-type SerializedKey = {__type: 'SerializedKey'};
+interface SerializedKey {
+  __type: 'SerializedKey';
+}
 
 interface InternalCacheKeyEvent extends CacheEvent {
   readonly key: SerializedKey;
@@ -314,9 +316,7 @@ export default function createCacheRealm(
   function addItemToBackOfEvictionQueue(item: Item) {
     item.next = null;
 
-    if (!first) {
-      first = item;
-    }
+    first ??= item;
 
     if (last) {
       last.next = item;
@@ -388,7 +388,7 @@ export default function createCacheRealm(
       for (const [key, item] of this._items) {
         const k: unknown = key;
         if (typeof k !== 'string') {
-          throw new Error(
+          throw new TypeError(
             `Cache.deletePrefix was called on a cache with non-string keys. You may want to pass the "mapKey" option to createCache to convert the keys into strings.`,
           );
         }
@@ -459,13 +459,11 @@ export default function createCacheRealm(
       const now = getTime();
 
       if (!item) {
-        if (onGet) {
-          onGet({name: this.name, key: k, isCacheHit: false});
-        }
+        if (onGet) onGet({name: this.name, key: k, isCacheHit: false});
         return undefined;
       }
 
-      if (item?.expiry != null && item.expiry <= now) {
+      if (item.expiry != null && item.expiry <= now) {
         removeItemFromEvictionQueue(item);
         this._items.delete(k);
         usedSize -= item.size;
@@ -481,9 +479,7 @@ export default function createCacheRealm(
         addItemToBackOfEvictionQueue(item);
       }
 
-      if (onGet) {
-        onGet({name: this.name, key: k, isCacheHit: true});
-      }
+      if (onGet) onGet({name: this.name, key: k, isCacheHit: true});
       item.lastAccessed = now;
       return item.value;
     }
@@ -590,6 +586,8 @@ export default function createCacheRealm(
         case 'DELETE_PREFIX':
           cache._deletePrefix(e.prefix);
           break;
+        default:
+          e satisfies never;
       }
     }
   }

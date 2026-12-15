@@ -10,7 +10,7 @@ import {
   queryStreamInternal,
   txInternal,
 } from './utils';
-import {Lock, createLock} from '@databases/lock';
+import {createLock, Lock} from '@databases/lock';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
@@ -108,7 +108,7 @@ export default class BaseConnection<
   queryStream(
     query: SQLQuery,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream<any> {
+  ): ReadableStream {
     assertSqlQuery(query);
     this._throwIfDisposed();
     return queryStreamInternal(
@@ -121,6 +121,6 @@ export default class BaseConnection<
   }
 
   async dispose(): Promise<void> {
-    return this._disposed || (this._disposed = this._lock.pool());
+    return (this._disposed ??= this._lock.pool());
   }
 }

@@ -1,10 +1,10 @@
 import {
+  invalid,
+  param,
+  ParameterReducer,
   parse,
   startChain,
   valid,
-  invalid,
-  ParameterReducer,
-  param,
 } from 'parameter-reducers';
 import {styleText} from 'util';
 import runCommand, {Command} from './runCommand';
@@ -144,17 +144,15 @@ function prepareCommand(
           } else {
             console.info(`No migrations required`);
           }
+        } else if (appliedMigrationsCount) {
+          console.info(`${appliedMigrationsCount} migrations applied`);
         } else {
-          if (appliedMigrationsCount) {
-            console.info(`${appliedMigrationsCount} migrations applied`);
-          } else {
-            console.info(`No migrations required`);
-          }
+          console.info(`No migrations required`);
         }
       } finally {
         try {
           await engine.dispose();
-        } catch (ex) {
+        } catch {
           // ignore errors closing db connections
         }
       }
@@ -242,7 +240,6 @@ export const commands: Record<string, PreparedCommand> = {
               return invalid(
                 `Expected ${key} to have a parameter that is one of: 'migration_file_missing' | 'migration_file_edited' | 'migration_order_change'`,
               );
-              break;
           }
         }),
       )

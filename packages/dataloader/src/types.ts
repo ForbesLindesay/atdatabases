@@ -1,7 +1,7 @@
 export type Path = readonly [unknown, ...(readonly unknown[])];
 export type SubPath<TKeys extends readonly unknown[]> = TKeys extends readonly [
   ...infer THead,
-  infer TTail,
+  unknown,
 ]
   ? {readonly [i in keyof TKeys]: TKeys[i]} | SubPath<THead>
   : never;

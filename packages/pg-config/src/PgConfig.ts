@@ -16,8 +16,8 @@ function withDefault<TValue, TDefault = TValue>(
 }
 
 function integer({
-  min = -Math.pow(2, 31),
-  max = Math.pow(2, 32),
+  min = -(2 ** 31),
+  max = 2 ** 32,
 }: {
   min?: number;
   max?: number;
@@ -97,18 +97,19 @@ export interface TestConfig {
   pgDb: string;
 }
 
-export const TestConfigSchema: ft.Runtype<TestConfig> = ft
-  .Object({
+export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
+  `TestConfig`,
+  ft.Object({
     debug: withDefault(ft.Boolean, false),
     migrationsScript: ft.Union(ft.String, ft.Array(ft.String), ft.Undefined),
     image: withDefault(ft.String, `postgres:18.4-alpine`),
     containerName: withDefault(ft.String, `pg-test`),
     connectTimeoutSeconds: withDefault(integer({min: 0}), 20),
-    port: withDefault(integer({min: 0, max: 65535}), undefined),
+    port: withDefault(integer({min: 0, max: 65_535}), undefined),
     pgUser: withDefault(ft.String, `test-user`),
     pgDb: withDefault(ft.String, `test-db`),
-  })
-  .withConstraint((value) => true, {name: `TestConfig`});
+  }),
+);
 
 export enum PgTypesDomainTypeMode {
   strict_brand = 'strict_brand',
@@ -344,8 +345,9 @@ export interface TypesConfig {
   requireExplicitDefaults: boolean;
 }
 
-export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft
-  .Object({
+export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft.Named(
+  `TypesConfig`,
+  ft.Object({
     directory: withDefault(ft.String, `__generated__`),
     domainTypeMode: withDefault(
       ft.Enum(`PgTypesDomainTypeMode`, PgTypesDomainTypeMode),
@@ -416,8 +418,8 @@ export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft
     ),
 
     requireExplicitDefaults: withDefault(ft.Boolean, false),
-  })
-  .withConstraint((value) => true, {name: `TypesConfig`});
+  }),
+);
 
 interface PgConfig {
   /**

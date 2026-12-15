@@ -5,6 +5,7 @@ import PgDriver from './PgDriver';
 import definePrecondition from './definePrecondition';
 import TypeOverrides from './TypeOverrides';
 import EventHandlers from './types/EventHandlers';
+
 const {Client} = pg;
 type SSLConfig = null | {
   allowFallback: boolean;
@@ -41,13 +42,11 @@ export default function createConnectionSource(
   };
   const precondition = definePrecondition(async (): Promise<PgDriver> => {
     const start = Date.now();
-    let error: {message: string} | undefined;
+    let error: Error;
     let attemptCount = 0;
     do {
       attemptCount++;
-      if (attemptCount) {
-        await new Promise((resolve) => setTimeout(resolve, attemptCount * 100));
-      }
+      if (attemptCount) await delay(attemptCount * 100);
 
       for (const {host, port} of hosts) {
         options.host = host;
@@ -81,8 +80,8 @@ export default function createConnectionSource(
               );
               await connection.connect();
               return connection;
-            } catch (ex: any) {
-              error = ex;
+            } catch (ex) {
+              error = ex as Error;
             }
           }
         }
@@ -91,8 +90,8 @@ export default function createConnectionSource(
       // If you try to connect very quickly after postgres boots (e.g. intesting environments)
       // you can get an error of "Connection terminated unexpectedly". For this reason, we retry
       // all possible connections for up to 2 seconds
-    } while (Date.now() - start < 2000);
-    throw error;
+    } while (Date.now() - start < 2_000);
+    throw error!;
   });
 
   const getConnection = async (): Promise<PgDriver> => {
@@ -108,11 +107,14 @@ export default function createConnectionSource(
         );
         await client.connect();
         return client;
-      } catch (ex) {
+      } catch {
         precondition.resetPrecondition();
         return await getConnection();
       }
     }
   };
   return getConnection;
+}
+async function delay(ms: number) {
+  await new Promise((resolve) => setTimeout(resolve, ms));
 }

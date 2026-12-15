@@ -1,15 +1,15 @@
 import {escapeSQLiteIdentifier} from '@databases/escape-identifier';
 import sql, {
-  SQLQuery,
-  isSqlQuery,
-  FormatConfig,
   assertSqlQuery,
+  FormatConfig,
+  isSqlQuery,
+  SQLQuery,
 } from '@databases/sql';
 import splitSqlQuery from '@databases/split-sql-query';
 import DatabaseConstructor, {
-  Statement,
-  Options as DatabaseOptions,
   Database,
+  Options as DatabaseOptions,
+  Statement,
 } from 'better-sqlite3';
 
 export type {SQLQuery};
@@ -110,7 +110,7 @@ function runOneQuery(query: SQLQuery, database: Database): any[] {
   } catch (_err) {
     const err = _err as Error;
     // TODO we should be able to catch this before calling all()
-    if (err.message.indexOf('This statement does not return data') >= 0) {
+    if (err.message.includes('This statement does not return data')) {
       stm.run(...values);
       return [];
     }
@@ -126,6 +126,7 @@ function* runQueryStream(
   const {text, values} = query.format(sqliteFormat);
   const stm = database.prepare(text);
   const rows = stm.iterate(...values);
+  // oxlint-disable-next-line typescript/no-unnecessary-condition
   for (const row of rows || []) {
     yield row;
   }

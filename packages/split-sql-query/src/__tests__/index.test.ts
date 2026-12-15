@@ -1,5 +1,5 @@
-import sql, {SQLQuery, FormatConfig} from '@databases/sql';
-import splitSqlQuery, {hasValues, hasSemicolonBeforeEnd} from '..';
+import sql, {FormatConfig, SQLQuery} from '@databases/sql';
+import splitSqlQuery, {hasSemicolonBeforeEnd, hasValues} from '..';
 
 test('hasValues', () => {
   expect(hasValues(sql`SELECT * FROM ${sql.ident('my_table')}`)).toBe(false);

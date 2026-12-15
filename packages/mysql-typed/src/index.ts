@@ -1,4 +1,4 @@
-import type {SQL, SQLQuery, Queryable} from '@databases/mysql';
+import type {Queryable, SQL, SQLQuery} from '@databases/mysql';
 
 export interface SelectQuery<TRecord> {
   all(): Promise<TRecord[]>;
@@ -38,6 +38,7 @@ class FieldQuery<T> {
   }
   static query<T>(
     columnName: string,
+    // oxlint-disable-next-line typescript/no-redundant-type-constituents
     q: FieldQuery<T> | unknown,
     sql: Queryable['sql'],
     toValue: (columnName: string, value: unknown) => unknown,
@@ -263,6 +264,7 @@ class Table<TRecord, TInsertParameters> {
         columnNamesSet.add(columnName as keyof typeof row);
       }
     }
+    // oxlint-disable-next-line typescript/require-array-sort-compare
     const columnNames = [...columnNamesSet].sort();
     const columnNamesSql = sql.join(
       columnNames.map((columnName) => sql.ident(columnName)),
