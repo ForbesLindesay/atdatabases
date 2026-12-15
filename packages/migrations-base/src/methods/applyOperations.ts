@@ -36,7 +36,7 @@ export default async function applyOperations<TMigration>(
         while (rolllbackSteps.length) {
           try {
             await rolllbackSteps.pop()!();
-          } catch (_ex) {
+          } catch {
             // ignore nested error
           }
         }
@@ -77,7 +77,7 @@ export default async function applyOperations<TMigration>(
               try {
                 await engine.directory.read(op.value.name);
                 exists = true;
-              } catch (ex) {
+              } catch {
                 exists = false;
               }
               if (exists) {
@@ -112,7 +112,6 @@ export default async function applyOperations<TMigration>(
             default:
               op satisfies never;
               throw new Error('Invalid op type');
-              break;
           }
           await logging.afterOperation(op);
         }

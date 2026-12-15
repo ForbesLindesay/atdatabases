@@ -119,7 +119,7 @@ function minLength(str: string, db: string) {
 function maxLength(str: string, length: number, db: string, ref: string) {
   if (str.length > length) {
     throw new Error(
-      `${db} identifiers must not be longer than ${length} characters. ${str}`,
+      `${db} identifiers must not be longer than ${length} characters (see ${ref}). ${str}`,
     );
   }
 }

@@ -187,7 +187,7 @@ export default class PgDriver implements Driver<
     try {
       this._throwPendingIdleError();
       await execute(this.client, `ROLLBACK`);
-    } catch (ex) {
+    } catch {
       this._canRecycleConnection = false;
       throw err;
     }
@@ -276,9 +276,9 @@ export default class PgDriver implements Driver<
     }
   }
   async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results = new Array(queries.length);
-    for (let i = 0; i < queries.length; i++) {
-      results[i] = await this._executeQuery(queries[i]);
+    const results: any[][] = [];
+    for (const query of queries) {
+      results.push(await this._executeQuery(query));
     }
     return results;
   }
@@ -405,8 +405,8 @@ function handleError(
     // position in the error message is 1-based, code-frame columns and string indexes are 0-based
     const position = parseInt(ex.position, 10) - 1;
     const match =
-      /syntax error at or near \"([^\"\n]+)\"/.exec(ex.message) ||
-      /relation \"([^\"\n]+)\" does not exist/.exec(ex.message);
+      /syntax error at or near "([^"\n]+)"/.exec(ex.message) ||
+      /relation "([^"\n]+)" does not exist/.exec(ex.message);
     let column = 0;
     let line = 1;
     for (let i = 0; i < position; i++) {

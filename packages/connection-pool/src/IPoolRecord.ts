@@ -47,7 +47,7 @@ function setRecordState<T>(
   onTimeout?:
     | ((record: IActivePoolRecord<T>) => void)
     | ((record: IIdlePoolRecord<T>) => void),
-  timeoutMilliseconds?: number | undefined,
+  timeoutMilliseconds?: number,
 ): IPoolRecord<T> {
   if (record.idleTimeout !== undefined) {
     clearTimeout(record.idleTimeout);

@@ -3,7 +3,7 @@ import {DatabaseEngineBase} from '../types/DatabaseEngine';
 
 export default function throwError(
   error: MigrationError,
-  {databaseName, packageName, cliName}: DatabaseEngineBase,
+  {databaseName, packageName}: DatabaseEngineBase,
 ): never {
   switch (error.code) {
     case 'database_version':
@@ -52,10 +52,8 @@ export default function throwError(
       );
     case 'missing_migration':
       throw new Error(`Unable to find the migration with index ${error.index}`);
-      break;
     case 'missing_parameter':
       throw new Error(`This command requires a value for: ${error.name}`);
-      break;
     default:
       error satisfies never;
       throw new Error('Unexpected error encountered');

@@ -8,7 +8,7 @@ import Configuration, {
 } from './Configuration';
 
 export function isKeywordValueConnectionString(str: string): boolean {
-  return /^\s*[a-z_]+\s*\=/.test(str);
+  return /^\s*[a-z_]+\s*=/.test(str);
 }
 export default function parseKeywordValueConnectionString(
   str: string,

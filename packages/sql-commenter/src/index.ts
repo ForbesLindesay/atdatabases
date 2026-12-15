@@ -52,7 +52,7 @@ function valueSerialization(rawString: string) {
   return `'${escaped}'`;
 }
 function valueDeserialization(rawString: string) {
-  const match = /^\'(.*)\'$/.exec(rawString);
+  const match = /^'(.*)'$/.exec(rawString);
   if (!match) throw new Error('Invalid value');
   // Remove the wrapping single quotes, e.g. 'FOO%20\'BAR' becomes FOO%20\'BAR
   const unquoted = match[1];

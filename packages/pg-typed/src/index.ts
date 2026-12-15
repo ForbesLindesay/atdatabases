@@ -166,6 +166,7 @@ class FieldQuery<T> {
   }
   static query<T>(
     columnName: SQLQuery,
+    // oxlint-disable-next-line typescript/no-redundant-type-constituents
     q: FieldQuery<T> | unknown,
     sql: Queryable['sql'],
     toValue: (value: unknown) => unknown,
@@ -349,7 +350,8 @@ export function greaterThan<T>(value: T): FieldQuery<T> {
 
 export function jsonPath(
   path: readonly string[],
-  query: any | FieldQuery<any>,
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents
+  query: FieldQuery<unknown> | unknown,
 ): FieldQuery<any> {
   return new FieldQuery<any>(
     (columnName, sql, toValue) =>
@@ -821,6 +823,7 @@ class Table<TRecord, TInsertParameters> {
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
+        // oxlint-disable-next-line typescript/require-array-sort-compare
         columnsToInsert: [
           ...new Set([
             ...columnsToInsert,
@@ -853,6 +856,7 @@ class Table<TRecord, TInsertParameters> {
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
+        // oxlint-disable-next-line typescript/require-array-sort-compare
         columnsToInsert: [
           ...new Set([
             ...columnsToInsert,
@@ -895,6 +899,7 @@ class Table<TRecord, TInsertParameters> {
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
+        // oxlint-disable-next-line typescript/require-array-sort-compare
         columnsToInsert: [
           ...new Set([
             ...columnsToInsert,
@@ -1000,6 +1005,7 @@ class Table<TRecord, TInsertParameters> {
         columnNamesSet.add(columnName as keyof typeof row);
       }
     }
+    // oxlint-disable-next-line typescript/require-array-sort-compare
     const columnNames = [...columnNamesSet].sort();
     const columnNamesSql = sql.join(
       columnNames.map((columnName) => sql.ident(columnName)),

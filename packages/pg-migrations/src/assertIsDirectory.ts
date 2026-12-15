@@ -8,7 +8,7 @@ export default function assertIsDirectory(
 ): string {
   try {
     if (statSync(path).isDirectory()) return resolve(path);
-  } catch (ex) {
+  } catch {
     // treat errors the same as non-directories
   }
 

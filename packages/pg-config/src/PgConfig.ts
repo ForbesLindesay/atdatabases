@@ -97,8 +97,9 @@ export interface TestConfig {
   pgDb: string;
 }
 
-export const TestConfigSchema: ft.Runtype<TestConfig> = ft
-  .Object({
+export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
+  `TestConfig`,
+  ft.Object({
     debug: withDefault(ft.Boolean, false),
     migrationsScript: ft.Union(ft.String, ft.Array(ft.String), ft.Undefined),
     image: withDefault(ft.String, `postgres:18.4-alpine`),
@@ -107,8 +108,8 @@ export const TestConfigSchema: ft.Runtype<TestConfig> = ft
     port: withDefault(integer({min: 0, max: 65535}), undefined),
     pgUser: withDefault(ft.String, `test-user`),
     pgDb: withDefault(ft.String, `test-db`),
-  })
-  .withConstraint((value) => true, {name: `TestConfig`});
+  }),
+);
 
 export enum PgTypesDomainTypeMode {
   strict_brand = 'strict_brand',
@@ -344,8 +345,9 @@ export interface TypesConfig {
   requireExplicitDefaults: boolean;
 }
 
-export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft
-  .Object({
+export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft.Named(
+  `TypesConfig`,
+  ft.Object({
     directory: withDefault(ft.String, `__generated__`),
     domainTypeMode: withDefault(
       ft.Enum(`PgTypesDomainTypeMode`, PgTypesDomainTypeMode),
@@ -416,8 +418,8 @@ export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft
     ),
 
     requireExplicitDefaults: withDefault(ft.Boolean, false),
-  })
-  .withConstraint((value) => true, {name: `TypesConfig`});
+  }),
+);
 
 interface PgConfig {
   /**

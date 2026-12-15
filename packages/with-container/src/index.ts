@@ -53,7 +53,7 @@ export async function imageExists(
     .map((str) => {
       try {
         return JSON.parse(str);
-      } catch (ex) {
+      } catch {
         console.warn('Unable to parse: ' + str);
         return null;
       }
@@ -69,7 +69,7 @@ export async function pullDockerImage(
 ): Promise<void> {
   if (
     !options.refreshImage &&
-    /.+\:.+/.test(options.image) &&
+    /.+:.+/.test(options.image) &&
     (await imageExists(options))
   ) {
     console.warn(

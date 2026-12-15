@@ -228,7 +228,7 @@ function validateMySqlUrl(urlString: string) {
   let url;
   try {
     url = new URL(urlString);
-  } catch (ex) {
+  } catch {
     throw new Error(
       'Invalid MySQL connection string, expected a URI: ' + urlString,
     );
@@ -284,7 +284,7 @@ function getDateParser(
     case 'date-object':
       return (f) =>
         parseNullable(f.string(), (s) => {
-          const match = /^(\d{4})\-(\d{2})\-(\d{2})$/.exec(s);
+          const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
           if (!match) {
             throw new Error('Expected yyyy-mm-dd');
           }
@@ -329,7 +329,7 @@ function getDateTimeParser(
           return null;
         }
         const match =
-          /^(\d{4})\-(\d{2})\-(\d{2}) (\d{2})\:(\d{2})\:(\d{2})(?:\.(\d+))?$/.exec(
+          /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$/.exec(
             fBuffer.toString(),
           );
         if (!match) {

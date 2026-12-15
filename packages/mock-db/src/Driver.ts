@@ -96,9 +96,9 @@ export default class MockDbDriver implements Driver<
     return results;
   }
   async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results = new Array(queries.length);
-    for (let i = 0; i < queries.length; i++) {
-      results[i] = await this._executeQuery(queries[i]);
+    const results: any[][] = [];
+    for (const query of queries) {
+      results.push(await this._executeQuery(query));
     }
     return results;
   }

@@ -103,8 +103,9 @@ export interface TestConfig {
   mySqlDb: string;
 }
 
-export const TestConfigSchema: ft.Runtype<TestConfig> = ft
-  .Object({
+export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
+  `TestConfig`,
+  ft.Object({
     debug: withDefault(ft.Boolean, false),
     migrationsScript: ft.Union(ft.String, ft.Array(ft.String), ft.Undefined),
     image: withDefault(ft.String, `mysql:9.6.0`),
@@ -114,8 +115,8 @@ export const TestConfigSchema: ft.Runtype<TestConfig> = ft
     mySqlUser: withDefault(ft.String, `test-user`),
     mySqlPassword: withDefault(ft.String, `password`),
     mySqlDb: withDefault(ft.String, `test-db`),
-  })
-  .withConstraint((value) => true, {name: `TestConfig`});
+  }),
+);
 
 export enum MySqlTypesPrimaryKeyTypeMode {
   strict_brand = 'strict_brand',
@@ -238,8 +239,9 @@ export interface TypesConfig {
   ignoreTables: string[];
 }
 
-export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft
-  .Object({
+export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft.Named(
+  `TypesConfig`,
+  ft.Object({
     directory: withDefault(ft.String, `__generated__`),
     primaryKeyTypeMode: withDefault(
       ft.Enum(`MySqlTypesPrimaryKeyTypeMode`, MySqlTypesPrimaryKeyTypeMode),
@@ -280,8 +282,8 @@ export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft
     ),
 
     ignoreTables: withDefault<string[]>(ft.Array(ft.String), []),
-  })
-  .withConstraint((value) => true, {name: `TypesConfig`});
+  }),
+);
 
 interface MySqlConfig {
   /**

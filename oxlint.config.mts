@@ -3,10 +3,11 @@ import {defineConfig, type OxlintConfig} from 'oxlint';
 const config: OxlintConfig = defineConfig({
   plugins: ['eslint', 'typescript', 'unicorn', 'oxc'],
   categories: {
-    correctness: 'off',
+    correctness: 'error',
   },
   options: {
     typeAware: true,
+    reportUnusedDisableDirectives: 'error',
   },
   ignorePatterns: [
     '**/node_modules/**',
@@ -17,11 +18,9 @@ const config: OxlintConfig = defineConfig({
   ],
   rules: {
     'typescript/adjacent-overload-signatures': 'error',
-    'typescript/no-wrapper-object-types': 'error',
     'typescript/no-unsafe-function-type': 'error',
     'typescript/no-namespace': 'error',
     'no-param-reassign': 'error',
-    'typescript/triple-slash-reference': 'error',
     'typescript/no-unnecessary-type-assertion': 'error',
     'prefer-arrow-callback': [
       'error',
@@ -37,10 +36,8 @@ const config: OxlintConfig = defineConfig({
       },
     ],
     'typescript/unified-signatures': 'error',
-    'typescript/await-thenable': 'error',
     'no-sequences': 'error',
     'no-bitwise': 'error',
-    'no-cond-assign': 'error',
     'no-console': [
       'error',
       {
@@ -48,17 +45,9 @@ const config: OxlintConfig = defineConfig({
       },
     ],
     'no-new-wrappers': 'error',
-    'no-debugger': 'error',
-    'no-dupe-class-members': 'error',
-    'no-duplicate-case': 'error',
     'no-empty': 'error',
-    'no-eval': 'error',
-    'typescript/no-floating-promises': 'error',
     'typescript/no-deprecated': 'error',
-    'typescript/unbound-method': 'error',
-    'typescript/no-for-in-array': 'error',
     'no-template-curly-in-string': 'error',
-    'typescript/no-misused-new': 'error',
     'typescript/consistent-type-assertions': [
       'error',
       {
@@ -66,13 +55,9 @@ const config: OxlintConfig = defineConfig({
         objectLiteralTypeAssertions: 'never',
       },
     ],
-    'no-sparse-arrays': 'error',
     'typescript/dot-notation': 'error',
     'no-fallthrough': 'error',
-    'typescript/no-this-alias': 'error',
     'typescript/no-extraneous-class': 'error',
-    'no-unsafe-finally': 'error',
-    'no-unused-expressions': 'error',
     'no-var': 'error',
     'typescript/no-confusing-void-expression': [
       'error',
@@ -89,14 +74,25 @@ const config: OxlintConfig = defineConfig({
         null: 'ignore',
       },
     ],
-    'use-isnan': 'error',
     'no-duplicate-imports': 'error',
-    'typescript/no-unsafe-declaration-merging': 'error',
     'prefer-const': 'error',
     'typescript/prefer-readonly': 'error',
     'typescript/prefer-function-type': 'error',
     'one-var': ['error', 'never'],
-    'no-shadow-restricted-names': 'error',
+    'no-unused-vars': [
+      'error',
+      {
+        ignoreRestSiblings: true,
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+      },
+    ],
+
+    // Rules from the `correctness` category that currently have violations.
+    // TODO: fix the violations and re-enable these rules.
+    'typescript/restrict-template-expressions': 'off',
+    'typescript/no-base-to-string': 'off',
+    'no-control-regex': 'off',
   },
 });
 export default config;

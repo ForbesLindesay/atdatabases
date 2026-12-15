@@ -12,7 +12,7 @@ async function delay(ms: number) {
 
 test('ConnectionPool', async () => {
   let nextConnection = 1;
-  const connections = new Set();
+  const connections = new Set<number>();
   const pool = createConnectionPool({
     openConnection: async () => {
       const connection = nextConnection++;
@@ -52,7 +52,7 @@ test('ConnectionPool', async () => {
   const g = await gPromise;
   expect(g.connection).toBe(5);
 
-  expect([...connections].sort()).toEqual([1, 2, 5]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([1, 2, 5]);
   let drained = false;
   pool.drain().then(
     () => {
@@ -84,7 +84,7 @@ test('ConnectionPool', async () => {
 
 test('ConnectionPool - Unlimited size', async () => {
   let nextConnection = 1;
-  const connections = new Set();
+  const connections = new Set<number>();
   const pool = createConnectionPool({
     openConnection: async () => {
       const connection = nextConnection++;
@@ -137,7 +137,7 @@ test('ConnectionPool - Unlimited size', async () => {
 
 test('ConnectionPool - maxUses', async () => {
   let nextConnection = 1;
-  const connections = new Set();
+  const connections = new Set<number>();
   const pool = createConnectionPool({
     openConnection: async () => {
       const connection = nextConnection++;
@@ -155,21 +155,21 @@ test('ConnectionPool - maxUses', async () => {
   expect(b.connection).toBe(2);
   a.release();
   b.release();
-  expect([...connections].sort()).toEqual([1, 2]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([1, 2]);
 
   [a, b] = await Promise.all([pool.getConnection(), pool.getConnection()]);
   expect(a.connection).toBe(1);
   expect(b.connection).toBe(2);
-  expect([...connections].sort()).toEqual([1, 2]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([1, 2]);
   a.release();
   await clearPromiseQueue();
-  expect([...connections].sort()).toEqual([2]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([2]);
   a = await pool.getConnection();
   const bPromise = pool.getConnection();
   b.release();
   b = await bPromise;
   await clearPromiseQueue();
-  expect([...connections].sort()).toEqual([3, 4]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([3, 4]);
   expect(a.connection).toBe(3);
   expect(b.connection).toBe(4);
   a.release();
@@ -181,7 +181,7 @@ test('ConnectionPool - maxUses', async () => {
 
 test('ConnectionPool - idleTimeoutMilliseconds', async () => {
   let nextConnection = 1;
-  const connections = new Set();
+  const connections = new Set<number>();
   const pool = createConnectionPool({
     openConnection: async () => {
       const connection = nextConnection++;
@@ -199,17 +199,17 @@ test('ConnectionPool - idleTimeoutMilliseconds', async () => {
   expect(b.connection).toBe(2);
   a.release();
   b.release();
-  expect([...connections].sort()).toEqual([1, 2]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([1, 2]);
 
   [a, b] = await Promise.all([pool.getConnection(), pool.getConnection()]);
   expect(a.connection).toBe(1);
   expect(b.connection).toBe(2);
   a.release();
   b.release();
-  expect([...connections].sort()).toEqual([1, 2]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([1, 2]);
 
   await delay(50);
-  expect([...connections].sort()).toEqual([]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([]);
   [a, b] = await Promise.all([pool.getConnection(), pool.getConnection()]);
   expect(a.connection).toBe(3);
   expect(b.connection).toBe(4);
@@ -222,7 +222,7 @@ test('ConnectionPool - idleTimeoutMilliseconds', async () => {
 
 test('ConnectionPool - queueTimeoutMilliseconds', async () => {
   let nextConnection = 1;
-  const connections = new Set();
+  const connections = new Set<number>();
   const pool = createConnectionPool({
     openConnection: async () => {
       const connection = nextConnection++;
@@ -258,8 +258,8 @@ test('ConnectionPool - queueTimeoutMilliseconds', async () => {
 
 test('ConnectionPool - releaseTimeoutMilliseconds', async () => {
   let nextConnection = 1;
-  const connections = new Set();
-  const timedOut = new Set();
+  const connections = new Set<number>();
+  const timedOut = new Set<number>();
   const pool = createConnectionPool({
     openConnection: async () => {
       const connection = nextConnection++;
@@ -291,7 +291,7 @@ test('ConnectionPool - releaseTimeoutMilliseconds', async () => {
   ]);
   expect(c.connection).toBe(3);
   expect(d.connection).toBe(4);
-  expect([...timedOut].sort()).toEqual([1, 2]);
+  expect([...timedOut].sort((a, b) => a - b)).toEqual([1, 2]);
 
   // releasing the original connections is a no-op
   a.release();
@@ -301,7 +301,7 @@ test('ConnectionPool - releaseTimeoutMilliseconds', async () => {
   expect(pool.getConnectionsCount()).toBe(2);
   expect(pool.getIdleConnectionsCount()).toBe(0);
   expect(pool.getQueueLength()).toBe(0);
-  expect([...connections].sort()).toEqual([1, 2, 3, 4]);
+  expect([...connections].sort((a, b) => a - b)).toEqual([1, 2, 3, 4]);
 
   await pool.drain();
   expect(connections.size - timedOut.size).toBe(0);

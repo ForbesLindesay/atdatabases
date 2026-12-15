@@ -72,7 +72,7 @@ export default class MySqlDriver implements Driver<
   async canRecycleConnectionAfterError(_err: Error): Promise<boolean> {
     if (!this._canRecycleConnection) return false;
     try {
-      let timeout: any | undefined;
+      let timeout: ReturnType<typeof setTimeout> | undefined;
       const result: undefined | {1?: {rows?: {0?: {result?: number}}}} =
         await Promise.race([
           this.client.query(
@@ -86,7 +86,7 @@ export default class MySqlDriver implements Driver<
         clearTimeout(timeout);
       }
       return result?.[1]?.rows?.[0]?.result === 1;
-    } catch (ex) {
+    } catch {
       return false;
     }
   }
@@ -115,7 +115,7 @@ export default class MySqlDriver implements Driver<
   async rollbackTransaction(err: Error): Promise<void> {
     try {
       await execute(this.client, `ROLLBACK`);
-    } catch (ex) {
+    } catch {
       this._canRecycleConnection = false;
       throw err;
     }
@@ -160,9 +160,9 @@ export default class MySqlDriver implements Driver<
     return results;
   }
   async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results = new Array(queries.length);
-    for (let i = 0; i < queries.length; i++) {
-      results[i] = await this._executeQuery(queries[i]);
+    const results: any[][] = [];
+    for (const query of queries) {
+      results.push(await this._executeQuery(query));
     }
     return results;
   }
@@ -257,7 +257,7 @@ function handleError(
   if (mySqlError) {
     const {start, end, message: oldMessage} = mySqlError;
     const message = oldMessage.replace(
-      / near \'((?:.|\n)+)\' at line (\d+)$/,
+      / near '((?:.|\n)+)' at line (\d+)$/,
       ` near:\n\n${codeFrameColumns(q.text, {start, end})}\n`,
     );
     err = Object.assign(new Error(message), ex, {message});
@@ -272,7 +272,7 @@ function handleError(
 
 function parseMySqlError(ex: unknown, queryText: string) {
   if (isMySqlError(ex)) {
-    const match = / near \'((?:.|\n)+)\' at line (\d+)$/.exec(ex.sqlMessage);
+    const match = / near '((?:.|\n)+)' at line (\d+)$/.exec(ex.sqlMessage);
     if (match) {
       const index = queryText.indexOf(match[1]);
       if (index === queryText.lastIndexOf(match[1])) {

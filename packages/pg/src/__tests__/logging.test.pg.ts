@@ -16,7 +16,7 @@ test('logging', async () => {
           )
           .join(', ')
           // .replace(/\\n/g, '\n')
-          .replace(/\"/g, `'`)
+          .replace(/"/g, `'`)
           .replace(/\n/gm, '\n  ')})`,
       );
     };
@@ -280,7 +280,7 @@ test('docs examples - timing', async () => {
     onQueryStart: (query) => {
       startTimes.set(query, Date.now());
     },
-    onQueryResults: (query, {text}, results) => {
+    onQueryResults: (query, {text}) => {
       const start = startTimes.get(query);
       startTimes.delete(query);
 

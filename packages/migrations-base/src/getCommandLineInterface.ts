@@ -154,7 +154,7 @@ function prepareCommand(
       } finally {
         try {
           await engine.dispose();
-        } catch (ex) {
+        } catch {
           // ignore errors closing db connections
         }
       }
@@ -242,7 +242,6 @@ export const commands: Record<string, PreparedCommand> = {
               return invalid(
                 `Expected ${key} to have a parameter that is one of: 'migration_file_missing' | 'migration_file_edited' | 'migration_order_change'`,
               );
-              break;
           }
         }),
       )

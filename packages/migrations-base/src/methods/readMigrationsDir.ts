@@ -33,7 +33,7 @@ export default async function readMigrationsDir(
           ) {
             return null;
           }
-          const match = /^(\d+)\-/.exec(fileName);
+          const match = /^(\d+)-/.exec(fileName);
           if (!match) {
             invalidFilenames.push(fileName);
             return null;

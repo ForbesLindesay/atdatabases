@@ -108,7 +108,7 @@ export default function createConnectionSource(
         );
         await client.connect();
         return client;
-      } catch (ex) {
+      } catch {
         precondition.resetPrecondition();
         return await getConnection();
       }

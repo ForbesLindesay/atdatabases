@@ -34,7 +34,7 @@ export class Transaction {
 
 function convertError(err: any, query: string) {
   if (!err || typeof err.message !== 'string') return err;
-  const match = /near \"([^\"]+)\"/.exec(err.message);
+  const match = /near "([^"]+)"/.exec(err.message);
   if (match) {
     const split = /^[a-z]+$/i.test(match[1])
       ? query.split(new RegExp(`\\b${match[1]}\\b`))

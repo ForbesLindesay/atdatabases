@@ -39,9 +39,9 @@ export default class BigQueryDriver {
     };
     if (Array.isArray(query)) {
       query.forEach(assertSqlQuery);
-      const results = new Array(query.length);
-      for (let i = 0; i < query.length; i++) {
-        results[i] = await executeQuery(query[i]);
+      const results: any[][] = [];
+      for (const q of query) {
+        results.push(await executeQuery(q));
       }
       return results;
     }
@@ -143,7 +143,7 @@ export function throwError(err: any, queryText?: string): never {
   const match =
     queryText &&
     typeof err.message === `string` &&
-    /\[(\d+)\:(\d+)\]$/.exec(err.message);
+    /\[(\d+):(\d+)\]$/.exec(err.message);
 
   if (match) {
     const {message, ...rest} = err;
