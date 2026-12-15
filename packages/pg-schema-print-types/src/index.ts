@@ -1,4 +1,4 @@
-import PgConfig from '@databases/pg-config';
+import type PgConfig from '@databases/pg-config';
 import PgDataTypeID from '@databases/pg-data-type-id';
 import {TypeKind, type Schema} from '@databases/pg-schema-introspect';
 import {

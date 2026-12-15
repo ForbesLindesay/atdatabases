@@ -1,12 +1,12 @@
 import {defineConfig, type OxlintConfig} from 'oxlint';
 
 const config: OxlintConfig = defineConfig({
-  plugins: ['eslint', 'typescript', 'unicorn', 'oxc'],
+  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'node', 'import'],
   categories: {
     correctness: 'error',
     nursery: 'error',
     perf: 'error',
-    // suspicious: 'error',
+    suspicious: 'error',
   },
   options: {
     typeAware: true,
@@ -100,6 +100,17 @@ const config: OxlintConfig = defineConfig({
     'no-shadow': 'off', // I don't like this rule
     'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
     'consistent-return': 'error', // TODO: turn this rule on
+
+    // Correctness
+    'import/default': 'off', // This seems to have false positives when the only default export is a type
+
+    // Suspicious
+    'no-array-reverse': 'off', // Needed for perf reasons
+    'no-array-sort': 'off', // Needed for perf reasons
+    'no-named-as-default': 'off', // TODO?
+    'no-named-as-default-member': 'off', // Style choice
+    'no-underscore-dangle': 'off', // Style choice
+    'no-unsafe-enum-assignment': 'off', // TODO: enable this rule
   },
   overrides: [
     {
@@ -107,6 +118,8 @@ const config: OxlintConfig = defineConfig({
       rules: {
         'no-accumulating-spread': 'off',
         'no-await-in-loop': 'off',
+        // Suspicious
+        'consistent-function-scoping': 'off',
       },
     },
   ],
