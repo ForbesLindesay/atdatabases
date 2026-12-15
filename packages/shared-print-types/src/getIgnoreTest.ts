@@ -21,7 +21,7 @@ export default function getIgnoreTest(
   const includeTables = options.includeTables
     ? new Set(options.includeTables)
     : null;
-  const ignoreTables = new Set(options.ignoreTables ?? []);
+  const ignoreTables = new Set(options.ignoreTables);
   const isTableIgnored = (tableName: string) => {
     return (
       (includeTables !== null && !includeTables.has(tableName)) ||

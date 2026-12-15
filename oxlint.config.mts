@@ -112,6 +112,7 @@ const config: OxlintConfig = defineConfig({
     'typescript/no-inferrable-types': 'off',
     'no-nested-ternary': 'off',
     'unicorn/no-null': 'off',
+    'unicorn/number-literal-case': 'error',
     'typescript/adjacent-overload-signatures': 'error',
     'prefer-arrow-callback': [
       'error',
