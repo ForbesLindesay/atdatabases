@@ -98,6 +98,11 @@ const config: OxlintConfig = defineConfig({
 
     // Style
     'typescript/array-type': 'error',
+    'arrow-body-style': 'off', // TODO
+    'capitalized-comments': 'off',
+    'catch-error-name': 'off',
+    'typescript/consistent-indexed-object-style': 'off', // TODO'
+    'typescript/consistent-type-definitions': 'error',
     'typescript/adjacent-overload-signatures': 'error',
     'prefer-arrow-callback': [
       'error',

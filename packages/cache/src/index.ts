@@ -207,7 +207,7 @@ export interface Cache<TKey, TValue> {
   dispose: () => void;
 }
 
-type SerializedKey = {__type: 'SerializedKey'};
+interface SerializedKey {__type: 'SerializedKey'}
 
 interface InternalCacheKeyEvent extends CacheEvent {
   readonly key: SerializedKey;

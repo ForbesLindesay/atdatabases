@@ -242,9 +242,7 @@ class LeafNode<TKeys extends Path, TValue> implements MultiKeyMapNode<
   constructor(value: any) {
     this._value = value;
   }
-  get size() {
-    return 1;
-  }
+  readonly size = 1;
   get(_keys: TKeys): TValue {
     return this._value;
   }

@@ -15,7 +15,7 @@ import QueryStreamOptions, {
 } from './types/QueryStreamOptions';
 import pgFormat from './format';
 
-type QueryResult = {rows: any[]};
+interface QueryResult {rows: any[]}
 
 const RECOVERABLE_ERRORS: ReadonlySet<SQLErrorCode> = new Set<SQLErrorCode>([
   SQLErrorCode.INTEGRITY_CONSTRAINT_VIOLATION,

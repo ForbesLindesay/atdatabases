@@ -6,9 +6,9 @@ export type BatchResponseFunction<TKey, TResult> = (
   index: number,
   keys: TKey[],
 ) => Promise<TResult> | TResult;
-export type BatchResponseMap<TKey, TResult> = {
+export interface BatchResponseMap<TKey, TResult> {
   get: (key: TKey) => Promise<TResult> | TResult;
-};
+}
 export type BatchResponseArray<TResult> = readonly (
   Promise<TResult> | TResult
 )[];

@@ -40,14 +40,14 @@ export type TypeOverridesFunction = (ctx: {
   | TypeOverridesObject
   | Promise<undefined | TypeOverridesMap | TypeOverridesObject>;
 
-export type TypeOverridesMap = {
+export interface TypeOverridesMap {
   forEach(
     callbackfn: (
       value: ParseFnText | [number | PgDataTypeID, ParseFnText],
       key: number | PgDataTypeID,
     ) => void,
   ): void;
-};
+}
 function isTypeOverridesMap(value: any): value is TypeOverridesMap {
   return (
     value !== null &&
