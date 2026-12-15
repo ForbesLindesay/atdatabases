@@ -227,12 +227,12 @@ function getColumnTypeInternal(column: {
     case DataType.enum:
       return {
         kind: column.data_type,
-        values: parseValuesList(column.column_type.substring(`enum`.length)),
+        values: parseValuesList(column.column_type.slice(`enum`.length)),
       };
     case DataType.set:
       return {
         kind: column.data_type,
-        values: parseValuesList(column.column_type.substring(`set`.length)),
+        values: parseValuesList(column.column_type.slice(`set`.length)),
       };
 
     // case DataType.bigint:
@@ -252,7 +252,7 @@ function getColumnTypeInternal(column: {
 
 function parseValuesList(input: string): string[] {
   const result: string[] = [];
-  let rest = input.substring(1);
+  let rest = input.slice(1);
   let state: 'default' | 'in_string' | 'found_quote' | 'in_list' = 'default';
   let current = '';
   while (rest) {
@@ -263,7 +263,7 @@ function parseValuesList(input: string): string[] {
             `Invalid values list: "${input}", expected "'" but got "${rest}"`,
           );
         }
-        rest = rest.substring(1);
+        rest = rest.slice(1);
         state = 'in_string';
         break;
       case 'in_string':
@@ -272,13 +272,13 @@ function parseValuesList(input: string): string[] {
         } else {
           current += rest[0];
         }
-        rest = rest.substring(1);
+        rest = rest.slice(1);
         break;
       case 'found_quote':
         if (rest.startsWith(`'`)) {
           state = 'in_string';
           current += `'`;
-          rest = rest.substring(1);
+          rest = rest.slice(1);
         } else {
           state = 'in_list';
           result.push(current);
@@ -292,7 +292,7 @@ function parseValuesList(input: string): string[] {
         if (!rest.startsWith(`,'`)) {
           throw new Error(`Invalid values list: "${input}"`);
         }
-        rest = rest.substring(1);
+        rest = rest.slice(1);
         state = 'default';
         break;
       default:

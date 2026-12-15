@@ -13,9 +13,9 @@ const env = {...process.env, FORCE_COLOR: 'false'};
 function output(proc: ReturnType<typeof spawnSync>) {
   return [
     `stdout:`,
-    proc.stdout?.toString('utf8').replace(/^/gm, '  '),
+    proc.stdout?.toString('utf8').replaceAll(/^/gm, '  '),
     `stderr:`,
-    proc.stderr?.toString('utf8').replace(/^/gm, '  '),
+    proc.stderr?.toString('utf8').replaceAll(/^/gm, '  '),
   ].join('\n');
 }
 function run(params: string[], options: Partial<SpawnSyncOptions> = {}) {

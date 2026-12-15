@@ -14,7 +14,7 @@ import connect, {
 // gcloud init
 // gcloud auth application-default login
 
-const testRunId = new Date().toISOString().replace(/[^0-9]/g, ``);
+const testRunId = new Date().toISOString().replaceAll(/[^0-9]/g, ``);
 const tableName = `table_${testRunId}`;
 
 const db = connect({location: `EU`, projectId: `forbeslindesay`});
@@ -101,7 +101,7 @@ test(`query with syntax error`, async () => {
       )} WHERE id = ${2}`,
     );
   } catch (ex: any) {
-    expect(ex.message.replace(/table_\d+/g, 'table')).toMatchInlineSnapshot(`
+    expect(ex.message.replaceAll(/table_\d+/g, 'table')).toMatchInlineSnapshot(`
       "Syntax error: Expected end of input but got identifier "FRM" at [1:10]
 
       > 1 | SELECT * FRM \`atdatabases_test\`.\`table\` WHERE id = ?
@@ -134,7 +134,7 @@ test(`query with on missing column error`, async () => {
       sql`SELECT column_that_does_not_exist FROM ${sql.ident(`atdatabases_test`, tableName)}`,
     );
   } catch (ex: any) {
-    expect(ex.message.replace(/table_\d+/g, 'table')).toMatchInlineSnapshot(`
+    expect(ex.message.replaceAll(/table_\d+/g, 'table')).toMatchInlineSnapshot(`
       "Unrecognized name: column_that_does_not_exist at [1:8]
 
       > 1 | SELECT column_that_does_not_exist FROM \`atdatabases_test\`.\`table\`

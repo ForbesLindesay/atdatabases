@@ -4,7 +4,7 @@
  * the string is guaranteed to be a valid utf8 string.
  */
 export function removeInvalidUnicode(str: string): string {
-  return str.replace(/[\uD800-\uDFFF]/g, (chr: string, pos: number) => {
+  return str.replaceAll(/[\uD800-\uDFFF]/g, (chr: string, pos: number) => {
     if (chr.charCodeAt(0) <= 0xDB_FF) {
       return pos < str.length &&
         str.charCodeAt(pos + 1) >= 0xDC_00 &&

@@ -2,11 +2,10 @@
 
 import run from '.';
 
-run(process.cwd(), process.argv.slice(2))
-  .then((status) => {
-    process.exit(status);
-  })
-  .catch((ex) => {
-    console.error(ex?.stack || ex?.message || ex);
-    process.exit(1);
-  });
+try {
+  const status = await run(process.cwd(), process.argv.slice(2));
+  process.exit(status);
+} catch (ex: any) {
+  console.error(ex?.stack || ex?.message || ex);
+  process.exit(1);
+}

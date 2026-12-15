@@ -75,7 +75,9 @@ class SQLQuery {
         } else if (value && typeof value === 'object' && formatter in value) {
           const formatted = value[formatter](value);
           if (!(formatted instanceof SQLQuery)) {
-            throw new Error('Formatters should always return SQLQuery objects');
+            throw new TypeError(
+              'Formatters should always return SQLQuery objects',
+            );
           }
           for (const item of formatted._items) items.push(item);
         } else {

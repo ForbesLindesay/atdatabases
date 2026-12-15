@@ -60,7 +60,7 @@ class CacheMapImplementation<TKey, TResult, TMappedKey> implements CacheMap<
       for (const key of this._map.keys()) {
         const k: unknown = key;
         if (typeof k !== 'string') {
-          throw new Error(
+          throw new TypeError(
             `This cache contains non-string keys so you cannot use deletePrefix.`,
           );
         }

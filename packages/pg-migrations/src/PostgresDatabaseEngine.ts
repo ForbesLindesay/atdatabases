@@ -17,7 +17,7 @@ const jiti = createJiti(import.meta.url);
 
 const packageVersion: string = pkg.version;
 if (typeof packageVersion !== 'string')
-  throw new Error('Missing package version');
+  throw new TypeError('Missing package version');
 
 export interface MigrationsConfig {
   migrationsDirectory: string;

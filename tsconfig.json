@@ -15,7 +15,7 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "jsx": "preserve",
-    "lib": ["es2020", "dom"],
+    "lib": ["es2021", "dom"],
     "pretty": true,
     "types": ["node", "vitest/globals"]
   }

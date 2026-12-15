@@ -16,8 +16,8 @@ test('logging', async () => {
           )
           .join(', ')
           // .replace(/\\n/g, '\n')
-          .replace(/"/g, `'`)
-          .replace(/\n/gm, '\n  ')})`,
+          .replaceAll('"', `'`)
+          .replaceAll(/\n/gm, '\n  ')})`,
       );
     };
 

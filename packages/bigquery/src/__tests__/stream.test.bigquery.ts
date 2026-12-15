@@ -6,7 +6,7 @@ import connect, {BigQueryPartitionType, BigQueryTableType, sql} from '..';
 // gcloud init
 // gcloud auth application-default login
 
-const testRunId = new Date().toISOString().replace(/[^0-9]/g, ``);
+const testRunId = new Date().toISOString().replaceAll(/[^0-9]/g, ``);
 const streamTableName = `stream_table_${testRunId}`;
 
 const db = connect({location: `EU`, projectId: `forbeslindesay`});

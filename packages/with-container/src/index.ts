@@ -194,7 +194,7 @@ export default async function startContainer(
   kill: () => Promise<void>;
 }> {
   if (isNaN(options.connectTimeoutSeconds)) {
-    throw new Error('connectTimeoutSeconds must be a valid integer.');
+    throw new TypeError('connectTimeoutSeconds must be a valid integer.');
   }
 
   await Promise.all([pullDockerImage(options), killOldContainers(options)]);
@@ -203,7 +203,7 @@ export default async function startContainer(
   const externalPort =
     rawOptions.externalPort || (await detectPort(defaultExternalPort));
   if (typeof externalPort !== 'number') {
-    throw new Error('Expected external port to be a number');
+    throw new TypeError('Expected external port to be a number');
   }
   const opts: NormalizedOptions = {
     detached: false,

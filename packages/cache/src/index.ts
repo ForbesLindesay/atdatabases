@@ -388,7 +388,7 @@ export default function createCacheRealm(
       for (const [key, item] of this._items) {
         const k: unknown = key;
         if (typeof k !== 'string') {
-          throw new Error(
+          throw new TypeError(
             `Cache.deletePrefix was called on a cache with non-string keys. You may want to pass the "mapKey" option to createCache to convert the keys into strings.`,
           );
         }

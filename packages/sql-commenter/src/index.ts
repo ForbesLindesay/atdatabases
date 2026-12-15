@@ -28,12 +28,12 @@ function keySerialization(rawString: string) {
   // URL encode the value e.g. given /param first, that SHOULD become %2Fparam%20first
   const encoded = encodeURIComponent(rawString);
   // Escape meta-characters within the raw value; a single quote ' becomes \'
-  const escaped = encoded.replace(/'/g, `\\'`);
+  const escaped = encoded.replaceAll("'", `\\'`);
   return escaped;
 }
 function keyDeserialization(rawString: string) {
   // Reverse the meta-character escaping; \' becomes '
-  const unescaped = rawString.replace(/\\(.)/g, (_, char) => char);
+  const unescaped = rawString.replaceAll(/\\(.)/g, (_, char) => char);
   const result = decodeURIComponent(unescaped);
   if (!result) throw new Error('Cannot have empty key');
   return result;
@@ -41,11 +41,11 @@ function keyDeserialization(rawString: string) {
 
 function valueSerialization(rawString: string) {
   if (typeof rawString !== 'string')
-    throw new Error(`Values for sql-commenter must be strings`);
+    throw new TypeError(`Values for sql-commenter must be strings`);
   // URL encode the value e.g. given /param first, that SHOULD become %2Fparam%20first
   const encoded = encodeURIComponent(removeInvalidUnicode(rawString));
   // Escape meta-characters within the raw value; a single quote ' becomes \'
-  const escaped = encoded.replace(/'/g, `\\'`);
+  const escaped = encoded.replaceAll("'", `\\'`);
   // SQL escape the value by placing it within two single quotes e.g.
   // DROP should become 'DROP'
   // FOO 'BAR should become 'FOO%20\'BAR'
@@ -57,7 +57,7 @@ function valueDeserialization(rawString: string) {
   // Remove the wrapping single quotes, e.g. 'FOO%20\'BAR' becomes FOO%20\'BAR
   const unquoted = match[1];
   // Reverse the meta-character escaping; \' becomes '
-  const unescaped = unquoted.replace(/\\(['\\])/g, (_, char) => char);
+  const unescaped = unquoted.replaceAll(/\\(['\\])/g, (_, char) => char);
   return decodeURIComponent(unescaped);
 }
 
@@ -69,8 +69,8 @@ function keyValueDeserialization(rawPair: string): [string, string] {
   const splitAt = rawPair.indexOf('=');
   if (splitAt === -1) throw new Error('Invalid pair');
   return [
-    keyDeserialization(rawPair.substring(0, splitAt)),
-    valueDeserialization(rawPair.substring(splitAt + 1)),
+    keyDeserialization(rawPair.slice(0, splitAt)),
+    valueDeserialization(rawPair.slice(splitAt + 1)),
   ];
 }
 
@@ -221,9 +221,9 @@ export function extractContext(query: string): ExtractContextResult {
   const start = query.lastIndexOf(`/*`);
   if (start === -1) return {query, comment: null};
 
-  const comment = parseComment(query.substring(start));
+  const comment = parseComment(query.slice(start));
   if (!comment) return {query, comment: null};
 
-  const queryWithoutComment = query.substring(0, start).trimEnd();
+  const queryWithoutComment = query.slice(0, start).trimEnd();
   return {query: queryWithoutComment, comment};
 }

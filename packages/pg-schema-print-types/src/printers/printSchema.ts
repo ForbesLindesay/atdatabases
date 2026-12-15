@@ -115,9 +115,8 @@ export default function printSchemaWithContext(
         typeId,
         typeName.endsWith(`[]`)
           ? `${
-              typeAliases.get(
-                typeName.substring(0, typeName.length - `[]`.length),
-              ) ?? typeName.substring(0, typeName.length - `[]`.length)
+              typeAliases.get(typeName.slice(0, -`[]`.length)) ??
+              typeName.slice(0, -`[]`.length)
             }[]`
           : (typeAliases.get(typeName) ?? typeName),
       ]),
