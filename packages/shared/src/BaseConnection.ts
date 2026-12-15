@@ -121,6 +121,6 @@ export default class BaseConnection<
   }
 
   async dispose(): Promise<void> {
-    return this._disposed || (this._disposed = this._lock.pool());
+    return (this._disposed ??= this._lock.pool());
   }
 }

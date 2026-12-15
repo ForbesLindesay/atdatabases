@@ -1,11 +1,20 @@
 import {defineConfig, type OxlintConfig} from 'oxlint';
 
 const config: OxlintConfig = defineConfig({
-  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'node', 'import'],
+  plugins: [
+    'eslint',
+    'import',
+    'node',
+    'oxc',
+    'promise',
+    'typescript',
+    'unicorn',
+  ],
   categories: {
     correctness: 'error',
     nursery: 'error',
     perf: 'error',
+    style: 'error',
     suspicious: 'error',
   },
   options: {
@@ -41,6 +50,7 @@ const config: OxlintConfig = defineConfig({
     'no-map-spread': 'off', // This seems ok to do
 
     // Suspicious
+    'promise/always-return': 'off',
     'consistent-return': 'error', // TODO: turn this rule on
     'no-array-reverse': 'off', // Needed for perf reasons
     'no-array-sort': 'off', // Needed for perf reasons
@@ -77,6 +87,7 @@ const config: OxlintConfig = defineConfig({
     'typescript/restrict-plus-operands': 'error',
 
     // Restriction
+    'promise/catch-or-return': 'off', // TODO
     'no-bitwise': 'error',
     'no-console': [
       'error',
@@ -100,6 +111,7 @@ const config: OxlintConfig = defineConfig({
     'typescript/adjacent-overload-signatures': 'error',
     'typescript/array-type': 'error',
     'arrow-body-style': 'off', // TODO
+    'promise/avoid-new': 'off',
     'capitalized-comments': 'off',
     'catch-error-name': 'off',
     'typescript/consistent-indexed-object-style': 'off', // TODO'
@@ -115,25 +127,51 @@ const config: OxlintConfig = defineConfig({
     'import/consistent-type-specifier-style': 'off',
     curly: 'off',
     'typescript/dot-notation': 'error',
+    'import/exports-last': 'off',
+    'unicorn/filename-case': 'off',
+    'func-style': ['error', 'declaration', {allowArrowFunctions: true}],
+    'import/group-exports': 'off',
+    'id-length': 'off',
+    'init-declarations': 'off',
+    'unicorn/max-nested-calls': 'off',
+    'max-params': ['error', 6], // TODO: consider a lower number of max params?
+    'max-statements': 'off',
+    'typescript/method-signature-style': 'off', // TODO: consider this?
+    'new-cap': 'off',
     'import/newline-after-import': 'error',
     'unicorn/no-await-expression-member': 'off',
+    'no-continue': 'off',
     'no-duplicate-imports': 'error',
+    'typescript/no-empty-interface': 'off',
     'no-implicit-coercion': 'error',
     'typescript/no-inferrable-types': 'off',
+    'no-magic-numbers': 'off',
+    'import/no-named-export': 'off',
+    'import/no-namespace': 'off', // Maybe consider this rule?
+    'no-nested-ternary': 'off',
     'unicorn/no-nested-ternary': 'off',
+    'import/no-nodejs-modules': 'off',
     'unicorn/no-null': 'off',
+    'node/no-sync': 'off', // Maybe consider this rule?
     'no-template-curly-in-string': 'error',
+    'no-ternary': 'off',
+    'unicorn/no-unreadable-array-destructuring': 'off',
     'unicorn/number-literal-case': 'error',
     'unicorn/numeric-separators-style': ['error', {number: {minimumDigits: 4}}],
     'object-shorthand': 'error',
-    'operator-assignment': 'error',
     'one-var': ['error', 'never'],
+    'operator-assignment': 'error',
+    'promise/param-names': 'off',
+    'typescript/parameter-properties': 'off', // TODO: consider this one
     'prefer-arrow-callback': [
       'error',
       {
         allowNamedFunctions: true,
       },
     ],
+    'promise/prefer-await-to-callbacks': 'off', // TODO
+    'promise/prefer-await-to-then': 'off', // TODO
+    'promise/prefer-catch': 'off', // TODO
     'prefer-const': 'error',
     'prefer-destructuring': 'off',
     'prefer-exponentiation-operator': 'error',
@@ -142,9 +180,13 @@ const config: OxlintConfig = defineConfig({
     'typescript/prefer-function-type': 'error',
     'unicorn/prefer-includes': 'error',
     'unicorn/prefer-logical-operator-over-ternary': 'error',
+    'prefer-named-capture-group': 'off',
     'typescript/prefer-readonly': 'error',
     'unicorn/prefer-spread': 'error',
+    'unicorn/prefer-string-raw': 'off',
     'typescript/prefer-string-starts-ends-with': 'error',
+    'prefer-template': 'off',
+    'unicorn/prefer-ternary': 'off',
     'sort-imports': [
       'error',
       {
@@ -153,6 +195,7 @@ const config: OxlintConfig = defineConfig({
         allowSeparatedGroups: true,
       },
     ],
+    'sort-keys': 'off', // TODO: turn on for large objects
     'unicorn/switch-case-braces': 'off',
     'typescript/unified-signatures': 'error',
   },
@@ -163,6 +206,11 @@ const config: OxlintConfig = defineConfig({
         // Perf
         'no-accumulating-spread': 'off',
         'no-await-in-loop': 'off',
+
+        // Style
+        'node/global-require': 'off',
+        'unicorn/prefer-bigint-literals': 'off',
+        'prefer-object-has-own': 'off',
 
         // Suspicious
         'consistent-function-scoping': 'off',

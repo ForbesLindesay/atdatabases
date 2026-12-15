@@ -43,7 +43,7 @@ describe('serializeComment', () => {
   });
 
   test('URL encodes and SQL escapes special characters in keys', () => {
-    expect(serializeComment({['/param first']: 'value'})).toBe(
+    expect(serializeComment({'/param first': 'value'})).toBe(
       `/*%2Fparam%20first='value'*/`,
     );
   });
@@ -129,7 +129,7 @@ describe('parseComment', () => {
 
   test('decodes URL encoded and SQL escaped keys and values', () => {
     expect(parseComment(`/*%2Fparam%20first='FOO%20\\'BAR'*/`)).toEqual({
-      ['/param first']: `FOO 'BAR`,
+      '/param first': `FOO 'BAR`,
     });
   });
 

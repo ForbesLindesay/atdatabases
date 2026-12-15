@@ -282,7 +282,6 @@ function renderHtml(rows, files, lintPaths) {
   .badge.passes { background: var(--passes-bg); color: var(--passes-fg); }
   .badge.fails-tests { background: var(--fails-tests-bg); color: var(--fails-tests-fg); }
   .badge.fails { background: var(--fails-bg); color: var(--fails-fg); }
-  .test-file { color: var(--muted); font-weight: normal; }
   .off-note { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .summary .badge { font-size: 13px; padding: 3px 10px; }
   button.badge { border: none; font-family: inherit; cursor: pointer; }
@@ -314,6 +313,12 @@ function renderHtml(rows, files, lintPaths) {
   #scope-button { min-width: 140px; text-align: left; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .file { margin-top: 14px; }
+  .error-section {
+    font-size: 15px; margin: 18px 0 0; padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .error-section:first-child { margin-top: 8px; }
+  .error-section .count { color: var(--muted); font-weight: normal; font-size: 13px; }
   .file h3 {
     font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
     margin: 0 0 4px; word-break: break-all;
@@ -663,14 +668,12 @@ function showErrors(rule) {
       : rule.testErrors
         ? ' (' + rule.testErrors + ' in test files)'
         : ', none in test files');
-  $('errors-body').replaceChildren(
-    ...[...byFile].map(([fileIndex, errors]) => {
+  const renderFile = ([fileIndex, errors]) => {
       const file = DATA.files[fileIndex];
       return el('section', {className: 'file'},
         el('h3', {},
           file + ' ',
           el('span', {className: 'count', textContent: '(' + errors.length + ')'}),
-          file.split('/').pop().includes('.test.') ? el('span', {className: 'test-file', textContent: ' · test file'}) : '',
         ),
         el('ul', {}, ...errors.map(([, line, column, message, help]) => {
           const item = el('li', {},
@@ -681,6 +684,23 @@ function showErrors(rule) {
           return item;
         })),
       );
+  };
+  // Errors in other code come first, then errors in test files
+  const isTest = ([fileIndex]) => DATA.files[fileIndex].split('/').pop().includes('.test.');
+  const sections = [
+    ['Other code', [...byFile].filter((f) => !isTest(f))],
+    ['Tests', [...byFile].filter(isTest)],
+  ].filter(([, files]) => files.length);
+  $('errors-body').replaceChildren(
+    ...sections.flatMap(([title, files]) => {
+      const count = files.reduce((n, [, errors]) => n + errors.length, 0);
+      return [
+        el('h2', {className: 'error-section'},
+          title + ' ',
+          el('span', {className: 'count', textContent: '(' + count + ' error' + (count === 1 ? '' : 's') + ' in ' + files.length + ' file' + (files.length === 1 ? '' : 's') + ')'}),
+        ),
+        ...files.map(renderFile),
+      ];
     }),
   );
   $('errors-body').scrollTop = 0;
