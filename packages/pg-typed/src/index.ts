@@ -1,4 +1,4 @@
-import {SQLQuery, Queryable} from '@databases/pg';
+import {SQLQuery, Queryable, SQLItem, sql, SQLItemType} from '@databases/pg';
 import {
   bulkUpdate,
   bulkDelete,
@@ -47,7 +47,6 @@ export type UnorderedSelectQueryMethods =
   | 'toSql'
   | 'one'
   | 'oneRequired'
-  | 'all'
   | 'select'
   | 'distinct'
   | 'orderByAscDistinct'
@@ -60,11 +59,22 @@ export type SelectQueryMethods =
 export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
   toSql(): SQLQuery;
 
-  one(): Promise<TRecord | null>;
-  oneRequired(): Promise<TRecord>;
-  all(): Promise<TRecord[]>;
-  first(): Promise<TRecord | null>;
-  limit(count: number): Promise<TRecord[]>;
+  one(database: Queryable): Promise<TRecord | null>;
+  oneRequired(database: Queryable): Promise<TRecord>;
+  first(database: Queryable): Promise<TRecord | null>;
+  limit(
+    count: number,
+  ): PartialSelectQuery<
+    TRecord,
+    Exclude<
+      TMethods,
+      | 'limit'
+      | 'orderByAscDistinct'
+      | 'orderByDescDistinct'
+      | 'orderByAsc'
+      | 'orderByDesc'
+    >
+  >;
 
   select<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
@@ -126,7 +136,7 @@ export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
 export type PartialSelectQuery<
   TRecord,
   TMethods extends SelectQueryMethods,
-> = Pick<SelectQuery<TRecord, TMethods>, TMethods>;
+> = Pick<SelectQuery<TRecord, TMethods>, TMethods> & SQLQuery<TRecord>;
 
 export type UnorderedSelectQuery<TRecord> = PartialSelectQuery<
   TRecord,
@@ -390,7 +400,6 @@ class WhereCombinedCondition<TRecord> {
   static query<T>(
     recordIdentifier: string | null,
     q: WhereCondition<T>,
-    sql: Queryable['sql'],
     toValue: (columnName: string, value: unknown) => unknown,
     parentType?: 'AND' | 'OR',
   ): SQLQuery | 'TRUE' | 'FALSE' {
@@ -399,7 +408,6 @@ class WhereCombinedCondition<TRecord> {
         WhereCombinedCondition.query(
           recordIdentifier,
           c,
-          sql,
           toValue,
           q.__combiner,
         ),
@@ -483,10 +491,10 @@ export function or<TRecord>(
   return new WhereCombinedCondition(conditions, 'OR');
 }
 
-class SelectQueryImplementation<TRecord> implements SelectQuery<
-  TRecord,
-  SelectQueryMethods
-> {
+class SelectQueryImplementation<TRecord>
+  extends SQLQuery<TRecord>
+  implements SelectQuery<TRecord, SelectQueryMethods>
+{
   private _distinctColumnNames: string[] | undefined;
   private readonly _orderByQueries: {
     columnName: string;
@@ -499,32 +507,35 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
   constructor(
     private readonly _tableId: SQLQuery,
     private readonly _tableName: string,
-    private readonly _sql: Queryable['sql'],
     private readonly _value: (columnName: string, value: any) => unknown,
     private readonly _whereCondition: SQLQuery | 'TRUE' | 'FALSE',
-    public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
-  ) {}
-
-  private _methodCalled: string | undefined;
-  private async _getResults(mode: string) {
-    if (this._methodCalled) {
-      throw new Error(
-        `You cannot use the same query multiple times. ${this._methodCalled} has already been called on this query.`,
-      );
-    }
-    this._methodCalled = mode;
-    const query = this._toSql(false);
-    if (!query) return [];
-    return this._executeQuery(query);
+  ) {
+    // TODO: handle NoOp correctly!
+    super(false);
   }
-
-  private _toSql(required: boolean): SQLQuery | undefined {
-    const sql = this._sql;
-
-    const selectFields = this._selectFields;
-    const orderByQueries = this._orderByQueries;
-    const limitCount = this._limitCount;
-    const distinctColumnNames = this._distinctColumnNames;
+  private _toParts() {
+    const parts: SQLItem[] = [];
+    parts.push({type: SQLItemType.RAW, value: `SELECT`});
+    if (this._distinctColumnNames?.length) {
+      parts.push({type: SQLItemType.RAW, value: ` DISTINCT ON (`});
+      this._distinctColumnNames.forEach((columnName, i) => {
+        if (i !== 0) parts.push({type: SQLItemType.RAW, value: `,`});
+        parts.push({type: SQLItemType.IDENTIFIER, value: [columnName]});
+      });
+      parts.push({type: SQLItemType.RAW, value: `)`});
+    } else {
+      parts.push({type: SQLItemType.RAW, value: ` DISTINCT`});
+    }
+    if (this._selectFields) {
+      this._selectFields.forEach((columnName, i) => {
+        parts.push({type: SQLItemType.RAW, value: i === 0 ? ` ` : `,`});
+        parts.push({type: SQLItemType.IDENTIFIER, value: [columnName]});
+      });
+    } else {
+      parts.push({type: SQLItemType.RAW, value: ` *`});
+    }
+    parts.push({type: SQLItemType.RAW, value: ` FROM `});
+    parts.push(...this._tableId.parts);
 
     const whereCondition =
       this._whereCondition === `FALSE`
@@ -537,62 +548,48 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
                 : [this._whereCondition, ...this._whereAnd],
               'AND',
             ),
-            sql,
             this._value,
           );
-
-    if (whereCondition === `FALSE` && !required) return undefined;
-
-    return sql.join(
-      [
-        sql`SELECT`,
-        distinctColumnNames?.length
-          ? sql`DISTINCT ON (${sql.join(
-              distinctColumnNames.map((f) => sql.ident(f)),
-              `,`,
-            )})`
-          : distinctColumnNames
-            ? sql`DISTINCT`
-            : null,
-        selectFields
-          ? sql.join(
-              selectFields.map((f) => sql.ident(f)),
-              ',',
-            )
-          : sql`*`,
-        sql`FROM ${this._tableId}`,
-        whereCondition === `TRUE`
-          ? null
-          : whereCondition === `FALSE`
-            ? sql`WHERE FALSE`
-            : sql`WHERE ${whereCondition}`,
-        orderByQueries.length
-          ? sql`ORDER BY ${sql.join(
-              orderByQueries.map((q) =>
-                q.direction === 'ASC'
-                  ? sql`${sql.ident(q.columnName)} ASC`
-                  : sql`${sql.ident(q.columnName)} DESC`,
-              ),
-              sql`, `,
-            )}`
-          : null,
-        limitCount ? sql`LIMIT ${limitCount}` : null,
-      ].filter(<T>(v: T): v is Exclude<T, null> => v !== null),
-      sql` `,
-    );
+    if (whereCondition === `FALSE`) {
+      parts.push({type: SQLItemType.RAW, value: ` WHERE FALSE`});
+    } else if (whereCondition !== `TRUE`) {
+      parts.push({type: SQLItemType.RAW, value: ` WHERE `});
+      parts.push(...whereCondition.parts);
+    }
+    if (this._orderByQueries.length) {
+      parts.push({type: SQLItemType.RAW, value: ` ORDER BY `});
+      this._orderByQueries.forEach((q, i) => {
+        if (i !== 0) parts.push({type: SQLItemType.RAW, value: `,`});
+        parts.push({type: SQLItemType.IDENTIFIER, value: [q.columnName]});
+        parts.push({
+          type: SQLItemType.RAW,
+          value: q.direction === `ASC` ? ` ASC` : ` DESC`,
+        });
+      });
+    }
+    if (this._limitCount !== undefined) {
+      parts.push({type: SQLItemType.RAW, value: ` LIMIT `});
+      parts.push({type: SQLItemType.VALUE, value: this._limitCount});
+    }
+    return parts;
   }
-
-  public toSql(): SQLQuery {
-    if (this._methodCalled) {
+  private _cachedParts: readonly SQLItem[] | undefined;
+  get parts(): readonly SQLItem[] {
+    return (this._cachedParts ??= this._toParts());
+  }
+  private _assertMutable() {
+    if (this._cachedParts) {
       throw new Error(
-        `You cannot use the same query multiple times. ${this._methodCalled} has already been called on this query.`,
+        `Cannot modify a SELECT query after it has already been sent to the database.`,
       );
     }
-    this._methodCalled = `toSql`;
-    return this._toSql(true)!;
+  }
+  public toSql(): SQLQuery {
+    return sql.__dangerous__constructFromParts(this.parts);
   }
 
   public distinct(...columnNames: readonly (keyof TRecord)[]) {
+    this._assertMutable();
     if (this._distinctColumnNames || this._orderByQueries.length) {
       throw new Error(
         `Cannot add distinct field after adding order by field or add distinct multiple times without ordering`,
@@ -617,9 +614,11 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     return this._orderBy(columnName, direction);
   }
   public orderByAscDistinct(columnName: keyof TRecord) {
+    this._assertMutable();
     return this._orderByDistinct(columnName as string, `ASC`);
   }
   public orderByDescDistinct(columnName: keyof TRecord) {
+    this._assertMutable();
     return this._orderByDistinct(columnName as string, `DESC`);
   }
   private _orderBy(columnName: string, direction: 'ASC' | 'DESC') {
@@ -627,13 +626,16 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     return this;
   }
   public orderByAsc(columnName: keyof TRecord) {
+    this._assertMutable();
     return this._orderBy(columnName as string, `ASC`);
   }
   public orderByDesc(columnName: keyof TRecord) {
+    this._assertMutable();
     return this._orderBy(columnName as string, `DESC`);
   }
 
   public andWhere(condition: WhereCondition<TRecord>) {
+    this._assertMutable();
     this._whereAnd.push(condition);
     return this;
   }
@@ -641,37 +643,36 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
   public select<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
   >(...fields: TKeys) {
+    this._assertMutable();
     if (this._selectFields) {
       throw new Error('Cannot call select fields multiple times on one query');
     }
     this._selectFields = fields as readonly string[];
     return this;
   }
-
-  public async all() {
-    return await this._getResults('all');
-  }
-  public async limit(count: number) {
+  public limit(count: number) {
+    this._assertMutable();
     if (!this._orderByQueries.length) {
       throw new Error(
         'You cannot call "limit" until after you call "orderByAsc" or "orderByDesc".',
       );
     }
     this._limitCount = count;
-    return await this._getResults('limit');
+    return this;
   }
-  public async first() {
+  public async first(database: Queryable) {
+    if (this._limitCount !== 1) this._assertMutable();
     if (!this._orderByQueries.length) {
       throw new Error(
         'You cannot call "first" until after you call "orderByAsc" or "orderByDesc".',
       );
     }
     this._limitCount = 1;
-    const results = await this._getResults('first');
+    const results = await database.query(this);
     return results.length ? results[0] : null;
   }
-  public async one() {
-    const results = await this._getResults('only');
+  public async one(database: Queryable) {
+    const results = await database.query(this);
     if (results.length > 1) {
       throw Object.assign(
         new Error(
@@ -685,8 +686,8 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     }
     return results[0];
   }
-  public async oneRequired() {
-    const result = await this.one();
+  public async oneRequired(database: Queryable) {
+    const result = await this.one(database);
     if (result === null) {
       throw Object.assign(
         new Error(`No results matched this query on ${this._tableName}.`),
@@ -760,12 +761,14 @@ class Table<TRecord, TInsertParameters> {
       })
     | undefined;
   constructor(
-    private readonly _underlyingDb: Queryable,
     public readonly tableId: SQLQuery,
     public readonly tableName: string,
     serializeValue: (columnName: string, value: unknown) => unknown,
     bulkOperationOptions:
-      | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
+      | (Omit<
+          BulkOperationOptions<keyof TRecord | keyof TInsertParameters>,
+          'database'
+        > & {
           requiredInsertColumnNames: readonly (keyof TInsertParameters)[];
         })
       | undefined,
@@ -790,13 +793,12 @@ class Table<TRecord, TInsertParameters> {
     const query = WhereCombinedCondition.query(
       tableAlias ?? this.tableName,
       condition,
-      this._underlyingDb.sql,
       this._value,
     );
     return query === `TRUE`
-      ? this._underlyingDb.sql`TRUE`
+      ? sql`TRUE`
       : query === `FALSE`
-        ? this._underlyingDb.sql`FALSE`
+        ? sql`FALSE`
         : query;
   }
 
@@ -817,7 +819,6 @@ class Table<TRecord, TInsertParameters> {
     if (records.length === 0) {
       return [];
     }
-    const {sql} = this._underlyingDb;
     return await this._underlyingDb.query(
       sql`${bulkInsertStatement<keyof TInsertParameters>({
         ...this._getBulkOperationOptions(),
@@ -1135,7 +1136,6 @@ class Table<TRecord, TInsertParameters> {
     const whereConditions = WhereCombinedCondition.query(
       null,
       whereValues,
-      sql,
       this._value,
     );
     if (whereConditions === `FALSE`) {
@@ -1161,20 +1161,18 @@ class Table<TRecord, TInsertParameters> {
     }
   }
 
-  async delete(whereValues: WhereCondition<TRecord>): Promise<void> {
-    const {sql} = this._underlyingDb;
+  delete(whereValues: WhereCondition<TRecord>): SQLQuery {
     const whereConditions = WhereCombinedCondition.query(
       null,
       whereValues,
-      sql,
       this._value,
     );
     if (whereConditions === 'TRUE') {
-      await this.untypedQuery(sql`DELETE FROM ${this.tableId}`);
-    } else if (whereConditions !== 'FALSE') {
-      await this.untypedQuery(
-        sql`DELETE FROM ${this.tableId} WHERE ${whereConditions}`,
-      );
+      return sql`DELETE FROM ${this.tableId}`;
+    } else if (whereConditions === 'FALSE') {
+      return sql.noop();
+    } else {
+      return sql`DELETE FROM ${this.tableId} WHERE ${whereConditions}`;
     }
   }
 
@@ -1190,25 +1188,19 @@ class Table<TRecord, TInsertParameters> {
   private _findUntyped(
     whereCondition: SQLQuery | 'TRUE' | 'FALSE',
   ): UnorderedSelectQuery<TRecord> {
-    const {sql} = this._underlyingDb;
     return new SelectQueryImplementation(
       this.tableId,
       this.tableName,
-      sql,
       this._value,
       whereCondition,
-      async (query: SQLQuery) => {
-        return await this._underlyingDb.query(query);
-      },
     );
   }
 
   find(
     whereValues: WhereCondition<TRecord> = {},
   ): UnorderedSelectQuery<TRecord> {
-    const {sql} = this._underlyingDb;
     return this._findUntyped(
-      WhereCombinedCondition.query(null, whereValues, sql, this._value),
+      WhereCombinedCondition.query(null, whereValues, this._value),
     );
   }
 
@@ -1222,12 +1214,12 @@ class Table<TRecord, TInsertParameters> {
   }
   // throws if > 1 row matches
   async findOne(whereValues: WhereCondition<TRecord>): Promise<TRecord | null> {
-    return await this.find(whereValues).one();
+    return await this.find(whereValues).one(this._underlyingDb);
   }
   async findOneRequired(
     whereValues: WhereCondition<TRecord>,
   ): Promise<TRecord> {
-    return await this.find(whereValues).oneRequired();
+    return await this.find(whereValues).oneRequired(this._underlyingDb);
   }
 
   async count(whereValues: WhereCondition<TRecord> = {}): Promise<number> {
@@ -1235,7 +1227,6 @@ class Table<TRecord, TInsertParameters> {
     const whereCondition = WhereCombinedCondition.query(
       null,
       whereValues,
-      sql,
       this._value,
     );
     if (whereCondition === `FALSE`) {
@@ -1256,6 +1247,28 @@ class Table<TRecord, TInsertParameters> {
   async untypedQuery(query: SQLQuery): Promise<TRecord[]> {
     return await this._underlyingDb.query(query);
   }
+
+  key<TKey extends keyof TRecord>(
+    fieldName: TKey,
+    condition: WhereCondition<TRecord> = {},
+  ): FieldQuery<TRecord[TKey]> {
+    return internalInQueryResults((sql) => {
+      const whereCondition = WhereCombinedCondition.query(
+        null,
+        condition,
+        this._value,
+      );
+      if (whereCondition === 'FALSE') {
+        return 'FALSE' as const;
+      }
+      const fieldId = sql.ident(fieldName);
+      if (whereCondition === 'TRUE') {
+        return sql`SELECT ${fieldId} FROM ${this.tableId}`;
+      } else {
+        return sql`SELECT ${fieldId} FROM ${this.tableId} WHERE ${whereCondition}`;
+      }
+    });
+  }
 }
 export type {Table};
 
@@ -1266,90 +1279,35 @@ function getTable<TRecord, TInsertParameters>(
   serializeValue: (columnName: string, value: unknown) => unknown,
   tableSchema?: DatabaseSchemaTable,
 ): TableHelper<TRecord, TInsertParameters> {
-  const cache = new WeakMap<Queryable, Table<TRecord, TInsertParameters>>();
-  const bulkOperationOptionsCache = new Map<
-    Queryable['sql'],
-    BulkOperationOptionsBase<
-      keyof TRecord | keyof TInsertParameters,
-      keyof TInsertParameters
-    >
-  >();
-  return Object.assign(
-    (
-      queryable: Queryable | undefined = defaultConnection,
-    ): Table<TRecord, TInsertParameters> => {
-      if (!queryable) {
-        throw new Error(
-          'You must either provide a "defaultConnection" to pg-typed, or specify a connection when accessing the table.',
-        );
-      }
-      const cached = cache.get(queryable);
-      if (cached) return cached;
-
-      let bulkOperationsBase = bulkOperationOptionsCache.get(queryable.sql);
-      if (tableSchema && !bulkOperationsBase) {
-        bulkOperationsBase =
-          tableSchema &&
-          getBulkOperationOptionsBase<
-            keyof TRecord | keyof TInsertParameters,
-            keyof TInsertParameters
-          >(tableSchema, {
-            sql: queryable.sql,
-            schemaName,
-            serializeValue,
-          });
-        bulkOperationOptionsCache.set(queryable.sql, bulkOperationsBase);
-      }
-      const fresh = new Table<TRecord, TInsertParameters>(
-        queryable,
-        schemaName
-          ? queryable.sql.ident(schemaName, tableName)
-          : queryable.sql.ident(tableName),
-        tableName,
+  let bulkOperationsBase;
+  if (tableSchema) {
+    bulkOperationsBase =
+      tableSchema &&
+      getBulkOperationOptionsBase<
+        keyof TRecord | keyof TInsertParameters,
+        keyof TInsertParameters
+      >(tableSchema, {
+        sql: sql,
+        schemaName,
         serializeValue,
-        bulkOperationsBase
-          ? {...bulkOperationsBase, database: queryable}
-          : undefined,
-      );
-      cache.set(queryable, fresh);
-
-      return fresh;
-    },
-    {
-      key: <TKey extends keyof TRecord>(
-        fieldName: TKey,
-        condition: WhereCondition<TRecord> = {},
-      ): FieldQuery<TRecord[TKey]> =>
-        internalInQueryResults((sql) => {
-          const whereCondition = WhereCombinedCondition.query(
-            null,
-            condition,
-            sql,
-            serializeValue,
-          );
-          if (whereCondition === 'FALSE') {
-            return 'FALSE' as const;
-          }
-          const tableId = schemaName
-            ? sql.ident(schemaName, tableName)
-            : sql.ident(tableName);
-          const fieldId = sql.ident(fieldName);
-          if (whereCondition === 'TRUE') {
-            return sql`SELECT ${fieldId} FROM ${tableId}`;
-          } else {
-            return sql`SELECT ${fieldId} FROM ${tableId} WHERE ${whereCondition}`;
-          }
-        }),
-    },
+      });
+  }
+  return new Table<TRecord, TInsertParameters>(
+    schemaName ? sql.ident(schemaName, tableName) : sql.ident(tableName),
+    tableName,
+    serializeValue,
+    tableSchema
+      ? getBulkOperationOptionsBase<
+          keyof TRecord | keyof TInsertParameters,
+          keyof TInsertParameters
+        >(tableSchema, {
+          sql: sql,
+          schemaName,
+          serializeValue,
+        })
+      : undefined,
   );
 }
-
-type TableHelperFunction<
-  TMissingOptions extends keyof PgTypedOptions,
-  TResult,
-> = 'defaultConnection' extends TMissingOptions
-  ? (connectionOrTransaction: Queryable) => TResult
-  : (connectionOrTransaction?: Queryable) => TResult;
 
 type AssertKeyOfTable<TKey extends keyof Table<any, any>> = TKey;
 type PropertiesThatRequireDbSchema = AssertKeyOfTable<
@@ -1359,17 +1317,9 @@ export type TableHelper<
   TRecord,
   TInsertParameters,
   TMissingOptions extends keyof PgTypedOptions = never,
-> = {
-  key: <TKey extends keyof TRecord>(
-    fieldName: TKey,
-    condition?: WhereCondition<TRecord>,
-  ) => FieldQuery<TRecord[TKey]>;
-} & TableHelperFunction<
-  TMissingOptions,
-  'databaseSchema' extends TMissingOptions
-    ? Omit<Table<TRecord, TInsertParameters>, PropertiesThatRequireDbSchema>
-    : Table<TRecord, TInsertParameters>
->;
+> = 'databaseSchema' extends TMissingOptions
+  ? Omit<Table<TRecord, TInsertParameters>, PropertiesThatRequireDbSchema>
+  : Table<TRecord, TInsertParameters>;
 
 export interface PgTypedOptions {
   schemaName?: string;

@@ -137,15 +137,11 @@ export function parseComment(comment: string): ContextComment | null {
   }
 }
 
-function toParts(items: readonly SQLItem[]) {
-  return items;
-}
-
 function hasCommentsFromParts(items: readonly SQLItem[]) {
   for (const item of items) {
     if (item.type === SQLItemType.RAW) {
-      if (item.text.includes(`--`)) return true;
-      if (item.text.includes(`/*`)) return true;
+      if (item.value.includes(`--`)) return true;
+      if (item.value.includes(`/*`)) return true;
     }
   }
   return false;
@@ -169,7 +165,7 @@ function hasCommentsFromParts(items: readonly SQLItem[]) {
  * `@databases/validate-unicode`) before calling `addContext`.
  */
 export function addContext(query: SQLQuery, comment: ContextComment): SQLQuery {
-  const parts = query.format(toParts);
+  const parts = query.parts;
   if (!parts.length || hasCommentsFromParts(parts)) return query;
 
   const commentStr = serializeComment(comment);
@@ -182,10 +178,10 @@ export function addContext(query: SQLQuery, comment: ContextComment): SQLQuery {
           ...parts.slice(0, -1),
           {
             type: SQLItemType.RAW,
-            text: `${lastPart.text.replace(/\s*;\s*$/, '')} ${commentStr}`,
+            value: `${lastPart.value.replace(/\s*;\s*$/, '')} ${commentStr}`,
           },
         ]
-      : [...parts, {type: SQLItemType.RAW, text: ` ${commentStr}`}],
+      : [...parts, {type: SQLItemType.RAW, value: ` ${commentStr}`}],
   );
 }
 

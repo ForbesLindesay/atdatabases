@@ -7,7 +7,7 @@ import QueryStreamOptions from './QueryStreamOptions';
 export default interface Queryable {
   readonly type: QueryableType;
   readonly sql: SQL;
-  query(query: SQLQuery): Promise<any[]>;
+  query<TRecord>(query: SQLQuery<TRecord>): Promise<TRecord[]>;
   query(query: SQLQuery[]): Promise<any[][]>;
   queryStream(
     query: SQLQuery,

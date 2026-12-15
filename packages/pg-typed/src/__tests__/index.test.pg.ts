@@ -38,13 +38,13 @@ test('create schema', async () => {
 });
 
 test('attributes', () => {
-  expect(users(db).tableName).toBe('users');
-  expect(users(db).tableId.format(pgFormat).text).toBe(
+  expect(users.tableName).toBe('users');
+  expect(users.tableId.format(pgFormat).text).toBe(
     '"typed_queries_tests"."users"',
   );
 
-  expect(photos(db).tableName).toBe('photos');
-  expect(photos(db).tableId.format(pgFormat).text).toBe(
+  expect(photos.tableName).toBe('photos');
+  expect(photos.tableId.format(pgFormat).text).toBe(
     '"typed_queries_tests"."photos"',
   );
 });
@@ -77,10 +77,9 @@ test('create users', async () => {
       caption: null,
     },
   );
-  const photoRecords = await photos(db)
-    .find({owner_user_id: forbes.id})
-    .orderByAsc('cdn_url')
-    .limit(2);
+  const photoRecords = await db.query(
+    photos(db).find({owner_user_id: forbes.id}).orderByAsc('cdn_url').limit(2),
+  );
   expect(photoRecords.map((p) => p.cdn_url)).toMatchInlineSnapshot(`
     [
       "http://example.com/1",
@@ -130,10 +129,10 @@ test('create users', async () => {
     ]
   `);
 
-  await photos(db).delete({cdn_url: 'http://example.com/2'});
+  await db.query(photos.delete({cdn_url: 'http://example.com/2'}));
 
   expect(
-    (await photos(db).find().orderByAsc('cdn_url').all()).map((u) => u.cdn_url),
+    (await db.query(photos.find().orderByAsc('cdn_url'))).map((u) => u.cdn_url),
   ).toMatchInlineSnapshot(`
     [
       "http://example.com/1",

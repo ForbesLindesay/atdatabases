@@ -1,28 +1,13 @@
 import sql, {SQLQuery, SQLItem, SQLItemType} from '@databases/sql/web';
 
-function hasValuesFormatter(query: readonly SQLItem[]): boolean {
-  return query.some((q) => q.type === SQLItemType.VALUE);
-}
-
 /**
  * Test whether the query has any parameters, or whether it is just a static
  * string. Returns `true` if there are parameters.
  */
 export function hasValues(query: SQLQuery): boolean {
-  return query.format(hasValuesFormatter);
+  return query.parts.some((q) => q.type === SQLItemType.VALUE);
 }
 
-function hasSemicolonBeforeEndFormatter(query: readonly SQLItem[]): boolean {
-  return query.some((q, i) => {
-    if (q.type !== SQLItemType.RAW) return false;
-    if (i === query.length - 1) {
-      const text = q.text.trim();
-      const index = text.indexOf(';');
-      return index !== -1 && index < text.length - 1;
-    }
-    return q.text.includes(';');
-  });
-}
 /**
  * A faster test for whether an SQLQuery is likely to contain multiple statements
  *
@@ -31,10 +16,18 @@ function hasSemicolonBeforeEndFormatter(query: readonly SQLItem[]): boolean {
  * you can trust that the query is a single statement.
  */
 export function hasSemicolonBeforeEnd(query: SQLQuery): boolean {
-  return query.format(hasSemicolonBeforeEndFormatter);
+  return query.parts.some((q, i, parts) => {
+    if (q.type !== SQLItemType.RAW) return false;
+    if (i === parts.length - 1) {
+      const text = q.value.trim();
+      const index = text.indexOf(';');
+      return index !== -1 && index < text.length - 1;
+    }
+    return q.value.includes(';');
+  });
 }
 
-function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
+function splitSqlQueryParts(query: readonly SQLItem[]): SQLItem[][] {
   let parts: SQLItem[] = [];
   const queries: SQLItem[][] = [parts];
   let quoteChar: undefined | string;
@@ -54,7 +47,7 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
   for (const part of query) {
     if (part.type === SQLItemType.RAW) {
       let str = '';
-      for (const char of part.text) {
+      for (const char of part.value) {
         if (lineCommentStart) {
           lineCommentStart = false;
           if (char === '-') {
@@ -154,7 +147,7 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
               break;
             case `;`:
               if (str.trim()) {
-                parts.push({type: SQLItemType.RAW, text: str});
+                parts.push({type: SQLItemType.RAW, value: str});
                 str = '';
               }
               if (parts.length) {
@@ -175,15 +168,13 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
         str += '/';
       }
       if (parts.length || str.trim()) {
-        parts.push({type: SQLItemType.RAW, text: str});
+        parts.push({type: SQLItemType.RAW, value: str});
       }
     } else {
       parts.push(part);
     }
   }
-  return queries
-    .filter((parts) => parts.length)
-    .map((parts) => sql.__dangerous__constructFromParts(parts));
+  return queries.filter((parts) => parts.length);
 }
 
 /**
@@ -191,10 +182,10 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
  */
 export default function splitSqlQuery(query: SQLQuery): SQLQuery[] {
   if (!hasSemicolonBeforeEnd(query)) return [query];
-  const split = query.format(splitSqlQueryParts);
+  const split = splitSqlQueryParts(query.parts);
   if (split.length <= 1) {
     return [query];
   } else {
-    return split;
+    return split.map((parts) => sql.__dangerous__constructFromParts(parts));
   }
 }

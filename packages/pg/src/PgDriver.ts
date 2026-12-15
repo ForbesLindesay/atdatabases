@@ -379,7 +379,7 @@ async function execute(client: PgClient, query: unknown): Promise<void> {
 async function executeQueryInternal(
   client: PgClient,
   query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  q: {readonly text: string; readonly values: readonly unknown[]},
   handlers: EventHandlers,
 ): Promise<QueryResult> {
   try {
@@ -397,7 +397,7 @@ async function executeQueryInternal(
 function handleError(
   ex: unknown,
   query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  q: {readonly text: string; readonly values: readonly unknown[]},
   handlers: EventHandlers,
 ): never {
   let err;

@@ -1,23 +1,28 @@
-export enum SQLItemType {
-  RAW,
-  VALUE,
-  IDENTIFIER,
-}
+export const SQLItemType = {
+  RAW: 0,
+  VALUE: 1,
+  IDENTIFIER: 2,
+} as const;
 /**
  * A single, escaped, `SQLQuery` item. These items are assembled into a SQL
  * query through the compile method.
  */
 export type SQLItem =
-  | {type: SQLItemType.RAW; text: string}
-  | {type: SQLItemType.VALUE; value: any}
-  | {type: SQLItemType.IDENTIFIER; names: Array<any>};
+  | {readonly type: typeof SQLItemType.RAW; readonly value: string}
+  | {readonly type: typeof SQLItemType.VALUE; readonly value: unknown}
+  | {readonly type: typeof SQLItemType.IDENTIFIER; readonly value: unknown[]};
 
 export interface FormatConfig {
-  escapeIdentifier: (str: string) => string;
-  formatValue: (
+  readonly escapeIdentifier: (str: string) => string;
+  readonly formatValue: (
     value: unknown,
     index: number,
   ) => {readonly placeholder: string; readonly value: unknown};
+}
+
+export interface FormattedQuery {
+  readonly text: string;
+  readonly values: readonly unknown[];
 }
 
 const formatter = Symbol('SQL Query Formatter');
@@ -43,7 +48,20 @@ const literalSeparators = new Set<LiteralSeparator>([
  *
  * The constructor for this class is private and may not be called.
  */
-class SQLQuery {
+abstract class SQLQuery<T = unknown> {
+  public static items = {
+    raw: (strings: TemplateStringsArray): SQLItem => {
+      if (strings.length !== 1)
+        throw new Error('Cannot construct items with placeholders');
+      return {type: SQLItemType.RAW, value: strings[0]};
+    },
+    value: (value: unknown): SQLItem => {
+      return {type: SQLItemType.VALUE, value};
+    },
+    ident: (name: unknown[]): SQLItem => {
+      return {type: SQLItemType.IDENTIFIER, value: name};
+    },
+  };
   public static registerFormatter<T>(
     constructor: new (...args: any[]) => T,
     format: (value: T) => SQLQuery,
@@ -63,7 +81,7 @@ class SQLQuery {
     // Add all of the strings as raw items and values as placeholder values.
     for (let i = 0; i < strings.length; i++) {
       if (strings[i]) {
-        items.push({type: SQLItemType.RAW, text: strings[i]});
+        items.push({type: SQLItemType.RAW, value: strings[i]});
       }
 
       if (i < values.length) {
@@ -71,7 +89,7 @@ class SQLQuery {
 
         // If the value is a `SQLQuery`, add all of its items.
         if (value instanceof SQLQuery) {
-          for (const item of value._items) items.push(item);
+          for (const item of value.parts) items.push(item);
         } else {
           if (value && typeof value === 'object' && formatter in value) {
             const formatted = value[formatter](value);
@@ -80,7 +98,7 @@ class SQLQuery {
                 'Formatters should always return SQLQuery objects',
               );
             }
-            for (const item of formatted._items) items.push(item);
+            for (const item of formatted.parts) items.push(item);
           } else {
             const before = strings[i][strings[i].length - 1];
             const after =
@@ -105,7 +123,7 @@ class SQLQuery {
       }
     }
 
-    return new SQLQuery(items);
+    return new SimpleSqlQuery(items);
   }
 
   /**
@@ -128,8 +146,8 @@ class SQLQuery {
     const items: Array<SQLItem> = [];
     const separatorItems: readonly SQLItem[] | undefined = separator
       ? typeof separator === 'string'
-        ? [{type: SQLItemType.RAW, text: separator}]
-        : separator._items
+        ? [{type: SQLItemType.RAW, value: separator}]
+        : separator.parts
       : undefined;
 
     let addedFirst = false;
@@ -141,17 +159,17 @@ class SQLQuery {
       } else if (separatorItems) {
         items.push(...separatorItems);
       }
-      items.push(...query._items);
+      items.push(...query.parts);
     }
 
-    return new SQLQuery(items);
+    return new SimpleSqlQuery(items);
   }
 
   /**
    * Creates a new query with the raw text.
    */
   public static __dangerous__rawValue(text: string): SQLQuery {
-    return new SQLQuery([{type: SQLItemType.RAW, text}]);
+    return new SimpleSqlQuery([{type: SQLItemType.RAW, value: text}]);
   }
 
   /**
@@ -160,7 +178,7 @@ class SQLQuery {
   public static __dangerous__constructFromParts(
     items: readonly SQLItem[],
   ): SQLQuery {
-    return new SQLQuery(items);
+    return new SimpleSqlQuery(items);
   }
 
   /**
@@ -168,7 +186,7 @@ class SQLQuery {
    * placeholder when the query gets compiled.
    */
   public static value(value: any): SQLQuery {
-    return new SQLQuery([{type: SQLItemType.VALUE, value}]);
+    return new SimpleSqlQuery([{type: SQLItemType.VALUE, value}]);
   }
 
   /**
@@ -176,37 +194,47 @@ class SQLQuery {
    * names will be concatenated with a period (`.`).
    */
   public static ident(...names: Array<any>): SQLQuery {
-    return new SQLQuery([{type: SQLItemType.IDENTIFIER, names}]);
+    return new SimpleSqlQuery([{type: SQLItemType.IDENTIFIER, value: names}]);
   }
 
+  public static noop(): SQLQuery<never> {
+    return NOOP_SQL_QUERY;
+  }
+
+  private _lastFormat: FormatConfig | undefined;
+  private _cached: FormattedQuery | undefined;
+
+  public readonly isNoOp: boolean;
+  public abstract get parts(): readonly SQLItem[];
+  constructor(isNoOp: boolean) {
+    this.isNoOp = isNoOp;
+  }
+
+  public format(formatter: FormatConfig): FormattedQuery {
+    if (formatter === this._lastFormat) return this._cached!;
+    const result = (this._cached = formatStandard(this.parts, formatter));
+    this._lastFormat = formatter;
+    return result;
+  }
+  /**
+   * This method only exists to tell TypeScript the type of
+   * rows this query returns
+   */
+  public '~type'(): T[] {
+    return [];
+  }
+}
+class SimpleSqlQuery<T = unknown> extends SQLQuery<T> {
   /**
    * The internal array of SQL items. This array is never mutated, only cloned.
    */
-  private readonly _items: readonly SQLItem[];
-  private readonly _cache = new Map<any, any>();
-
-  // The constructor is private. Users should use the static `create` method to
-  // make a new `SQLQuery`.
-  private constructor(items: readonly SQLItem[]) {
-    this._items = items;
-  }
-
-  public format(config: FormatConfig): {text: string; values: unknown[]};
-  public format<T>(formatter: (items: readonly SQLItem[]) => T): T;
-  public format<T>(
-    formatter: FormatConfig | ((items: readonly SQLItem[]) => T),
-  ): T | {text: string; values: unknown[]} {
-    const cached = this._cache.get(formatter);
-    if (cached) return cached;
-    const fresh =
-      typeof formatter === 'function'
-        ? formatter(this._items)
-        : formatStandard(this._items, formatter);
-    this._cache.set(formatter, fresh);
-    return fresh;
+  public readonly parts: readonly SQLItem[];
+  constructor(items: readonly SQLItem[], isNoOp: boolean = false) {
+    super(isNoOp);
+    this.parts = items;
   }
 }
-export type {SQLQuery};
+export {SQLQuery};
 
 function formatStandard(
   items: readonly SQLItem[],
@@ -225,7 +253,7 @@ function formatStandard(
     switch (item.type) {
       // If this is just raw text, we add it directly to the query text.
       case SQLItemType.RAW: {
-        text += item.text;
+        text += item.value;
         break;
       }
 
@@ -241,7 +269,7 @@ function formatStandard(
       // If we got an identifier type, escape the strings and get a local
       // identifier for non-string identifiers.
       case SQLItemType.IDENTIFIER: {
-        text += item.names
+        text += item.value
           .map((name): string => {
             if (typeof name === 'string') return escapeIdentifier(name);
 
@@ -274,6 +302,8 @@ function formatStandard(
  * The interface we actually expect people to use.
  */
 export type SQL = typeof SQLQuery.query & {
+  readonly items: typeof SQLQuery.items;
+  readonly noop: () => SQLQuery<never>;
   readonly join: typeof SQLQuery.join;
   readonly __dangerous__rawValue: typeof SQLQuery.__dangerous__rawValue;
   readonly __dangerous__constructFromParts: typeof SQLQuery.__dangerous__constructFromParts;
@@ -286,6 +316,8 @@ export type SQL = typeof SQLQuery.query & {
 // tslint:disable:no-unbound-method
 // Create the SQL interface we export.
 const sql: SQL = Object.assign(SQLQuery.query, {
+  items: SQLQuery.items,
+  noop: SQLQuery.noop,
   join: SQLQuery.join,
   __dangerous__rawValue: SQLQuery.__dangerous__rawValue,
   __dangerous__constructFromParts: SQLQuery.__dangerous__constructFromParts,
@@ -309,3 +341,5 @@ export function assertSqlQuery(query: SQLQuery): void {
     );
   }
 }
+
+const NOOP_SQL_QUERY = new SimpleSqlQuery<never>([], true);
