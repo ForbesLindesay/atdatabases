@@ -601,6 +601,7 @@ function parseInteger<TKey extends string>(
     if (val > 0) {
       obj[paramName] = val;
     } else if (paramName in obj) {
+      // oxlint-disable-next-line typescript/no-dynamic-delete
       delete obj[paramName];
     }
   }

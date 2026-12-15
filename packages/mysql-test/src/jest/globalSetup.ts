@@ -46,6 +46,7 @@ export default async function setup(
     }
   }
   killers.push(async () => {
+    // oxlint-disable-next-line typescript/no-dynamic-delete
     delete process.env[envVar];
     await kill();
   });

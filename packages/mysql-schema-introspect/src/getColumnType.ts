@@ -268,11 +268,10 @@ function parseValuesList(input: string): string[] {
       case 'in_string':
         if (rest.startsWith(`'`)) {
           state = 'found_quote';
-          rest = rest.substring(1);
         } else {
           current += rest[0];
-          rest = rest.substring(1);
         }
+        rest = rest.substring(1);
         break;
       case 'found_quote':
         if (rest.startsWith(`'`)) {

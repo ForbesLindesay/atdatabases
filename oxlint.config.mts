@@ -14,6 +14,7 @@ const config: OxlintConfig = defineConfig({
     correctness: 'error',
     nursery: 'error',
     perf: 'error',
+    restriction: 'error',
     style: 'error',
     suspicious: 'error',
   },
@@ -87,15 +88,13 @@ const config: OxlintConfig = defineConfig({
     'promise/catch-or-return': 'off', // TODO
     'class-methods-use-this': 'off', // TODO
     complexity: 'off',
-    'default-case': 'error',
     'typescript/explicit-function-return-type': 'off',
     'typescript/explicit-member-accessibility': 'off', // TODO
     'typescript/explicit-module-boundary-types': 'off',
+    'unicorn/import-style': 'off',
     'unicorn/no-array-for-each': 'off',
     'unicorn/no-array-reduce': 'off',
     'oxc/no-async-await': 'off',
-    'no-bitwise': 'error',
-    'import/no-commonjs': 'error',
     'no-console': [
       'error',
       {
@@ -104,17 +103,31 @@ const config: OxlintConfig = defineConfig({
     ],
     'import/no-cycle': 'off', // TODO
     'import/no-default-export': 'off',
-    'no-empty': 'error',
-    'typescript/no-namespace': 'error',
-    'no-param-reassign': 'error',
-    'no-sequences': 'error',
-    'no-var': 'error',
+    'typescript/no-empty-object-type': 'off',
+    'no-eq-null': 'off',
+    'typescript/no-explicit-any': 'off',
+    'typescript/no-invalid-void-type': 'off',
+    'typescript/no-non-null-assertion': 'off',
+    'oxc/no-optional-chaining': 'off',
+    'node/no-path-concat': 'off',
+    'no-plusplus': 'off',
+    'node/no-process-env': 'off',
+    'unicorn/no-process-exit': 'off',
+    'import/no-relative-parent-imports': 'off',
+    'oxc/no-rest-spread-properties': 'off',
+    'no-undefined': 'off',
+    'no-use-before-define': 'off',
+    'no-void': ['error', {allowAsStatement: true}],
+    'typescript/prefer-literal-enum-member': 'off', // TODO
+    'unicorn/prefer-node-protocol': 'off', // TODO
+    'unicorn/prefer-number-properties': 'off',
     'typescript/promise-function-async': [
       'error',
       {
         checkArrowFunctions: false,
       },
     ],
+    'typescript/use-unknown-in-catch-callback-variable': 'off', // TODO
 
     // Style
     'arrow-body-style': 'off', // TODO
@@ -197,6 +210,10 @@ const config: OxlintConfig = defineConfig({
 
         // Restriction
         'import/no-commonjs': 'off',
+        'no-proto': 'off',
+        'typescript/no-require-imports': 'off',
+        'typescript/no-var-requires': 'off',
+        'unicorn/prefer-module': 'off',
 
         // Style
         'node/global-require': 'off',
