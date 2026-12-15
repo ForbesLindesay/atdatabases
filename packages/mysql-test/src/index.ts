@@ -7,7 +7,8 @@ import {getMySqlConfigSync} from '@databases/mysql-config';
 import {createConnection} from 'mysql2';
 
 const config = getMySqlConfigSync();
-const DEFAULT_MYSQL_DEBUG = Boolean(process.env.MYSQL_TEST_DEBUG) || config.test.debug;
+const DEFAULT_MYSQL_DEBUG =
+  Boolean(process.env.MYSQL_TEST_DEBUG) || config.test.debug;
 const DEFAULT_IMAGE = process.env.MYSQL_TEST_IMAGE || config.test.image;
 const DEFAULT_CONTAINER_NAME =
   process.env.MYSQL_TEST_CONTAINER_NAME || config.test.containerName;
@@ -53,7 +54,7 @@ export async function waitForConnection(
         await new Promise<void>((resolve, reject) => {
           let errored = false;
           conn = createConnection(databaseURL);
-          const createConnectionErr: any = new Error();
+          const createConnectionErr: any = new Error('Connection error');
           conn.once('connect', () => {
             resolve();
           });
@@ -68,7 +69,7 @@ export async function waitForConnection(
           });
         });
         const result = await new Promise<any>((resolve, reject) => {
-          const queryErr: any = new Error();
+          const queryErr: any = new Error('Query error');
           conn.query(`SELECT 1 + 1 AS foo;`, (err: any, result: any) => {
             if (err) {
               queryErr.message = err.message;

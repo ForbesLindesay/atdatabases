@@ -50,16 +50,12 @@ function convertError(err: any, query: string) {
           end: {line, column: column + match[1].length},
         })}\n`,
       );
-      for (const i in err) {
-        (e as any)[i] = err[i];
-      }
+      Object.assign(e, err);
       return e;
     }
   }
   const e = new Error(`${err.message}\n\n${query}`);
-  for (const i in err) {
-    (e as any)[i] = err[i];
-  }
+  Object.assign(e, err);
   return e;
 }
 export default class Database {

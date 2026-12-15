@@ -148,11 +148,12 @@ const config: OxlintConfig = defineConfig({
     'sort-imports': [
       'error',
       {
-        ignoreDeclarationSort: true,
+        ignoreDeclarationSort: true, // TODO?
         ignoreCase: true,
         allowSeparatedGroups: true,
       },
     ],
+    'unicorn/switch-case-braces': 'off',
     'typescript/unified-signatures': 'error',
   },
   overrides: [
