@@ -132,7 +132,7 @@ export async function waitForDatabaseToStart(
           }`,
         ),
       );
-    }, options.connectTimeoutSeconds * 1000);
+    }, options.connectTimeoutSeconds * 1_000);
     function test() {
       console.warn(
         `Waiting for ${options.containerName} on port ${options.externalPort}...`,
@@ -149,7 +149,7 @@ export async function waitForDatabaseToStart(
           if (isConnected) {
             finished = true;
             clearTimeout(timeout);
-            setTimeout(resolve, 1000);
+            setTimeout(resolve, 1_000);
           } else {
             setTimeout(test, 500);
           }

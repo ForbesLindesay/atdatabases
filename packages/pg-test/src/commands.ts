@@ -13,7 +13,7 @@ const seconds = <TName extends string>(keys: string[], name: TName) => {
     try {
       const value = ms(str);
       if (value !== undefined) {
-        return {valid: true, value: Math.round(value / 1000)};
+        return {valid: true, value: Math.round(value / 1_000)};
       }
     } catch {
       // return default error message

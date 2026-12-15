@@ -40,7 +40,7 @@ test(`insert big records`, async () => {
 
 test(`wait`, async () => {
   // BigQuery is not transactional. We cannot guarantee that the records we wrote will be immediately available
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await new Promise((resolve) => setTimeout(resolve, 2_000));
 });
 
 test(`modern stream in batches`, async () => {

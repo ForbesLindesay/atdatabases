@@ -99,7 +99,7 @@ test(`lock timeout can be set overall and per transaction`, async () => {
       `[error: canceling statement due to lock timeout]`,
     );
     const end = Date.now();
-    expect(Math.abs(1200 - (end - start))).toBeLessThan(200);
+    expect(Math.abs(1_200 - (end - start))).toBeLessThan(200);
   }
   {
     const start = Date.now();

@@ -11,7 +11,7 @@ beforeAll(async () => {
     INSERT INTO bigint_test_bigints (id, test_value)
     VALUES (1, ${1}),
            (2, ${2}),
-           (3, ${2000}),
+           (3, ${2_000}),
            (4, ${Number.MAX_SAFE_INTEGER}),
            (5, ${'9999999999999999'}),
            (6, null);
@@ -27,10 +27,10 @@ test('bigints as number', async () => {
   expect(result).toEqual([
     {id: 1, test_value: 1},
     {id: 2, test_value: 2},
-    {id: 3, test_value: 2000},
+    {id: 3, test_value: 2_000},
     {id: 4, test_value: Number.MAX_SAFE_INTEGER},
     // N.B. this value is inexact:
-    {id: 5, test_value: 10000000000000000},
+    {id: 5, test_value: 10_000_000_000_000_000},
     {id: 6, test_value: null},
   ]);
   await db.dispose();

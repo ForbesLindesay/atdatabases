@@ -111,7 +111,7 @@ export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
     image: withDefault(ft.String, `mysql:9.6.0`),
     containerName: withDefault(ft.String, `mysql-test`),
     connectTimeoutSeconds: withDefault(integer({min: 0}), 20),
-    port: withDefault(integer({min: 0, max: 65535}), undefined),
+    port: withDefault(integer({min: 0, max: 65_535}), undefined),
     mySqlUser: withDefault(ft.String, `test-user`),
     mySqlPassword: withDefault(ft.String, `password`),
     mySqlDb: withDefault(ft.String, `test-db`),

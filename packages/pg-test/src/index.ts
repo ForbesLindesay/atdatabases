@@ -23,7 +23,7 @@ const DEFAULT_CONNECT_TIMEOUT_SECONDS = process.env
   .PG_TEST_CONNECT_TIMEOUT_SECONDS
   ? parseInt(process.env.PG_TEST_CONNECT_TIMEOUT_SECONDS, 10)
   : config.test.connectTimeoutSeconds;
-const DEFAULT_PG_PORT = 5432;
+const DEFAULT_PG_PORT = 5_432;
 const DEFAULT_PG_USER = process.env.PG_TEST_USER || config.test.pgUser;
 const DEFAULT_PG_DB = process.env.PG_TEST_DB || config.test.pgDb;
 

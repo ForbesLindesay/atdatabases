@@ -23,7 +23,7 @@ const DEFAULT_CONNECT_TIMEOUT_SECONDS = process.env
   .MYSQL_TEST_CONNECT_TIMEOUT_SECONDS
   ? parseInt(process.env.MYSQL_TEST_CONNECT_TIMEOUT_SECONDS, 10)
   : config.test.connectTimeoutSeconds;
-const DEFAULT_MYSQL_PORT = 3306;
+const DEFAULT_MYSQL_PORT = 3_306;
 const DEFAULT_MYSQL_USER = process.env.MYSQL_TEST_USER || config.test.mySqlUser;
 const DEFAULT_MYSQL_PASSWORD =
   process.env.MYSQL_TEST_PASSWORD || config.test.mySqlPassword;
@@ -43,10 +43,10 @@ export async function waitForConnection(
   timeoutSeconds: number,
 ): Promise<void> {
   const start = Date.now();
-  const timeoutMilliseconds = timeoutSeconds * 1000;
+  const timeoutMilliseconds = timeoutSeconds * 1_000;
   let lastAttempt = false;
   while (true) {
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+    await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
     let conn: any;
     try {
       try {

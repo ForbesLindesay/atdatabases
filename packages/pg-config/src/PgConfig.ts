@@ -105,7 +105,7 @@ export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
     image: withDefault(ft.String, `postgres:18.4-alpine`),
     containerName: withDefault(ft.String, `pg-test`),
     connectTimeoutSeconds: withDefault(integer({min: 0}), 20),
-    port: withDefault(integer({min: 0, max: 65535}), undefined),
+    port: withDefault(integer({min: 0, max: 65_535}), undefined),
     pgUser: withDefault(ft.String, `test-user`),
     pgDb: withDefault(ft.String, `test-db`),
   }),

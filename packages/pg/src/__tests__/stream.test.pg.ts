@@ -5,7 +5,7 @@ import {randomInt} from 'crypto';
 
 vi.setConfig({testTimeout: 30_000});
 const BATCH_COUNT = 10;
-const BATCH_SIZE = 1000;
+const BATCH_SIZE = 1_000;
 
 // setting pool size to 1 to test connections are properly released
 const db = connect({poolSize: 1, bigIntMode: 'number'});

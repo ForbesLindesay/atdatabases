@@ -6,47 +6,47 @@ enum PgDataTypeID {
   /**
    * Array<abstime>
    */
-  _abstime = 1023,
+  _abstime = 1_023,
 
   /**
    * Array<aclitem>
    */
-  _aclitem = 1034,
+  _aclitem = 1_034,
 
   /**
    * Array<bit>
    */
-  _bit = 1561,
+  _bit = 1_561,
 
   /**
    * Array<bool>
    */
-  _bool = 1000,
+  _bool = 1_000,
 
   /**
    * Array<box>
    */
-  _box = 1020,
+  _box = 1_020,
 
   /**
    * Array<bpchar>
    */
-  _bpchar = 1014,
+  _bpchar = 1_014,
 
   /**
    * Array<bytea>
    */
-  _bytea = 1001,
+  _bytea = 1_001,
 
   /**
    * Array<char>
    */
-  _char = 1002,
+  _char = 1_002,
 
   /**
    * Array<cid>
    */
-  _cid = 1012,
+  _cid = 1_012,
 
   /**
    * Array<cidr>
@@ -61,72 +61,72 @@ enum PgDataTypeID {
   /**
    * Array<cstring>
    */
-  _cstring = 1263,
+  _cstring = 1_263,
 
   /**
    * Array<date>
    */
-  _date = 1182,
+  _date = 1_182,
 
   /**
    * Array<daterange>
    */
-  _daterange = 3913,
+  _daterange = 3_913,
 
   /**
    * Array<float4>
    */
-  _float4 = 1021,
+  _float4 = 1_021,
 
   /**
    * Array<float8>
    */
-  _float8 = 1022,
+  _float8 = 1_022,
 
   /**
    * Array<gtsvector>
    */
-  _gtsvector = 3644,
+  _gtsvector = 3_644,
 
   /**
    * Array<inet>
    */
-  _inet = 1041,
+  _inet = 1_041,
 
   /**
    * Array<int2>
    */
-  _int2 = 1005,
+  _int2 = 1_005,
 
   /**
    * Array<int2vector>
    */
-  _int2vector = 1006,
+  _int2vector = 1_006,
 
   /**
    * Array<int4>
    */
-  _int4 = 1007,
+  _int4 = 1_007,
 
   /**
    * Array<int4range>
    */
-  _int4range = 3905,
+  _int4range = 3_905,
 
   /**
    * Array<int8>
    */
-  _int8 = 1016,
+  _int8 = 1_016,
 
   /**
    * Array<int8range>
    */
-  _int8range = 3927,
+  _int8range = 3_927,
 
   /**
    * Array<interval>
    */
-  _interval = 1187,
+  _interval = 1_187,
 
   /**
    * Array<json>
@@ -136,12 +136,12 @@ enum PgDataTypeID {
   /**
    * Array<jsonb>
    */
-  _jsonb = 3807,
+  _jsonb = 3_807,
 
   /**
    * Array<jsonpath>
    */
-  _jsonpath = 4073,
+  _jsonpath = 4_073,
 
   /**
    * Array<line>
@@ -151,12 +151,12 @@ enum PgDataTypeID {
   /**
    * Array<lseg>
    */
-  _lseg = 1018,
+  _lseg = 1_018,
 
   /**
    * Array<macaddr>
    */
-  _macaddr = 1040,
+  _macaddr = 1_040,
 
   /**
    * Array<macaddr8>
@@ -171,197 +171,197 @@ enum PgDataTypeID {
   /**
    * Array<name>
    */
-  _name = 1003,
+  _name = 1_003,
 
   /**
    * Array<numeric>
    */
-  _numeric = 1231,
+  _numeric = 1_231,
 
   /**
    * Array<numrange>
    */
-  _numrange = 3907,
+  _numrange = 3_907,
 
   /**
    * Array<oid>
    */
-  _oid = 1028,
+  _oid = 1_028,
 
   /**
    * Array<oidvector>
    */
-  _oidvector = 1013,
+  _oidvector = 1_013,
 
   /**
    * Array<path>
    */
-  _path = 1019,
+  _path = 1_019,
 
   /**
    * Array<pg_lsn>
    */
-  _pg_lsn = 3221,
+  _pg_lsn = 3_221,
 
   /**
    * Array<pg_snapshot>
    */
-  _pg_snapshot = 5039,
+  _pg_snapshot = 5_039,
 
   /**
    * Array<point>
    */
-  _point = 1017,
+  _point = 1_017,
 
   /**
    * Array<polygon>
    */
-  _polygon = 1027,
+  _polygon = 1_027,
 
   /**
    * Array<refcursor>
    */
-  _refcursor = 2201,
+  _refcursor = 2_201,
 
   /**
    * Array<regclass>
    */
-  _regclass = 2210,
+  _regclass = 2_210,
 
   /**
    * Array<regcollation>
    */
-  _regcollation = 4192,
+  _regcollation = 4_192,
 
   /**
    * Array<regconfig>
    */
-  _regconfig = 3735,
+  _regconfig = 3_735,
 
   /**
    * Array<regdictionary>
    */
-  _regdictionary = 3770,
+  _regdictionary = 3_770,
 
   /**
    * Array<regnamespace>
    */
-  _regnamespace = 4090,
+  _regnamespace = 4_090,
 
   /**
    * Array<regoper>
    */
-  _regoper = 2208,
+  _regoper = 2_208,
 
   /**
    * Array<regoperator>
    */
-  _regoperator = 2209,
+  _regoperator = 2_209,
 
   /**
    * Array<regproc>
    */
-  _regproc = 1008,
+  _regproc = 1_008,
 
   /**
    * Array<regprocedure>
    */
-  _regprocedure = 2207,
+  _regprocedure = 2_207,
 
   /**
    * Array<regrole>
    */
-  _regrole = 4097,
+  _regrole = 4_097,
 
   /**
    * Array<regtype>
    */
-  _regtype = 2211,
+  _regtype = 2_211,
 
   /**
    * Array<reltime>
    */
-  _reltime = 1024,
+  _reltime = 1_024,
 
   /**
    * Array<text>
    */
-  _text = 1009,
+  _text = 1_009,
 
   /**
    * Array<tid>
    */
-  _tid = 1010,
+  _tid = 1_010,
 
   /**
    * Array<time>
    */
-  _time = 1183,
+  _time = 1_183,
 
   /**
    * Array<timestamp>
    */
-  _timestamp = 1115,
+  _timestamp = 1_115,
 
   /**
    * Array<timestamptz>
    */
-  _timestamptz = 1185,
+  _timestamptz = 1_185,
 
   /**
    * Array<timetz>
    */
-  _timetz = 1270,
+  _timetz = 1_270,
 
   /**
    * Array<tinterval>
    */
-  _tinterval = 1025,
+  _tinterval = 1_025,
 
   /**
    * Array<tsquery>
    */
-  _tsquery = 3645,
+  _tsquery = 3_645,
 
   /**
    * Array<tsrange>
    */
-  _tsrange = 3909,
+  _tsrange = 3_909,
 
   /**
    * Array<tstzrange>
    */
-  _tstzrange = 3911,
+  _tstzrange = 3_911,
 
   /**
    * Array<tsvector>
    */
-  _tsvector = 3643,
+  _tsvector = 3_643,
 
   /**
    * Array<txid_snapshot>
    */
-  _txid_snapshot = 2949,
+  _txid_snapshot = 2_949,
 
   /**
    * Array<uuid>
    */
-  _uuid = 2951,
+  _uuid = 2_951,
 
   /**
    * Array<varbit>
    */
-  _varbit = 1563,
+  _varbit = 1_563,
 
   /**
    * Array<varchar>
    */
-  _varchar = 1015,
+  _varchar = 1_015,
 
   /**
    * Array<xid>
    */
-  _xid = 1011,
+  _xid = 1_011,
 
   /**
    * Array<xid8>
@@ -389,72 +389,72 @@ enum PgDataTypeID {
 
   // === PseudoTypes ===
 
-  _record = 2287,
+  _record = 2_287,
 
   /**
    * pseudo-type representing any type
    */
-  any = 2276,
+  any = 2_276,
 
   /**
    * pseudo-type representing a polymorphic array type
    */
-  anyarray = 2277,
+  anyarray = 2_277,
 
   /**
    * pseudo-type representing a polymorphic common type
    */
-  anycompatible = 5077,
+  anycompatible = 5_077,
 
   /**
    * pseudo-type representing an array of polymorphic common type elements
    */
-  anycompatiblearray = 5078,
+  anycompatiblearray = 5_078,
 
   /**
    * pseudo-type representing a polymorphic common type that is not an array
    */
-  anycompatiblenonarray = 5079,
+  anycompatiblenonarray = 5_079,
 
   /**
    * pseudo-type representing a range over a polymorphic common type
    */
-  anycompatiblerange = 5080,
+  anycompatiblerange = 5_080,
 
   /**
    * pseudo-type representing a polymorphic base type
    */
-  anyelement = 2283,
+  anyelement = 2_283,
 
   /**
    * pseudo-type representing a polymorphic base type that is an enum
    */
-  anyenum = 3500,
+  anyenum = 3_500,
 
   /**
    * pseudo-type representing a polymorphic base type that is not an array
    */
-  anynonarray = 2776,
+  anynonarray = 2_776,
 
   /**
    * pseudo-type representing a range over a polymorphic base type
    */
-  anyrange = 3831,
+  anyrange = 3_831,
 
   /**
    * C-style string
    */
-  cstring = 2275,
+  cstring = 2_275,
 
   /**
    * pseudo-type for the result of an event trigger function
    */
-  event_trigger = 3838,
+  event_trigger = 3_838,
 
   /**
    * pseudo-type for the result of an FDW handler function
    */
-  fdw_handler = 3115,
+  fdw_handler = 3_115,
 
   /**
    * pseudo-type for the result of an index AM handler function
@@ -464,17 +464,17 @@ enum PgDataTypeID {
   /**
    * pseudo-type representing an internal data structure
    */
-  internal = 2281,
+  internal = 2_281,
 
   /**
    * pseudo-type for the result of a language handler function
    */
-  language_handler = 2280,
+  language_handler = 2_280,
 
   /**
    * obsolete, deprecated pseudo-type
    */
-  opaque = 2282,
+  opaque = 2_282,
 
   /**
    * internal type for passing CollectedCommand
@@ -484,24 +484,24 @@ enum PgDataTypeID {
   /**
    * pseudo-type representing any composite type
    */
-  record = 2249,
+  record = 2_249,
 
   table_am_handler = 269,
 
   /**
    * pseudo-type for the result of a trigger function
    */
-  trigger = 2279,
+  trigger = 2_279,
 
   /**
    * pseudo-type for the result of a tablesample method function
    */
-  tsm_handler = 3310,
+  tsm_handler = 3_310,
 
   /**
    * pseudo-type for the result of a function with no real result
    */
-  void = 2278,
+  void = 2_278,
 
   // === DateTime ===
 
@@ -513,34 +513,34 @@ enum PgDataTypeID {
   /**
    * date
    */
-  date = 1082,
+  date = 1_082,
 
   /**
    * time of day
    */
-  time = 1083,
+  time = 1_083,
 
   /**
    * date and time
    */
-  timestamp = 1114,
+  timestamp = 1_114,
 
   /**
    * date and time with time zone
    */
-  timestamptz = 1184,
+  timestamptz = 1_184,
 
   /**
    * time of day with time zone
    */
-  timetz = 1266,
+  timetz = 1_266,
 
   // === UserDefined ===
 
   /**
    * access control list
    */
-  aclitem = 1033,
+  aclitem = 1_033,
 
   /**
    * variable-length string, binary values escaped
@@ -555,7 +555,7 @@ enum PgDataTypeID {
   /**
    * GiST index internal text representation for text search
    */
-  gtsvector = 3642,
+  gtsvector = 3_642,
 
   /**
    * JSON stored as text
@@ -565,12 +565,12 @@ enum PgDataTypeID {
   /**
    * Binary JSON
    */
-  jsonb = 3802,
+  jsonb = 3_802,
 
   /**
    * JSON path
    */
-  jsonpath = 4072,
+  jsonpath = 4_072,
 
   /**
    * XX:XX:XX:XX:XX:XX, MAC address
@@ -585,17 +585,17 @@ enum PgDataTypeID {
   /**
    * PostgreSQL LSN datatype
    */
-  pg_lsn = 3220,
+  pg_lsn = 3_220,
 
   /**
    * snapshot
    */
-  pg_snapshot = 5038,
+  pg_snapshot = 5_038,
 
   /**
    * reference to cursor (portal name)
    */
-  refcursor = 1790,
+  refcursor = 1_790,
 
   /**
    * storage manager
@@ -610,22 +610,22 @@ enum PgDataTypeID {
   /**
    * query representation for text search
    */
-  tsquery = 3615,
+  tsquery = 3_615,
 
   /**
    * text representation for text search
    */
-  tsvector = 3614,
+  tsvector = 3_614,
 
   /**
    * txid snapshot
    */
-  txid_snapshot = 2970,
+  txid_snapshot = 2_970,
 
   /**
    * UUID datatype
    */
-  uuid = 2950,
+  uuid = 2_950,
 
   /**
    * transaction id
@@ -635,7 +635,7 @@ enum PgDataTypeID {
   /**
    * full transaction id
    */
-  xid8 = 5069,
+  xid8 = 5_069,
 
   /**
    * XML content
@@ -647,12 +647,12 @@ enum PgDataTypeID {
   /**
    * fixed-length bit string
    */
-  bit = 1560,
+  bit = 1_560,
 
   /**
    * variable-length bit string
    */
-  varbit = 1562,
+  varbit = 1_562,
 
   // === Boolean ===
 
@@ -703,7 +703,7 @@ enum PgDataTypeID {
   /**
    * char(length), blank-padded string, fixed storage length
    */
-  bpchar = 1042,
+  bpchar = 1_042,
 
   /**
    * single character
@@ -718,17 +718,17 @@ enum PgDataTypeID {
   /**
    * multivariate dependencies
    */
-  pg_dependencies = 3402,
+  pg_dependencies = 3_402,
 
   /**
    * multivariate MCV list
    */
-  pg_mcv_list = 5017,
+  pg_mcv_list = 5_017,
 
   /**
    * multivariate ndistinct coefficients
    */
-  pg_ndistinct = 3361,
+  pg_ndistinct = 3_361,
 
   /**
    * string representing an internal node tree
@@ -743,7 +743,7 @@ enum PgDataTypeID {
   /**
    * varchar(length), non-blank-padded string, variable storage length
    */
-  varchar = 1043,
+  varchar = 1_043,
 
   // === NetworkAddress ===
 
@@ -762,32 +762,32 @@ enum PgDataTypeID {
   /**
    * range of dates
    */
-  daterange = 3912,
+  daterange = 3_912,
 
   /**
    * range of integers
    */
-  int4range = 3904,
+  int4range = 3_904,
 
   /**
    * range of bigints
    */
-  int8range = 3926,
+  int8range = 3_926,
 
   /**
    * range of numerics
    */
-  numrange = 3906,
+  numrange = 3_906,
 
   /**
    * range of timestamps without time zone
    */
-  tsrange = 3908,
+  tsrange = 3_908,
 
   /**
    * range of timestamps with time zone
    */
-  tstzrange = 3910,
+  tstzrange = 3_910,
 
   // === Numeric ===
 
@@ -824,7 +824,7 @@ enum PgDataTypeID {
   /**
    * numeric(precision, decimal), arbitrary precision number
    */
-  numeric = 1700,
+  numeric = 1_700,
 
   /**
    * object identifier(oid), maximum 4 billion
@@ -834,37 +834,37 @@ enum PgDataTypeID {
   /**
    * registered class
    */
-  regclass = 2205,
+  regclass = 2_205,
 
   /**
    * registered collation
    */
-  regcollation = 4191,
+  regcollation = 4_191,
 
   /**
    * registered text search configuration
    */
-  regconfig = 3734,
+  regconfig = 3_734,
 
   /**
    * registered text search dictionary
    */
-  regdictionary = 3769,
+  regdictionary = 3_769,
 
   /**
    * registered namespace
    */
-  regnamespace = 4089,
+  regnamespace = 4_089,
 
   /**
    * registered operator
    */
-  regoper = 2203,
+  regoper = 2_203,
 
   /**
    * registered operator (with args)
    */
-  regoperator = 2204,
+  regoperator = 2_204,
 
   /**
    * registered procedure
@@ -874,24 +874,24 @@ enum PgDataTypeID {
   /**
    * registered procedure (with args)
    */
-  regprocedure = 2202,
+  regprocedure = 2_202,
 
   /**
    * registered role
    */
-  regrole = 4096,
+  regrole = 4_096,
 
   /**
    * registered type
    */
-  regtype = 2206,
+  regtype = 2_206,
 
   // === Timespan ===
 
   /**
    * @ <number> <units>, time interval
    */
-  interval = 1186,
+  interval = 1_186,
 
   /**
    * relative, limited-range time interval (Unix delta time)

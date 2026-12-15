@@ -45,7 +45,7 @@ test('error messages', async function testErrorMessages() {
 test('non sql error messages in a transaction', async function testErrorMessages() {
   try {
     await db.tx(async function testTransaction() {
-      await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+      await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
       throw new Error('Some Error');
     });
   } catch (ex: any) {

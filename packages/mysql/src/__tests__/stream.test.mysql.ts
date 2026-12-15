@@ -16,8 +16,8 @@ beforeAll(async () => {
   );
   for (let batch = 0; batch < 10; batch++) {
     const batchValues = [];
-    for (let i = 0; i < 1000; i++) {
-      const value = batch * 1000 + i;
+    for (let i = 0; i < 1_000; i++) {
+      const value = batch * 1_000 + i;
       batchValues.push(value);
       allValues.push(value);
     }

@@ -1481,12 +1481,12 @@ function getTableSerializeValue(
 ): (columnName: string, value: unknown) => unknown {
   const jsonColumns = new Set(
     tableSchema.columns
-      .filter((c) => c.typeId === 114 || c.typeId === 3802)
+      .filter((c) => c.typeId === 114 || c.typeId === 3_802)
       .map((c) => c.name),
   );
   const jsonArrayColumns = new Set(
     tableSchema.columns
-      .filter((c) => c.typeId === 199 || c.typeId === 3807)
+      .filter((c) => c.typeId === 199 || c.typeId === 3_807)
       .map((c) => c.name),
   );
   return tableSchema

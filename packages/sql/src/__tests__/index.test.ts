@@ -5,7 +5,7 @@ test('correctly renders sql', () => {
       SELECT *
       FROM foo
       WHERE id = ${10}
-      AND created_at > ${new Date(1545238400939)};
+      AND created_at > ${new Date(1_545_238_400_939)};
   `;
   expect(
     query.format({
@@ -31,7 +31,7 @@ test('correctly renders sql', () => {
 test('can join parts of query', () => {
   const conditions = [
     sql`id = ${10}`,
-    sql`created_at > ${new Date(1545238400939)}`,
+    sql`created_at > ${new Date(1_545_238_400_939)}`,
   ];
   const query = sql`
       SELECT *

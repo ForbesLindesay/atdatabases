@@ -92,7 +92,7 @@ export default function createConnectionSource(
       // If you try to connect very quickly after postgres boots (e.g. intesting environments)
       // you can get an error of "Connection terminated unexpectedly". For this reason, we retry
       // all possible connections for up to 2 seconds
-    } while (Date.now() - start < 2000);
+    } while (Date.now() - start < 2_000);
     throw error;
   });
 
