@@ -21,7 +21,7 @@ const config: OxlintConfig = defineConfig({
   ],
   rules: {
     // Correctness
-    'typescript/restrict-template-expressions': ['error', {allowNever: true}],
+    'import/default': 'off', // This seems to have false positives when the only default export is a type
     'no-unused-vars': [
       'error',
       {
@@ -30,7 +30,7 @@ const config: OxlintConfig = defineConfig({
         varsIgnorePattern: '^_',
       },
     ],
-    'import/default': 'off', // This seems to have false positives when the only default export is a type
+    'typescript/restrict-template-expressions': ['error', {allowNever: true}],
 
     // Nursery
     'no-undef': 'off', // checked by TypeScript anyway
@@ -41,33 +41,21 @@ const config: OxlintConfig = defineConfig({
     'no-map-spread': 'off', // This seems ok to do
 
     // Suspicious
-    'typescript/no-unnecessary-type-assertion': 'error',
-    'typescript/no-extraneous-class': 'error',
-    'no-unsafe-type-assertion': 'off', // TODO: turn this rule on
-    'no-unsafe-enum-comparison': 'off', // TODO: turn this rule on
-    'no-shadow': 'off', // I don't like this rule
-    'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
     'consistent-return': 'error', // TODO: turn this rule on
     'no-array-reverse': 'off', // Needed for perf reasons
     'no-array-sort': 'off', // Needed for perf reasons
+    'typescript/no-extraneous-class': 'error',
     'no-named-as-default': 'off', // TODO?
     'no-named-as-default-member': 'off', // Style choice
+    'no-shadow': 'off', // I don't like this rule
     'no-underscore-dangle': 'off', // Style choice
+    'typescript/no-unnecessary-type-assertion': 'error',
+    'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
     'no-unsafe-enum-assignment': 'off', // TODO: enable this rule
+    'no-unsafe-enum-comparison': 'off', // TODO: turn this rule on
+    'no-unsafe-type-assertion': 'off', // TODO: turn this rule on
 
     // Pedantic
-    'typescript/no-unsafe-function-type': 'error',
-    'no-new-wrappers': 'error',
-    'typescript/no-deprecated': 'error',
-    'no-fallthrough': 'error',
-    'typescript/no-confusing-void-expression': [
-      'error',
-      {
-        ignoreArrowShorthand: true,
-      },
-    ],
-    radix: 'error',
-    'typescript/restrict-plus-operands': 'error',
     eqeqeq: [
       'error',
       'always',
@@ -75,17 +63,20 @@ const config: OxlintConfig = defineConfig({
         null: 'ignore',
       },
     ],
-
-    // Restriction
-    'typescript/no-namespace': 'error',
-    'no-param-reassign': 'error',
-    'typescript/promise-function-async': [
+    'typescript/no-confusing-void-expression': [
       'error',
       {
-        checkArrowFunctions: false,
+        ignoreArrowShorthand: true,
       },
     ],
-    'no-sequences': 'error',
+    'typescript/no-deprecated': 'error',
+    'no-fallthrough': 'error',
+    'no-new-wrappers': 'error',
+    'typescript/no-unsafe-function-type': 'error',
+    radix: 'error',
+    'typescript/restrict-plus-operands': 'error',
+
+    // Restriction
     'no-bitwise': 'error',
     'no-console': [
       'error',
@@ -94,35 +85,24 @@ const config: OxlintConfig = defineConfig({
       },
     ],
     'no-empty': 'error',
+    'typescript/no-namespace': 'error',
+    'no-param-reassign': 'error',
+    'no-sequences': 'error',
     'no-var': 'error',
+    'typescript/promise-function-async': [
+      'error',
+      {
+        checkArrowFunctions: false,
+      },
+    ],
 
     // Style
+    'typescript/adjacent-overload-signatures': 'error',
     'typescript/array-type': 'error',
     'arrow-body-style': 'off', // TODO
     'capitalized-comments': 'off',
     'catch-error-name': 'off',
     'typescript/consistent-indexed-object-style': 'off', // TODO'
-    'typescript/consistent-type-definitions': 'error',
-    'typescript/consistent-type-imports': 'off', // TODO?
-    'import/consistent-type-specifier-style': 'off',
-    curly: 'off',
-    'import/newline-after-import': 'error',
-    'unicorn/no-await-expression-member': 'off',
-    'no-implicit-coercion': 'error',
-    'typescript/no-inferrable-types': 'off',
-    'no-nested-ternary': 'off',
-    'unicorn/no-null': 'off',
-    'unicorn/number-literal-case': 'error',
-    'typescript/adjacent-overload-signatures': 'error',
-    'prefer-arrow-callback': [
-      'error',
-      {
-        allowNamedFunctions: true,
-      },
-    ],
-    'typescript/prefer-for-of': 'error',
-    'typescript/unified-signatures': 'error',
-    'no-template-curly-in-string': 'error',
     'typescript/consistent-type-assertions': [
       'error',
       {
@@ -130,12 +110,32 @@ const config: OxlintConfig = defineConfig({
         objectLiteralTypeAssertions: 'never',
       },
     ],
+    'typescript/consistent-type-definitions': 'error',
+    'typescript/consistent-type-imports': 'off', // TODO?
+    'import/consistent-type-specifier-style': 'off',
+    curly: 'off',
     'typescript/dot-notation': 'error',
+    'import/newline-after-import': 'error',
+    'unicorn/no-await-expression-member': 'off',
     'no-duplicate-imports': 'error',
-    'prefer-const': 'error',
-    'typescript/prefer-readonly': 'error',
-    'typescript/prefer-function-type': 'error',
+    'no-implicit-coercion': 'error',
+    'typescript/no-inferrable-types': 'off',
+    'unicorn/no-nested-ternary': 'off',
+    'unicorn/no-null': 'off',
+    'no-template-curly-in-string': 'error',
+    'unicorn/number-literal-case': 'error',
     'one-var': ['error', 'never'],
+    'prefer-arrow-callback': [
+      'error',
+      {
+        allowNamedFunctions: true,
+      },
+    ],
+    'prefer-const': 'error',
+    'typescript/prefer-for-of': 'error',
+    'typescript/prefer-function-type': 'error',
+    'typescript/prefer-readonly': 'error',
+    'typescript/unified-signatures': 'error',
   },
   overrides: [
     {
