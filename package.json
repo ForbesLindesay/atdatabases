@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "update-workflows": "github-actions-workflow-builder --cleanup --directory .github/workflows-src",
-    "build": "node scripts/prepare && node scripts/build.mjs && node scripts/check-oxlint-rule-order.mjs",
+    "build": "node scripts/prepare && node scripts/build.mjs && node scripts/check-oxlint-config.mjs",
     "test:packed-packages": "node scripts/test-packed-packages.mjs",
     "prettier:check": "prettier --list-different \"packages/*/src/**/*.{ts,tsx}\"",
     "prettier:write": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
