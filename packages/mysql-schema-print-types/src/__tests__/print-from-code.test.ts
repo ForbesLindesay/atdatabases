@@ -1,4 +1,4 @@
-import {Schema, TableType} from '@databases/mysql-schema-introspect';
+import {Schema} from '@databases/mysql-schema-introspect';
 import printSchemaWithContext from '../printers/printSchema';
 import MySqlPrintOptions from '../MySqlPrintOptions';
 import {PrintContext} from '@databases/shared-print-types';
@@ -8,7 +8,7 @@ test('replace filter', async () => {
     tables: [
       {
         schemaName: `my_schema`,
-        tableType: TableType.BaseTable,
+        tableType: 'BASE TABLE',
         tableName: `my_table_my_name`,
         comment: ``,
         columns: [],

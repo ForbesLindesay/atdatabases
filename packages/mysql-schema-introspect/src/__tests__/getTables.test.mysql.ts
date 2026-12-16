@@ -1,5 +1,4 @@
 import connect, {sql} from '@databases/mysql';
-import TableType from '../enums/TableType';
 import getTables from '../getTables';
 
 const db = connect({bigIntMode: 'number'});
@@ -19,7 +18,7 @@ test('getTables', async () => {
     (
       await getTables(db, {
         schemaName: 'test-db',
-        type: [TableType.BaseTable, TableType.View],
+        type: ['BASE TABLE', 'VIEW'],
       })
     ).filter((t) => t.tableName.startsWith(`get_tables`)),
   ).toMatchInlineSnapshot(`

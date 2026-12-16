@@ -28,6 +28,7 @@ import pgFormat from './format';
 const {connectionStringEnvironmentVariable} = getPgConfigSync();
 
 export type {
+  IsolationLevel,
   SQL,
   SQLQuery,
   SQLError,
@@ -46,7 +47,6 @@ export {
   isSQLError,
   SQLErrorCode,
   DataTypeID,
-  IsolationLevel,
   isTransaction,
   isConnection,
   isConnectionPool,

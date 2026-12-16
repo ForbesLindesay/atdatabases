@@ -1,9 +1,5 @@
 import {MySqlTypesPrimaryKeyTypeMode} from '@databases/mysql-config';
-import {
-  Column,
-  TableDetails,
-  TableType,
-} from '@databases/mysql-schema-introspect';
+import {Column, TableDetails} from '@databases/mysql-schema-introspect';
 import {
   FileContext,
   FileExport,
@@ -18,7 +14,7 @@ export default function printTableDetails(
   context: PrintContext<TypeID>,
   options: MySqlPrintOptions,
 ): {DatabaseRecord: FileExport; InsertParameters: FileExport} {
-  if (type.tableType !== TableType.BaseTable) {
+  if (type.tableType !== 'BASE TABLE') {
     throw new Error(
       'printTableDetails only supports base tables at the moment.',
     );

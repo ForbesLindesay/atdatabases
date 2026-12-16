@@ -15,15 +15,26 @@ const sqliteFormat: FormatConfig = {
   escapeIdentifier: (str) => escapeSQLiteIdentifier(str),
   formatValue: (value) => ({placeholder: '?', value}),
 };
-
-export enum DatabaseConnectionMode {
-  ReadOnly = sqlite.OPEN_READONLY,
-  ReadWrite = sqlite.OPEN_READWRITE,
-  // oxlint-disable-next-line no-bitwise
-  ReadWriteCreate = sqlite.OPEN_READWRITE | sqlite.OPEN_CREATE,
-  // oxlint-disable-next-line no-bitwise
-  ReadCreate = sqlite.OPEN_READONLY | sqlite.OPEN_CREATE,
-  Create = sqlite.OPEN_CREATE,
+export type DatabaseConnectionMode =
+  | 'READ_ONLY'
+  | 'READ_WRITE'
+  | 'READ_WRITE_CREATE';
+function modeToSqLite(
+  mode: DatabaseConnectionMode | undefined,
+): number | undefined {
+  if (mode === undefined) return undefined;
+  switch (mode) {
+    case 'READ_ONLY':
+      return sqlite.OPEN_READONLY;
+    case 'READ_WRITE':
+      return sqlite.OPEN_READWRITE;
+    case 'READ_WRITE_CREATE':
+      // oxlint-disable-next-line no-bitwise
+      return sqlite.OPEN_READWRITE | sqlite.OPEN_CREATE;
+    default:
+      mode satisfies never;
+      throw new Error(`Invalid mode ${mode}`);
+  }
 }
 
 export interface DatabaseConnectionOptions {
@@ -72,7 +83,7 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
   private readonly _database: sqlite.Database;
   private readonly _mutex = new Mutex();
   constructor(filename: string, options: DatabaseConnectionOptions = {}) {
-    this._database = new sqlite.Database(filename, options.mode);
+    this._database = new sqlite.Database(filename, modeToSqLite(options.mode));
     if (options.verbose) {
       sqlite.verbose();
     }

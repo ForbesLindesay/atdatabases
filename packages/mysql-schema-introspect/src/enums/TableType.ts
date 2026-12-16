@@ -1,6 +1,3 @@
-enum TableType {
-  BaseTable = 'BASE TABLE',
-  View = 'VIEW',
-  SystemView = 'SYSTEM VIEW',
-}
+type TableType = 'BASE TABLE' | 'VIEW' | 'SYSTEM VIEW';
+
 export default TableType;

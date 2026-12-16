@@ -1,16 +1,16 @@
-export enum SQLItemType {
-  RAW,
-  VALUE,
-  IDENTIFIER,
-}
+export const SQLItemType = {
+  RAW: 0,
+  VALUE: 1,
+  IDENTIFIER: 2,
+} as const;
 /**
  * A single, escaped, `SQLQuery` item. These items are assembled into a SQL
  * query through the compile method.
  */
 export type SQLItem =
-  | {type: SQLItemType.RAW; text: string}
-  | {type: SQLItemType.VALUE; value: any}
-  | {type: SQLItemType.IDENTIFIER; names: any[]};
+  | {type: (typeof SQLItemType)['RAW']; text: string}
+  | {type: (typeof SQLItemType)['VALUE']; value: any}
+  | {type: (typeof SQLItemType)['IDENTIFIER']; names: any[]};
 
 export interface FormatConfig {
   escapeIdentifier: (str: string) => string;

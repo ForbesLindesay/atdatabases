@@ -63,8 +63,6 @@ const config: OxlintConfig = defineConfig({
     'no-shadow': 'off', // I don't like this rule
     'no-underscore-dangle': 'off', // Style choice
     'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
-    'no-unsafe-enum-assignment': 'off', // TODO: enable this rule
-    'no-unsafe-enum-comparison': 'off', // TODO: turn this rule on
     'no-unsafe-type-assertion': 'off', // TODO: turn this rule on
 
     // Pedantic
@@ -103,7 +101,6 @@ const config: OxlintConfig = defineConfig({
     'unicorn/no-useless-undefined': 'off', // TODO
     'no-warning-comments': 'off',
     'unicorn/prefer-at': 'off',
-    'typescript/prefer-enum-initializers': 'off', // TODO
     'typescript/prefer-nullish-coalescing': ['error', {ignorePrimitives: true}],
     'unicorn/prefer-number-coercion': 'off',
     'typescript/prefer-promise-reject-errors': [
@@ -155,7 +152,6 @@ const config: OxlintConfig = defineConfig({
     'no-undefined': 'off',
     'no-use-before-define': 'off',
     'no-void': ['error', {allowAsStatement: true}],
-    'typescript/prefer-literal-enum-member': 'off', // TODO
     'unicorn/prefer-node-protocol': 'off', // TODO
     'unicorn/prefer-number-properties': 'off',
     'typescript/promise-function-async': [

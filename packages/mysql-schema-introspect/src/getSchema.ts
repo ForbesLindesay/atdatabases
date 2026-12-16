@@ -1,5 +1,4 @@
 import connect, {ConnectionPool, Queryable, sql} from '@databases/mysql';
-import TableType from './enums/TableType';
 import getColumns, {Column} from './getColumns';
 import getConstraints, {Constraint} from './getConstraints';
 import getTables, {Table} from './getTables';
@@ -28,7 +27,7 @@ export default async function getSchema(
   const [tables, allColumns, allConstraints] = await Promise.all([
     getTables(connection, {
       schemaName,
-      type: [TableType.BaseTable, TableType.View],
+      type: ['BASE TABLE', 'VIEW'],
     }),
     getColumns(connection, {schemaName}),
     getConstraints(connection, {schemaName}),
