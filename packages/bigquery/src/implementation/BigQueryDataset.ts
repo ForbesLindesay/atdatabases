@@ -128,12 +128,12 @@ export default class BigQueryDatasetImplementation implements BigQueryDataset {
     return job;
   };
 
-  async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
+  async query<T>(query: SQLQuery<T>): Promise<T[]> {
     return await this._driver.query(query, this._createQueryJob);
   }
 
-  queryStream(
-    query: SQLQuery,
+  queryStream<T>(
+    query: SQLQuery<T>,
     options: BigQueryStreamOptions = {},
   ): ReadableStream {
     return this._driver.queryStream(query, options, this._createQueryJob);

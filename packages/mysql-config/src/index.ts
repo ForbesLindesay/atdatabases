@@ -4,6 +4,7 @@ import MySqlConfig, {
   MySqlTypesPrimaryKeyTypeMode,
 } from './MySqlConfig';
 
+export {MySqlTypesPrimaryKeyTypeMode};
 const asyncExplorer = cosmiconfig('mysql');
 const syncExplorer = cosmiconfigSync('mysql');
 

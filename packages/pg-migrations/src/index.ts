@@ -1,4 +1,4 @@
-import {getPublicApi, PublicAPI} from '@databases/migrations-base';
+import {getPublicApi, type PublicAPI} from '@databases/migrations-base';
 import connect, {
   Connection,
   ConnectionPool,
@@ -11,10 +11,13 @@ import PostgresDatabaseEngine, {
   MigrationsConfig,
 } from './PostgresDatabaseEngine';
 import assertIsDirectory from './assertIsDirectory';
+import cli from './cli';
 
 export type {Migration};
 export type {ConnectionPool, Connection, Transaction, Queryable};
 export {connect, sql};
+
+export {cli};
 
 export interface Parameters extends Partial<MigrationsConfig> {
   connection: ConnectionPool;

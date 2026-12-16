@@ -22,7 +22,7 @@
     "@databases/mysql-config": "^0.0.0",
     "@databases/with-container": "^0.0.0",
     "modern-spawn": "^1.0.0",
-    "ms": "^2.1.2",
+    "ms": "^2.1.3",
     "mysql2": "^3.11.4",
     "parameter-reducers": "^2.0.0",
     "type-assertions": "^1.1.0"
