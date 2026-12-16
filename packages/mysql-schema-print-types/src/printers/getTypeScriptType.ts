@@ -1,4 +1,4 @@
-import {ColumnType, DataType} from '@databases/mysql-schema-introspect';
+import {ColumnType} from '@databases/mysql-schema-introspect';
 import DefaultTypeScriptMapping from '../DefaultTypeScriptMapping';
 import MySqlPrintOptions from '../MySqlPrintOptions';
 
@@ -14,10 +14,10 @@ export default function getTypeScriptType(
   const builtin = DefaultTypeScriptMapping.get(type.kind);
   if (builtin) return builtin;
 
-  if (type.kind === DataType.enum) {
+  if (type.kind === 'enum') {
     return `(${type.values.map((v) => JSON.stringify(v)).join(` | `)})`;
   }
-  if (type.kind === DataType.set) {
+  if (type.kind === 'set') {
     return `(${type.values.map((v) => JSON.stringify(v)).join(` | `)})[]`;
   }
 

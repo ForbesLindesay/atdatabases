@@ -1,8 +1,10 @@
-export enum PoolRecordState {
-  Idle,
-  Active,
-  Disposed,
-}
+export const POOL_RECORD_IDLE = 0;
+export const POOL_RECORD_ACTIVE = 1;
+export const POOL_RECORD_DISPOSED = 2;
+export type PoolRecordState =
+  | typeof POOL_RECORD_IDLE
+  | typeof POOL_RECORD_ACTIVE
+  | typeof POOL_RECORD_DISPOSED;
 
 export default interface IPoolRecord<T> {
   state: PoolRecordState;
@@ -13,33 +15,33 @@ export default interface IPoolRecord<T> {
 }
 
 export interface IIdlePoolRecord<T> extends IPoolRecord<T> {
-  readonly state: PoolRecordState.Idle;
+  readonly state: typeof POOL_RECORD_IDLE;
   readonly connection: T;
 }
 
 export interface IActivePoolRecord<T> extends IPoolRecord<T> {
-  readonly state: PoolRecordState.Active;
+  readonly state: typeof POOL_RECORD_ACTIVE;
   readonly connection: T;
 }
 
 export interface IDisposedPoolRecord<T> extends IPoolRecord<T> {
-  readonly state: PoolRecordState.Disposed;
+  readonly state: typeof POOL_RECORD_DISPOSED;
   readonly connection: undefined;
 }
 
 function setRecordState<T>(
   record: IActivePoolRecord<T>,
-  state: PoolRecordState.Idle,
+  state: typeof POOL_RECORD_IDLE,
   onTimeout: (record: IIdlePoolRecord<T>) => void,
   timeoutMilliseconds: number | undefined,
 ): IIdlePoolRecord<T>;
 function setRecordState<T>(
   record: IActivePoolRecord<T> | IIdlePoolRecord<T>,
-  state: PoolRecordState.Active,
+  state: typeof POOL_RECORD_ACTIVE,
 ): IActivePoolRecord<T>;
 function setRecordState<T>(
   record: IActivePoolRecord<T> | IIdlePoolRecord<T>,
-  state: PoolRecordState.Disposed,
+  state: typeof POOL_RECORD_DISPOSED,
 ): IDisposedPoolRecord<T>;
 function setRecordState<T>(
   record: IPoolRecord<T>,
@@ -57,13 +59,13 @@ function setRecordState<T>(
   }
   record.state = state;
   switch (state) {
-    case PoolRecordState.Active:
+    case POOL_RECORD_ACTIVE:
       record.activateCount++;
       break;
-    case PoolRecordState.Disposed:
+    case POOL_RECORD_DISPOSED:
       record.connection = undefined;
       break;
-    case PoolRecordState.Idle:
+    case POOL_RECORD_IDLE:
       break;
     default:
       state satisfies never;
@@ -76,21 +78,21 @@ export {setRecordState};
 export function isActivePoolRecord<T>(
   record: IPoolRecord<T>,
 ): record is IActivePoolRecord<T> {
-  return record.state === PoolRecordState.Active;
+  return record.state === POOL_RECORD_ACTIVE;
 }
 export function isIdlePoolRecord<T>(
   record: IPoolRecord<T>,
 ): record is IIdlePoolRecord<T> {
-  return record.state === PoolRecordState.Idle;
+  return record.state === POOL_RECORD_IDLE;
 }
 export function isDisposedPoolRecord<T>(
   record: IPoolRecord<T>,
 ): record is IDisposedPoolRecord<T> {
-  return record.state === PoolRecordState.Disposed;
+  return record.state === POOL_RECORD_DISPOSED;
 }
 
 class PoolRecord<T> implements IPoolRecord<T> {
-  public state = PoolRecordState.Idle;
+  public state: PoolRecordState = POOL_RECORD_IDLE;
   public connection: T | undefined;
   public activateCount = 0;
   public shouldDestroy = false;

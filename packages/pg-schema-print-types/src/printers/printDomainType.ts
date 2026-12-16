@@ -3,12 +3,6 @@ import {DomainType} from '@databases/pg-schema-introspect';
 import {FileContext} from '@databases/shared-print-types';
 import PgPrintContext from '../PgPrintContext';
 
-export enum DomainTypeMode {
-  StrictBrand,
-  LooseBrand,
-  Alias,
-  Inline,
-}
 export default function printDomainType(
   type: DomainType,
   context: PgPrintContext,

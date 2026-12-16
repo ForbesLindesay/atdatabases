@@ -1,7 +1,6 @@
 import {TableMetadata} from '@google-cloud/bigquery';
 import BigQueryFieldSchema from './BigQueryFieldSchema';
 import BigQueryPartition from './BigQueryPartition';
-import BigQueryTableType from './BigQueryTableType';
 
 export interface CreateTableOptionsBase {
   /**
@@ -32,7 +31,7 @@ export interface CreateTableOptionsBase {
 }
 
 export interface CreateMaterializedViewOptions extends CreateTableOptionsBase {
-  type: BigQueryTableType.MaterializedView;
+  type: 'MATERIALIZED_VIEW';
   /**
    * A query whose result is persisted.
    */
@@ -50,7 +49,7 @@ export interface CreateMaterializedViewOptions extends CreateTableOptionsBase {
 }
 
 export interface CreateViewOptions extends CreateTableOptionsBase {
-  type: BigQueryTableType.View;
+  type: 'VIEW';
   /**
    * A query that BigQuery executes when the view is referenced.
    */
@@ -62,13 +61,13 @@ export interface CreateViewOptions extends CreateTableOptionsBase {
 }
 
 export interface CreateExternalTableOptions extends CreateTableOptionsBase {
-  type: BigQueryTableType.External;
+  type: 'EXTERNAL';
 
   source: Exclude<TableMetadata['externalDataConfiguration'], undefined>;
 }
 
 export interface CreateStandardTableOptions extends CreateTableOptionsBase {
-  type: BigQueryTableType.Table;
+  type: 'TABLE';
 
   fields: BigQueryFieldSchema[];
   partition?: BigQueryPartition;

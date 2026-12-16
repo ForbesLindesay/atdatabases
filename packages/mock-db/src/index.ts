@@ -1,7 +1,6 @@
 import {QueryableType} from '@databases/shared';
 import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql/web';
 import ConnectionPoolImplementation from './ConnectionPool';
-import IsolationLevel from './types/IsolationLevel';
 import Queryable, {
   Connection,
   ConnectionPool,
@@ -16,20 +15,13 @@ export type {
   SQL,
   SQLQuery,
   Queryable,
+  QueryableType,
   Transaction,
   Connection,
   ConnectionPool,
   MockDbOptions,
 };
-export {
-  sql,
-  isSqlQuery,
-  QueryableType,
-  IsolationLevel,
-  isTransaction,
-  isConnection,
-  isConnectionPool,
-};
+export {sql, isSqlQuery, isTransaction, isConnection, isConnectionPool};
 
 export default function createConnectionPool(
   config: string | (Partial<MockDbOptions> & {dbName: string}),

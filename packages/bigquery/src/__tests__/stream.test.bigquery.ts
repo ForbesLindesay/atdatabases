@@ -1,5 +1,5 @@
 import {Readable} from 'stream';
-import connect, {BigQueryPartitionType, BigQueryTableType, sql} from '..';
+import connect, {sql} from '..';
 
 // TO test locally, you must run both these commands:
 //
@@ -15,13 +15,13 @@ const STREAM_ROW_COUNT = 5_000;
 
 test(`create a table`, async () => {
   await db.dataset(`atdatabases_test`).createTable(streamTableName, {
-    type: BigQueryTableType.Table,
+    type: 'TABLE',
     fields: [
       {name: `id`, type: `INT64`},
       {name: `value`, type: `STRING`},
     ],
     partition: {
-      type: BigQueryPartitionType.Range,
+      type: 'RANGE',
       start: 0,
       interval: 1_000,
       end: STREAM_ROW_COUNT,

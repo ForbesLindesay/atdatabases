@@ -2,7 +2,6 @@ import splitSqlQuery from '@databases/split-sql-query';
 import {assertSqlQuery, type SQLQuery} from '@databases/sql';
 import {Disposable, TransactionFactory} from './Factory';
 import Driver from './Driver';
-import QueryableType from './QueryableType';
 import {
   executeAndReturnAll,
   executeAndReturnLast,
@@ -22,7 +21,7 @@ export default class BaseConnection<
   TTransaction extends Disposable,
   TDriver extends Driver<any, any>,
 > {
-  public readonly type: QueryableType.Connection = QueryableType.Connection;
+  public readonly type = 'CONNECTION';
 
   protected readonly _lock: Lock;
 

@@ -5,9 +5,7 @@ import BigQueryDataset from '../types/BigQueryDataset';
 import BigQueryTable from '../types/BigQueryTable';
 import BigQueryTableImplementation from './BigQueryTable';
 import CreateTableOptions from '../types/CreateTableOptions';
-import BigQueryTableType from '../types/BigQueryTableType';
 import BigQueryPartition from '../types/BigQueryPartition';
-import BigQueryPartitionType from '../types/BigQueryPartitionType';
 import BigQueryStreamOptions from '../types/BigQueryStreamOptions';
 
 function addPartitioning(
@@ -17,7 +15,7 @@ function addPartitioning(
   switch (partition?.type) {
     case undefined:
       return metadata;
-    case BigQueryPartitionType.Time:
+    case 'TIME':
       return {
         ...metadata,
         timePartitioning: {
@@ -31,7 +29,7 @@ function addPartitioning(
           : undefined,
         requirePartitionFilter: partition.requirePartitionFilter,
       };
-    case BigQueryPartitionType.Range:
+    case 'RANGE':
       return {
         ...metadata,
         rangePartitioning: {
@@ -49,12 +47,12 @@ function addPartitioning(
       };
     default:
       partition satisfies never;
-      throw new Error('Invalid partition type');
+      throw new Error(`Invalid partition type`);
   }
 }
 function getTableMetadata(options: CreateTableOptions): TableMetadata {
   switch (options.type) {
-    case BigQueryTableType.View:
+    case 'VIEW':
       return {
         description: options.description,
         encryptionConfiguration: options.encryptionConfiguration,
@@ -66,7 +64,7 @@ function getTableMetadata(options: CreateTableOptions): TableMetadata {
           useLegacySql: options.useLegacySql,
         },
       };
-    case BigQueryTableType.MaterializedView:
+    case 'MATERIALIZED_VIEW':
       return addPartitioning(
         {
           description: options.description,
@@ -83,7 +81,7 @@ function getTableMetadata(options: CreateTableOptions): TableMetadata {
         },
         options.partition,
       );
-    case BigQueryTableType.External:
+    case 'EXTERNAL':
       return {
         description: options.description,
         encryptionConfiguration: options.encryptionConfiguration,
@@ -92,7 +90,7 @@ function getTableMetadata(options: CreateTableOptions): TableMetadata {
         labels: options.labels,
         externalDataConfiguration: options.source,
       };
-    case BigQueryTableType.Table:
+    case 'TABLE':
       return addPartitioning(
         {
           description: options.description,

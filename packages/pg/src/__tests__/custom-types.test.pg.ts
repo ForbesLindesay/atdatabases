@@ -8,10 +8,7 @@ const db = connect({
   bigIntMode: 'number',
 });
 
-enum Currency {
-  USD = 'USD',
-  GBP = 'GBP',
-}
+type Currency = 'USD' | 'GBP';
 class MoneyWithCurrency {
   constructor(
     public readonly value: string,
@@ -90,7 +87,7 @@ test('custom types', async () => {
         ${'forbes@lindesay.co.uk'},
         ${new MoneyWithCurrency(
           '10.20',
-          Currency.USD,
+          'USD',
           'This is a wonderful "description"!',
         )}
       ),
@@ -98,7 +95,7 @@ test('custom types', async () => {
         ${'dee@lindesay.co.uk'},
         ${new MoneyWithCurrency(
           '100.01',
-          Currency.GBP,
+          'GBP',
           'Descriptions can contain one thing, and another, and another.',
         )}
       );
@@ -138,8 +135,8 @@ test('custom types', async () => {
   await db.query(sql`
     INSERT INTO custom_types.balance_pairs (balance)
     VALUES (${new BalancePair(
-      new MoneyWithCurrency('10', Currency.GBP, 'Hello World'),
-      new MoneyWithCurrency('10', Currency.USD, 'Goodbye World'),
+      new MoneyWithCurrency('10', 'GBP', 'Hello World'),
+      new MoneyWithCurrency('10', 'USD', 'Goodbye World'),
     )})
   `);
   expect(

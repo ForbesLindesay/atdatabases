@@ -7,7 +7,6 @@ import {
   TransactionParentContext,
 } from './Factory';
 import Driver from './Driver';
-import QueryableType from './QueryableType';
 import {createLock, Lock} from '@databases/lock';
 import {queryStreamInternal} from './utils';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
@@ -16,7 +15,7 @@ export default class BaseTransaction<
   TTransaction extends Disposable,
   TDriver extends Driver<any, any>,
 > {
-  public readonly type: QueryableType.Transaction = QueryableType.Transaction;
+  public readonly type = 'TRANSACTION';
 
   protected readonly _lock: Lock;
 

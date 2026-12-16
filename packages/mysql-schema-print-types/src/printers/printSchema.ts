@@ -1,4 +1,4 @@
-import {DataType, Schema, TableType} from '@databases/mysql-schema-introspect';
+import {Schema, TableType} from '@databases/mysql-schema-introspect';
 import {PrintContext} from '@databases/shared-print-types';
 import MySqlPrintOptions from '../MySqlPrintOptions';
 import TypeID from '../TypeID';
@@ -30,7 +30,7 @@ export default function printSchemaWithContext(
       .filter((table) => table.tableType === TableType.BaseTable)
       .map((table) => {
         const jsonAttributes = table.columns
-          .filter((c) => c.type.kind === DataType.json)
+          .filter((c) => c.type.kind === 'json')
           .map((c) => c.columnName);
         return {
           tableName: table.tableName,

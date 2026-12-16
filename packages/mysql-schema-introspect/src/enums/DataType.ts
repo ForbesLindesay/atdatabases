@@ -1,40 +1,85 @@
-enum DataType {
-  bigint = 'bigint',
-  binary = 'binary',
-  bit = 'bit',
-  blob = 'blob',
-  char = 'char',
-  date = 'date',
-  datetime = 'datetime',
-  decimal = 'decimal',
-  double = 'double',
-  enum = 'enum',
-  float = 'float',
-  geomcollection = 'geomcollection',
-  geometry = 'geometry',
-  int = 'int',
-  json = 'json',
-  linestring = 'linestring',
-  longblob = 'longblob',
-  longtext = 'longtext',
-  mediumblob = 'mediumblob',
-  mediumint = 'mediumint',
-  mediumtext = 'mediumtext',
-  multilinestring = 'multilinestring',
-  multipoint = 'multipoint',
-  multipolygon = 'multipolygon',
-  point = 'point',
-  polygon = 'polygon',
-  set = 'set',
-  smallint = 'smallint',
-  text = 'text',
-  time = 'time',
-  timestamp = 'timestamp',
-  tinyblob = 'tinyblob',
-  tinyint = 'tinyint',
-  tinytext = 'tinytext',
-  varbinary = 'varbinary',
-  varchar = 'varchar',
-  year = 'year',
-}
+export type DataType_Simple =
+  | 'bigint'
+  | 'blob'
+  | 'date'
+  | 'datetime'
+  | 'double'
+  | 'float'
+  | 'geomcollection'
+  | 'geometry'
+  | 'int'
+  | 'json'
+  | 'linestring'
+  | 'longblob'
+  | 'longtext'
+  | 'mediumblob'
+  | 'mediumint'
+  | 'mediumtext'
+  | 'multilinestring'
+  | 'multipoint'
+  | 'multipolygon'
+  | 'point'
+  | 'polygon'
+  | 'smallint'
+  | 'text'
+  | 'time'
+  | 'timestamp'
+  | 'tinyblob'
+  | 'tinyint'
+  | 'tinytext'
+  | 'year';
+
+export const DataTypeValues_Simple: readonly DataType_Simple[] = [
+  'bigint',
+  'blob',
+  'date',
+  'datetime',
+  'double',
+  'float',
+  'geomcollection',
+  'geometry',
+  'int',
+  'json',
+  'linestring',
+  'longblob',
+  'longtext',
+  'mediumblob',
+  'mediumint',
+  'mediumtext',
+  'multilinestring',
+  'multipoint',
+  'multipolygon',
+  'point',
+  'polygon',
+  'smallint',
+  'text',
+  'time',
+  'timestamp',
+  'tinyblob',
+  'tinyint',
+  'tinytext',
+  'year',
+];
+
+export type DataType_WithLength =
+  | 'binary'
+  | 'bit'
+  | 'char'
+  | 'varbinary'
+  | 'varchar';
+
+export const DataTypeValues_WithLength: readonly DataType_WithLength[] = [
+  'binary',
+  'bit',
+  'char',
+  'varbinary',
+  'varchar',
+];
+
+type DataType =
+  | DataType_Simple
+  | DataType_WithLength
+  | 'decimal'
+  | 'enum'
+  | 'set';
 export default DataType;

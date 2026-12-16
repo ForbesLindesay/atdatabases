@@ -1,7 +1,5 @@
-import BigQueryPartitionType from './BigQueryPartitionType';
-
 export interface TimePartition {
-  type: BigQueryPartitionType.Time;
+  type: 'TIME';
 
   /**
    * The supported types are DAY, HOUR, MONTH, and YEAR, which will generate one partition per day, hour, month, and year, respectively.
@@ -30,7 +28,7 @@ export interface TimePartition {
 }
 
 export interface RangePartition {
-  type: BigQueryPartitionType.Range;
+  type: 'RANGE';
 
   /**
    * The table is partitioned by this field. The field must be a top-level NULLABLE/REQUIRED field. The only supported type is INTEGER/INT64.

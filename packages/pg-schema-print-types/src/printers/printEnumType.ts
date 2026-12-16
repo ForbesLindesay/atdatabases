@@ -2,12 +2,6 @@ import {EnumType} from '@databases/pg-schema-introspect';
 import {FileContext} from '@databases/shared-print-types';
 import PgPrintContext from '../PgPrintContext';
 
-export enum EnumTypeMode {
-  EnumType,
-  UnionAlias,
-  UnionAliasWithObject,
-  Inline,
-}
 export default function printEnumType(
   type: EnumType,
   context: PgPrintContext,

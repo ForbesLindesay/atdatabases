@@ -17,7 +17,9 @@ import IPoolRecord, {
   isActivePoolRecord,
   isDisposedPoolRecord,
   isIdlePoolRecord,
-  PoolRecordState,
+  POOL_RECORD_ACTIVE,
+  POOL_RECORD_DISPOSED,
+  POOL_RECORD_IDLE,
   setRecordState,
 } from './IPoolRecord';
 import PoolOptions, {PoolOptionsObject} from './PoolOptions';
@@ -120,7 +122,7 @@ class ConnectionPoolState<T> implements ConnectionPool<T> {
   };
   private readonly _onReleaseTimeout = (record: IActivePoolRecord<T>) => {
     const connection = record.connection;
-    setRecordState(record, PoolRecordState.Disposed);
+    setRecordState(record, POOL_RECORD_DISPOSED);
     this._decreaseTotalConnectionsCount();
     this._options.onReleaseTimeout(connection);
   };
@@ -195,7 +197,7 @@ class ConnectionPoolState<T> implements ConnectionPool<T> {
       this._idleConnections.push(
         setRecordState(
           record,
-          PoolRecordState.Idle,
+          POOL_RECORD_IDLE,
           this._onIdleTimeout,
           this._options.idleTimeoutMilliseconds,
         ),
@@ -209,7 +211,7 @@ class ConnectionPoolState<T> implements ConnectionPool<T> {
         'Cannot call closeConnection when record is already disposed',
       );
     }
-    setRecordState(record, PoolRecordState.Disposed);
+    setRecordState(record, POOL_RECORD_DISPOSED);
     this._options.closeConnection(connection).then(
       () => {
         this._decreaseTotalConnectionsCount();
@@ -279,7 +281,7 @@ class ConnectionPoolState<T> implements ConnectionPool<T> {
         throw err;
       }
     }
-    const activeRecord = setRecordState(record, PoolRecordState.Active);
+    const activeRecord = setRecordState(record, POOL_RECORD_ACTIVE);
     return new PoolConnectionImpl(
       activeRecord,
       this,

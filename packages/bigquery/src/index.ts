@@ -15,8 +15,6 @@ import BigQueryClient from './types/BigQueryClient';
 import BigQueryDriver from './implementation/BigQueryDriver';
 import BigQueryDataset from './types/BigQueryDataset';
 import BigQueryTable from './types/BigQueryTable';
-import BigQueryTableType from './types/BigQueryTableType';
-import BigQueryPartitionType from './types/BigQueryPartitionType';
 import BigQueryFieldSchema from './types/BigQueryFieldSchema';
 import CreateTableOptions, {
   CreateExternalTableOptions,
@@ -67,7 +65,7 @@ function shouldWrapIntegers(bigIntMode: ConnectionOptions['bigIntMode']) {
   }
 }
 
-export {sql, isSqlQuery, BigQueryTableType, BigQueryPartitionType};
+export {sql, isSqlQuery};
 export type {
   SQLQuery,
   Queryable,
