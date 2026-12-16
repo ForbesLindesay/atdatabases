@@ -11,19 +11,19 @@ async function formatResult(src, filename) {
 }
 (async () => {
   const result = [];
-  result.push(`export enum SQLErrorCode {`);
+  result.push(`/* oxlint-disable no-redeclare */`);
+  result.push(`const SQLErrorCode = {`);
   Object.keys(errorCodes).forEach((name) => {
-    result.push(`  ${name} = ${JSON.stringify(errorCodes[name])},`);
+    result.push(`  ${name}: ${JSON.stringify(errorCodes[name])},`);
   });
-  result.push(`}`);
+  result.push(`} as const;`);
+  result.push(``);
+  result.push(`type SQLErrorCode = typeof SQLErrorCode[keyof typeof SQLErrorCode];`);
+  result.push(``);
   result.push(`export default SQLErrorCode;`);
-  result.push(
-    `export const SQLErrorCodes: ReadonlySet<SQLErrorCode> = new Set([`,
-  );
-  Object.keys(errorCodes).forEach((name) => {
-    result.push(`  SQLErrorCode.${name},`);
-  });
-  result.push(`]);`);
+  result.push(``);
+  result.push(`export type SQLErrorCodeName = keyof typeof SQLErrorCode;`);
+  result.push(``);
   const src = await formatResult(
     result.join('\n') + '\n',
     __dirname + '/src/SQLErrorCode.ts',
