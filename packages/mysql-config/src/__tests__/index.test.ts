@@ -48,12 +48,8 @@ test('valid config', () => {
 test('invalid config', () => {
   expect(() => readMySqlConfigSync(__dirname + '/fixtures/invalid.json'))
     .toThrowErrorMatchingInlineSnapshot(`
-      [ValidationError: Unable to assign {connectionStringEnvironmentVariable: 10} to { connectionStringEnvironmentVariable: string | undefined; test: TestConfig | undefined; types: TypesConfig | undefined; }
+      [ValidationError: Unable to assign {connectionStringEnvironmentVariable: 10} to { connectionStringEnvironmentVariable: string; test: TestConfig; types: TypesConfig }
         The types of "connectionStringEnvironmentVariable" are not compatible
-          Unable to assign 10 to string | undefined
-            Unable to assign 10 to string
-              Expected string, but was 10
-            And unable to assign 10 to undefined
-              Expected literal undefined, but was 10 (i.e. a number)]
+          Expected string, but was 10]
     `);
 });
