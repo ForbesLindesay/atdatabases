@@ -21,7 +21,7 @@ function parseResult(result: null | {config: unknown}): PgConfig {
 export const DEFAULT_CONFIG: PgConfig = PgConfigSchema.parse({});
 export type {PgConfig as default};
 
-export {
+export type {
   PgTypesDomainTypeMode,
   PgTypesEnumTypeMode,
   PgTypesPrimaryKeyTypeMode,

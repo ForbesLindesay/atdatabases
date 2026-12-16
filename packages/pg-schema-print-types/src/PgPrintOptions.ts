@@ -2,6 +2,8 @@ import {PrintOptions} from '@databases/shared-print-types';
 import PgConfig, {
   DEFAULT_CONFIG,
   PgTypesDomainTypeMode,
+  PgTypesEnumTypeMode,
+  PgTypesPrimaryKeyTypeMode,
 } from '@databases/pg-config';
 import TypeID from './TypeID';
 
@@ -11,9 +13,9 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
     this._config = config;
   }
 
-  private _v<TKey extends keyof PgConfig['types']>(
-    key: Literal<TKey>,
-  ): PgConfig['types'][Literal<TKey>] {
+  private _v<const TKey extends keyof PgConfig['types']>(
+    key: TKey,
+  ): PgConfig['types'][TKey] {
     return (this._config as any)[key] ?? DEFAULT_CONFIG.types[key];
   }
   public getSchemaJsonFileName(): string | null {
@@ -26,10 +28,10 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
   public get domainTypeMode(): PgTypesDomainTypeMode {
     return this._v('domainTypeMode');
   }
-  public get enumTypeMode(): PgConfig['types']['enumTypeMode'] {
+  public get enumTypeMode(): PgTypesEnumTypeMode {
     return this._v('enumTypeMode');
   }
-  public get primaryKeyTypeMode(): PgConfig['types']['primaryKeyTypeMode'] {
+  public get primaryKeyTypeMode(): PgTypesPrimaryKeyTypeMode {
     return this._v('primaryKeyTypeMode');
   }
 
@@ -150,18 +152,3 @@ export default class PgPrintOptions implements PrintOptions<TypeID> {
     }
   }
 }
-
-type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
-  k: infer I,
-) => void
-  ? I
-  : never;
-
-// We want to ensure that a literal string/enum value is used:
-// https://stackoverflow.com/a/56375136/272958
-type CheckForUnion<T> = [T] extends [UnionToIntersection<T>] ? unknown : never;
-
-/**
- * Only accept a single type, not a union of types
- */
-export type Literal<TValue> = TValue & CheckForUnion<TValue>;

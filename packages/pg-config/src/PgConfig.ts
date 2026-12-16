@@ -1,20 +1,5 @@
 import * as ft from 'funtypes';
 
-function withDefault<TValue, TDefault = TValue>(
-  type: ft.Runtype<TValue>,
-  defaultValue: TDefault,
-): ft.Runtype<TValue | TDefault> {
-  return ft.Union(
-    type,
-    ft.Undefined.withParser({
-      parse() {
-        return {success: true, value: defaultValue};
-      },
-      name: `undefined`,
-    }),
-  );
-}
-
 function integer({
   min = -(2 ** 31),
   max = 2 ** 32,
@@ -100,36 +85,63 @@ export interface TestConfig {
 export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
   `TestConfig`,
   ft.Object({
-    debug: withDefault(ft.Boolean, false),
+    debug: ft.WithDefault(ft.Boolean, false),
     migrationsScript: ft.Union(ft.String, ft.Array(ft.String), ft.Undefined),
-    image: withDefault(ft.String, `postgres:18.4-alpine`),
-    containerName: withDefault(ft.String, `pg-test`),
-    connectTimeoutSeconds: withDefault(integer({min: 0}), 20),
-    port: withDefault(integer({min: 0, max: 65_535}), undefined),
-    pgUser: withDefault(ft.String, `test-user`),
-    pgDb: withDefault(ft.String, `test-db`),
+    image: ft.WithDefault(ft.String, `postgres:18.4-alpine`),
+    containerName: ft.WithDefault(ft.String, `pg-test`),
+    connectTimeoutSeconds: ft.WithDefault(integer({min: 0}), 20),
+    port: ft.WithDefault(integer({min: 0, max: 65_535}), undefined),
+    pgUser: ft.WithDefault(ft.String, `test-user`),
+    pgDb: ft.WithDefault(ft.String, `test-db`),
   }),
 );
 
-export enum PgTypesDomainTypeMode {
-  strict_brand = 'strict_brand',
-  loose_brand = 'loose_brand',
-  alias = 'alias',
-  inline = 'inline',
-}
-export enum PgTypesEnumTypeMode {
-  enum = 'enum',
-  union_alias = 'union_alias',
-  union_alias_with_object = 'union_alias_with_object',
-  inline = 'inline',
-}
-export enum PgTypesPrimaryKeyTypeMode {
-  strict_brand = 'strict_brand',
-  loose_brand = 'loose_brand',
-  inline_strict_brand = 'inline_strict_brand',
-  inline_loose_brand = 'inline_loose_brand',
-  inline_no_brand = 'inline_no_brand',
-}
+export type PgTypesDomainTypeMode =
+  | 'strict_brand'
+  | 'loose_brand'
+  | 'alias'
+  | 'inline';
+const PgTypesDomainTypeModeSchema = ft.Named(
+  `PgTypesDomainTypeMode`,
+  ft.Union(
+    ft.Literal('strict_brand'),
+    ft.Literal('loose_brand'),
+    ft.Literal('alias'),
+    ft.Literal('inline'),
+  ),
+);
+
+export type PgTypesEnumTypeMode =
+  | 'enum'
+  | 'union_alias'
+  | 'union_alias_with_object'
+  | 'inline';
+const PgTypesEnumTypeModeSchema = ft.Named(
+  `PgTypesEnumTypeMode`,
+  ft.Union(
+    ft.Literal('enum'),
+    ft.Literal('union_alias'),
+    ft.Literal('union_alias_with_object'),
+    ft.Literal('inline'),
+  ),
+);
+
+export type PgTypesPrimaryKeyTypeMode =
+  | 'strict_brand'
+  | 'loose_brand'
+  | 'inline_strict_brand'
+  | 'inline_loose_brand'
+  | 'inline_no_brand';
+const PgTypesPrimaryKeyTypeModeSchema = ft.Named(
+  `PgTypesPrimaryKeyTypeMode`,
+  ft.Union(
+    ft.Literal('strict_brand'),
+    ft.Literal('loose_brand'),
+    ft.Literal('inline_strict_brand'),
+    ft.Literal('inline_loose_brand'),
+    ft.Literal('inline_no_brand'),
+  ),
+);
 
 export interface TypesConfig {
   /**
@@ -162,7 +174,7 @@ export interface TypesConfig {
    *
    * @default "union_alias"
    */
-  enumTypeMode: 'enum' | 'union_alias' | 'union_alias_with_object' | 'inline';
+  enumTypeMode: PgTypesEnumTypeMode;
   /**
    * What should enums be called (ignored for enumTypeMode="inline")
    *
@@ -181,12 +193,7 @@ export interface TypesConfig {
    *
    * @default "inline_loose_brand"
    */
-  primaryKeyTypeMode:
-    | 'strict_brand'
-    | 'loose_brand'
-    | 'inline_strict_brand'
-    | 'inline_loose_brand'
-    | 'inline_no_brand';
+  primaryKeyTypeMode: PgTypesPrimaryKeyTypeMode;
   /**
    * What should types for primary keys be called (ignored for primaryKeyMode="inline_*")
    *
@@ -348,76 +355,70 @@ export interface TypesConfig {
 export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft.Named(
   `TypesConfig`,
   ft.Object({
-    directory: withDefault(ft.String, `__generated__`),
-    domainTypeMode: withDefault(
-      ft.Enum(`PgTypesDomainTypeMode`, PgTypesDomainTypeMode),
-      PgTypesDomainTypeMode.loose_brand,
+    directory: ft.WithDefault(ft.String, `__generated__`),
+    domainTypeMode: ft.WithDefault(PgTypesDomainTypeModeSchema, 'loose_brand'),
+    domainTypeName: ft.WithDefault(ft.String, `{{ TYPE_NAME | pascal-case }}`),
+    domainFileName: ft.WithDefault(ft.String, `_custom_types.ts`),
+    enumTypeMode: ft.WithDefault(PgTypesEnumTypeModeSchema, `union_alias`),
+    enumTypeName: ft.WithDefault(ft.String, `{{ TYPE_NAME | pascal-case }}`),
+    enumFileName: ft.WithDefault(ft.String, `_enums.ts`),
+    primaryKeyTypeMode: ft.WithDefault(
+      PgTypesPrimaryKeyTypeModeSchema,
+      `inline_loose_brand`,
     ),
-    domainTypeName: withDefault(ft.String, `{{ TYPE_NAME | pascal-case }}`),
-    domainFileName: withDefault(ft.String, `_custom_types.ts`),
-    enumTypeMode: withDefault(
-      ft.Enum(`PgTypesEnumTypeMode`, PgTypesEnumTypeMode),
-      PgTypesEnumTypeMode.union_alias,
-    ),
-    enumTypeName: withDefault(ft.String, `{{ TYPE_NAME | pascal-case }}`),
-    enumFileName: withDefault(ft.String, `_enums.ts`),
-    primaryKeyTypeMode: withDefault(
-      ft.Enum(`PgTypesPrimaryKeyTypeMode`, PgTypesPrimaryKeyTypeMode),
-      PgTypesPrimaryKeyTypeMode.inline_loose_brand,
-    ),
-    primaryKeyTypeName: withDefault(
+    primaryKeyTypeName: ft.WithDefault(
       ft.String,
       `{{ TABLE_NAME | pascal-case }}_{{ COLUMN_NAME | pascal-case }}`,
     ),
-    primaryKeyFileName: withDefault(ft.String, `{{ TABLE_NAME }}.ts`),
-    tableTypeName: withDefault(ft.String, `{{ TABLE_NAME | pascal-case }}`),
-    tableFileName: withDefault(ft.String, `{{ TABLE_NAME }}.ts`),
-    tableReExportFileName: withDefault(
+    primaryKeyFileName: ft.WithDefault(ft.String, `{{ TABLE_NAME }}.ts`),
+    tableTypeName: ft.WithDefault(ft.String, `{{ TABLE_NAME | pascal-case }}`),
+    tableFileName: ft.WithDefault(ft.String, `{{ TABLE_NAME }}.ts`),
+    tableReExportFileName: ft.WithDefault(
       ft.Union(ft.String, ft.Null),
       'index.ts',
     ),
-    tableInsertParametersTypeName: withDefault(
+    tableInsertParametersTypeName: ft.WithDefault(
       ft.String,
       `{{ TABLE_NAME | pascal-case }}_InsertParameters`,
     ),
-    tableInsertParametersFileName: withDefault(
+    tableInsertParametersFileName: ft.WithDefault(
       ft.String,
       `{{ TABLE_NAME }}.ts`,
     ),
-    tableInsertParametersReExportFileName: withDefault(
+    tableInsertParametersReExportFileName: ft.WithDefault(
       ft.Union(ft.String, ft.Null),
       'index.ts',
     ),
-    schemaTypeName: withDefault(ft.String, `DatabaseSchema`),
-    schemaFileName: withDefault(ft.String, `index.ts`),
-    schemaJsonFileName: withDefault(
+    schemaTypeName: ft.WithDefault(ft.String, `DatabaseSchema`),
+    schemaFileName: ft.WithDefault(ft.String, `index.ts`),
+    schemaJsonFileName: ft.WithDefault(
       ft.Union(ft.String, ft.Null),
       `schema.json`,
     ),
-    serializeValueTypeName: withDefault(ft.String, `serializeValue`),
-    serializeValueFileName: withDefault(ft.String, `index.ts`),
+    serializeValueTypeName: ft.WithDefault(ft.String, `serializeValue`),
+    serializeValueFileName: ft.WithDefault(ft.String, `index.ts`),
 
-    columnTypeOverrides: withDefault<{[x: string]: string | undefined}>(
+    columnTypeOverrides: ft.WithDefault<{[x: string]: string | undefined}>(
       ft.Record(ft.String, ft.String),
       {},
     ),
-    typeOverrides: withDefault<{[x: string]: string | undefined}>(
+    typeOverrides: ft.WithDefault<{[x: string]: string | undefined}>(
       ft.Record(ft.String, ft.String),
       {},
     ),
-    includeTables: withDefault<string[] | null>(
+    includeTables: ft.WithDefault<string[] | null>(
       ft.Union(ft.Array(ft.String), ft.Null),
       null,
     ),
 
-    ignoreTables: withDefault<string[]>(ft.Array(ft.String), []),
+    ignoreTables: ft.WithDefault<string[]>(ft.Array(ft.String), []),
 
-    ignoreEnumValues: withDefault<Record<string, string[] | undefined>>(
+    ignoreEnumValues: ft.WithDefault<Record<string, string[] | undefined>>(
       ft.Record(ft.String, ft.Array(ft.String)),
       {},
     ),
 
-    requireExplicitDefaults: withDefault(ft.Boolean, false),
+    requireExplicitDefaults: ft.WithDefault(ft.Boolean, false),
   }),
 );
 
@@ -451,10 +452,13 @@ interface PgConfig {
 }
 
 export const PgConfigSchema: ft.Runtype<PgConfig> = ft.Object({
-  connectionStringEnvironmentVariable: withDefault(ft.String, `DATABASE_URL`),
-  migrationsDirectory: withDefault(ft.String, undefined),
-  test: withDefault(TestConfigSchema, TestConfigSchema.parse({})),
-  types: withDefault(TypesConfigSchema, TypesConfigSchema.parse({})),
+  connectionStringEnvironmentVariable: ft.WithDefault(
+    ft.String,
+    `DATABASE_URL`,
+  ),
+  migrationsDirectory: ft.WithDefault(ft.String, undefined),
+  test: ft.WithDefault(TestConfigSchema, TestConfigSchema.parse({})),
+  types: ft.WithDefault(TypesConfigSchema, TypesConfigSchema.parse({})),
 });
 
 export default PgConfig;

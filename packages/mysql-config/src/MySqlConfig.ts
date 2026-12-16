@@ -1,20 +1,5 @@
 import * as ft from 'funtypes';
 
-function withDefault<TValue, TDefault = TValue>(
-  type: ft.Runtype<TValue>,
-  defaultValue: TDefault,
-): ft.Runtype<TValue | TDefault> {
-  return ft.Union(
-    type,
-    ft.Undefined.withParser({
-      parse() {
-        return {success: true, value: defaultValue};
-      },
-      name: `undefined`,
-    }),
-  );
-}
-
 function integer({
   min = -(2 ** 31),
   max = 2 ** 32,
@@ -106,25 +91,34 @@ export interface TestConfig {
 export const TestConfigSchema: ft.Runtype<TestConfig> = ft.Named(
   `TestConfig`,
   ft.Object({
-    debug: withDefault(ft.Boolean, false),
+    debug: ft.WithDefault(ft.Boolean, false),
     migrationsScript: ft.Union(ft.String, ft.Array(ft.String), ft.Undefined),
-    image: withDefault(ft.String, `mysql:9.6.0`),
-    containerName: withDefault(ft.String, `mysql-test`),
-    connectTimeoutSeconds: withDefault(integer({min: 0}), 20),
-    port: withDefault(integer({min: 0, max: 65_535}), undefined),
-    mySqlUser: withDefault(ft.String, `test-user`),
-    mySqlPassword: withDefault(ft.String, `password`),
-    mySqlDb: withDefault(ft.String, `test-db`),
+    image: ft.WithDefault(ft.String, `mysql:9.6.0`),
+    containerName: ft.WithDefault(ft.String, `mysql-test`),
+    connectTimeoutSeconds: ft.WithDefault(integer({min: 0}), 20),
+    port: ft.WithDefault(integer({min: 0, max: 65_535}), undefined),
+    mySqlUser: ft.WithDefault(ft.String, `test-user`),
+    mySqlPassword: ft.WithDefault(ft.String, `password`),
+    mySqlDb: ft.WithDefault(ft.String, `test-db`),
   }),
 );
 
-export enum MySqlTypesPrimaryKeyTypeMode {
-  strict_brand = 'strict_brand',
-  loose_brand = 'loose_brand',
-  inline_strict_brand = 'inline_strict_brand',
-  inline_loose_brand = 'inline_loose_brand',
-  inline_no_brand = 'inline_no_brand',
-}
+export type MySqlTypesPrimaryKeyTypeMode =
+  | 'strict_brand'
+  | 'loose_brand'
+  | 'inline_strict_brand'
+  | 'inline_loose_brand'
+  | 'inline_no_brand';
+const MySqlTypesPrimaryKeyTypeModeSchema = ft.Named(
+  `MySqlTypesPrimaryKeyTypeMode`,
+  ft.Union(
+    ft.Literal('strict_brand'),
+    ft.Literal('loose_brand'),
+    ft.Literal('inline_strict_brand'),
+    ft.Literal('inline_loose_brand'),
+    ft.Literal('inline_no_brand'),
+  ),
+);
 
 export interface TypesConfig {
   /**
@@ -242,46 +236,46 @@ export interface TypesConfig {
 export const TypesConfigSchema: ft.Runtype<TypesConfig> = ft.Named(
   `TypesConfig`,
   ft.Object({
-    directory: withDefault(ft.String, `__generated__`),
-    primaryKeyTypeMode: withDefault(
-      ft.Enum(`MySqlTypesPrimaryKeyTypeMode`, MySqlTypesPrimaryKeyTypeMode),
-      MySqlTypesPrimaryKeyTypeMode.inline_loose_brand,
+    directory: ft.WithDefault(ft.String, `__generated__`),
+    primaryKeyTypeMode: ft.WithDefault(
+      MySqlTypesPrimaryKeyTypeModeSchema,
+      `inline_loose_brand`,
     ),
-    primaryKeyTypeName: withDefault(
+    primaryKeyTypeName: ft.WithDefault(
       ft.String,
       `{{ TABLE_NAME | pascal-case }}_{{ COLUMN_NAME | pascal-case }}`,
     ),
-    primaryKeyFileName: withDefault(ft.String, `{{ TABLE_NAME }}.ts`),
-    tableTypeName: withDefault(ft.String, `{{ TABLE_NAME | pascal-case }}`),
-    tableFileName: withDefault(ft.String, `{{ TABLE_NAME }}.ts`),
-    tableInsertParametersTypeName: withDefault(
+    primaryKeyFileName: ft.WithDefault(ft.String, `{{ TABLE_NAME }}.ts`),
+    tableTypeName: ft.WithDefault(ft.String, `{{ TABLE_NAME | pascal-case }}`),
+    tableFileName: ft.WithDefault(ft.String, `{{ TABLE_NAME }}.ts`),
+    tableInsertParametersTypeName: ft.WithDefault(
       ft.String,
       `{{ TABLE_NAME | pascal-case }}_InsertParameters`,
     ),
-    tableInsertParametersFileName: withDefault(
+    tableInsertParametersFileName: ft.WithDefault(
       ft.String,
       `{{ TABLE_NAME }}.ts`,
     ),
-    schemaTypeName: withDefault(ft.String, `DatabaseSchema`),
-    schemaFileName: withDefault(ft.String, `index.ts`),
-    serializeValueTypeName: withDefault(ft.String, `serializeValue`),
-    serializeValueFileName: withDefault(ft.String, `index.ts`),
+    schemaTypeName: ft.WithDefault(ft.String, `DatabaseSchema`),
+    schemaFileName: ft.WithDefault(ft.String, `index.ts`),
+    serializeValueTypeName: ft.WithDefault(ft.String, `serializeValue`),
+    serializeValueFileName: ft.WithDefault(ft.String, `index.ts`),
 
-    columnTypeOverrides: withDefault<{[x: string]: string | undefined}>(
+    columnTypeOverrides: ft.WithDefault<{[x: string]: string | undefined}>(
       ft.Record(ft.String, ft.String),
       {},
     ),
-    typeOverrides: withDefault<{[x: string]: string | undefined}>(
+    typeOverrides: ft.WithDefault<{[x: string]: string | undefined}>(
       ft.Record(ft.String, ft.String),
       {},
     ),
 
-    includeTables: withDefault<string[] | null>(
+    includeTables: ft.WithDefault<string[] | null>(
       ft.Union(ft.Array(ft.String), ft.Null),
       null,
     ),
 
-    ignoreTables: withDefault<string[]>(ft.Array(ft.String), []),
+    ignoreTables: ft.WithDefault<string[]>(ft.Array(ft.String), []),
   }),
 );
 
@@ -310,9 +304,12 @@ interface MySqlConfig {
 }
 
 export const MySqlConfigSchema: ft.Runtype<MySqlConfig> = ft.Object({
-  connectionStringEnvironmentVariable: withDefault(ft.String, `DATABASE_URL`),
-  test: withDefault(TestConfigSchema, TestConfigSchema.parse({})),
-  types: withDefault(TypesConfigSchema, TypesConfigSchema.parse({})),
+  connectionStringEnvironmentVariable: ft.WithDefault(
+    ft.String,
+    `DATABASE_URL`,
+  ),
+  test: ft.WithDefault(TestConfigSchema, TestConfigSchema.parse({})),
+  types: ft.WithDefault(TypesConfigSchema, TypesConfigSchema.parse({})),
 });
 
 export default MySqlConfig;
