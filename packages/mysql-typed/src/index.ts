@@ -135,14 +135,24 @@ class SelectQueryImplementation<
 > implements OrderedSelectQuery<TRecord> {
   public readonly orderByQueries: SQLQuery[] = [];
   public limitCount: number | undefined;
+
+  private readonly _sql: SQL;
+  private readonly _tableID: SQLQuery;
+  private readonly _where: SQLQuery;
+  public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>;
   private _selectFields: SQLQuery | undefined;
 
   constructor(
-    private readonly _sql: SQL,
-    private readonly _tableID: SQLQuery,
-    private readonly _where: SQLQuery,
-    public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
-  ) {}
+    sql: SQL,
+    tableID: SQLQuery,
+    where: SQLQuery,
+    executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
+  ) {
+    this._sql = sql;
+    this._tableID = tableID;
+    this._where = where;
+    this._executeQuery = executeQuery;
+  }
 
   private _methodCalled: string | undefined;
   private async _getResults(mode: string) {
@@ -219,13 +229,19 @@ class SelectQueryImplementation<
 }
 
 class Table<TRecord, TInsertParameters> {
+  private readonly _underlyingDb: Queryable;
+  public readonly tableId: SQLQuery;
+  public readonly tableName: string;
   private readonly _value: (columnName: string, value: any) => unknown;
   constructor(
-    private readonly _underlyingDb: Queryable,
-    public readonly tableId: SQLQuery,
-    public readonly tableName: string,
+    underlyingDb: Queryable,
+    tableId: SQLQuery,
+    tableName: string,
     serializeValue: (columnName: string, value: unknown) => unknown,
   ) {
+    this._underlyingDb = underlyingDb;
+    this.tableId = tableId;
+    this.tableName = tableName;
     this._value = (c, v) => serializeValue(c, v);
   }
 

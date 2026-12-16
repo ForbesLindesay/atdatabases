@@ -10,21 +10,26 @@ const db = connect({
 
 type Currency = 'USD' | 'GBP';
 class MoneyWithCurrency {
-  constructor(
-    public readonly value: string,
-    public readonly currency: Currency,
-    public readonly description: string,
-  ) {}
+  public readonly value: string;
+  public readonly currency: Currency;
+  public readonly description: string;
+  constructor(value: string, currency: Currency, description: string) {
+    this.value = value;
+    this.currency = currency;
+    this.description = description;
+  }
 }
 sql.registerFormatter(MoneyWithCurrency, (v) => {
   return sql`ROW (${v.value}, ${v.currency}, ${v.description})`;
 });
 
 class BalancePair {
-  constructor(
-    public readonly income: MoneyWithCurrency,
-    public readonly expenditure: MoneyWithCurrency,
-  ) {}
+  public readonly income: MoneyWithCurrency;
+  public readonly expenditure: MoneyWithCurrency;
+  constructor(income: MoneyWithCurrency, expenditure: MoneyWithCurrency) {
+    this.income = income;
+    this.expenditure = expenditure;
+  }
 }
 sql.registerFormatter(BalancePair, (v) => {
   return sql`ROW (${v.income}, ${v.expenditure})`;

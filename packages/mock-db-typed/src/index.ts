@@ -137,12 +137,21 @@ class SelectQueryImplementation<
   public limitCount: number | undefined;
   private _selectFields: SQLQuery | undefined;
 
+  private readonly _sql: SQL;
+  private readonly _tableID: SQLQuery;
+  private readonly _where: SQLQuery;
+  public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>;
   constructor(
-    private readonly _sql: SQL,
-    private readonly _tableID: SQLQuery,
-    private readonly _where: SQLQuery,
-    public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
-  ) {}
+    sql: SQL,
+    tableID: SQLQuery,
+    where: SQLQuery,
+    executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
+  ) {
+    this._sql = sql;
+    this._tableID = tableID;
+    this._where = where;
+    this._executeQuery = executeQuery;
+  }
 
   private _methodCalled: string | undefined;
   private async _getResults(mode: string) {
@@ -219,13 +228,15 @@ class SelectQueryImplementation<
 }
 
 class Table<TRecord, TInsertParameters> {
+  private readonly _underlyingDb: Queryable;
   private readonly _tableID: SQLQuery;
   private readonly _value: (columnName: string, value: any) => unknown;
   constructor(
-    private readonly _underlyingDb: Queryable,
+    underlyingDb: Queryable,
     tableName: SQLQuery,
     serializeValue: (columnName: string, value: unknown) => unknown,
   ) {
+    this._underlyingDb = underlyingDb;
     this._tableID = tableName;
     this._value = (c, v) => serializeValue(c, v);
   }

@@ -491,6 +491,13 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
   TRecord,
   SelectQueryMethods
 > {
+  private readonly _tableId: SQLQuery;
+  private readonly _tableName: string;
+  private readonly _sql: Queryable['sql'];
+  private readonly _value: (columnName: string, value: any) => unknown;
+  private readonly _whereCondition: SQLQuery | 'TRUE' | 'FALSE';
+  public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>;
+
   private _distinctColumnNames: string[] | undefined;
   private readonly _orderByQueries: {
     columnName: string;
@@ -501,13 +508,20 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
   private readonly _whereAnd: WhereCondition<TRecord>[] = [];
 
   constructor(
-    private readonly _tableId: SQLQuery,
-    private readonly _tableName: string,
-    private readonly _sql: Queryable['sql'],
-    private readonly _value: (columnName: string, value: any) => unknown,
-    private readonly _whereCondition: SQLQuery | 'TRUE' | 'FALSE',
-    public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
-  ) {}
+    tableId: SQLQuery,
+    tableName: string,
+    sql: Queryable['sql'],
+    value: (columnName: string, value: any) => unknown,
+    whereCondition: SQLQuery | 'TRUE' | 'FALSE',
+    executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
+  ) {
+    this._tableId = tableId;
+    this._tableName = tableName;
+    this._sql = sql;
+    this._value = value;
+    this._whereCondition = whereCondition;
+    this._executeQuery = executeQuery;
+  }
 
   private _methodCalled: string | undefined;
   private async _getResults(mode: string) {
@@ -760,6 +774,9 @@ function getBulkOperationOptionsBase<
   };
 }
 class Table<TRecord, TInsertParameters> {
+  private readonly _underlyingDb: Queryable;
+  public readonly tableId: SQLQuery;
+  public readonly tableName: string;
   private readonly _value: (columnName: string, value: any) => unknown;
   private readonly _bulkOperationOptions:
     | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
@@ -767,9 +784,9 @@ class Table<TRecord, TInsertParameters> {
       })
     | undefined;
   constructor(
-    private readonly _underlyingDb: Queryable,
-    public readonly tableId: SQLQuery,
-    public readonly tableName: string,
+    underlyingDb: Queryable,
+    tableId: SQLQuery,
+    tableName: string,
     serializeValue: (columnName: string, value: unknown) => unknown,
     bulkOperationOptions:
       | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
@@ -777,6 +794,9 @@ class Table<TRecord, TInsertParameters> {
         })
       | undefined,
   ) {
+    this._underlyingDb = underlyingDb;
+    this.tableId = tableId;
+    this.tableName = tableName;
     this._value = (c, v) => serializeValue(c, v);
     this._bulkOperationOptions = bulkOperationOptions;
   }
