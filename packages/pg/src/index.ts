@@ -57,12 +57,10 @@ export interface ClientConfig {
    * How would you like bigints to be returned from the database?
    *
    * If you choose `number` you may get inexact values for numbers greater than Number.MAX_SAFE_INTEGER
+   *
+   * @default 'bigint'
    */
   bigIntMode?: 'string' | 'number' | 'bigint';
-  /**
-   * @deprecated use bigIntMode
-   */
-  bigIntAsString?: boolean;
 
   types?: TypeOverridesConfig['overrides'];
 
@@ -269,9 +267,7 @@ export default function createConnectionPool(
     keepAlive = false,
     keepAliveInitialDelayMilliseconds = 0,
     maxUses = Infinity,
-    bigIntMode = null,
-    // oxlint-disable-next-line typescript/no-deprecated
-    bigIntAsString = false,
+    bigIntMode = 'bigint',
     schema,
     types: typeOverrides,
     prepareQuery,
@@ -305,19 +301,7 @@ export default function createConnectionPool(
     );
   }
 
-  if (bigIntAsString) {
-    console.warn(
-      'bigIntAsString is deprecated and will be removed in the next major version of @databases/pg, use `bigIntMode: "string"` instead',
-    );
-  } else if (bigIntMode === null) {
-    console.warn(
-      'bigIntMode currently defaults to "number" but will default to "bigint" in the next major version of @databases/pg. Set it explicitly to disable this warning.',
-    );
-  }
-  const types = new TypeOverrides({
-    bigIntMode: bigIntMode ?? (bigIntAsString ? 'string' : 'number'),
-    overrides: typeOverrides,
-  });
+  const types = new TypeOverrides({bigIntMode, overrides: typeOverrides});
   const sslConfig = getSSLConfig(
     typeof connectionConfig === 'object' ? connectionConfig : {},
     parsedConnectionString,
