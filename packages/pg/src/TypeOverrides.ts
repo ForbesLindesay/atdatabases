@@ -43,7 +43,9 @@ export type TypeOverridesFunction = (ctx: {
 export interface TypeOverridesMap {
   forEach(
     callbackfn: (
+      // oxlint-disable-next-line typescript/no-redundant-type-constituents
       value: ParseFnText | [number | PgDataTypeID, ParseFnText],
+      // oxlint-disable-next-line typescript/no-redundant-type-constituents
       key: number | PgDataTypeID,
     ) => void,
   ): void;
@@ -57,6 +59,7 @@ function isTypeOverridesMap(value: any): value is TypeOverridesMap {
 }
 
 export type TypeOverridesObject = {
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents
   [key in number | PgDataTypeID]?: ParseFnText;
 };
 
