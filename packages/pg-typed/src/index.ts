@@ -1190,15 +1190,6 @@ class Table<TRecord, TInsertParameters> {
     }
   }
 
-  /**
-   * @deprecated use .find instead of .select
-   */
-  select(
-    whereValues: WhereCondition<TRecord> = {},
-  ): UnorderedSelectQuery<TRecord> {
-    return this.find(whereValues);
-  }
-
   private _findUntyped(
     whereCondition: SQLQuery | 'TRUE' | 'FALSE',
   ): UnorderedSelectQuery<TRecord> {
@@ -1224,14 +1215,6 @@ class Table<TRecord, TInsertParameters> {
     );
   }
 
-  /**
-   * @deprecated use .findOne instead of .selectOne
-   */
-  async selectOne(
-    whereValues: WhereCondition<TRecord>,
-  ): Promise<TRecord | null> {
-    return this.findOne(whereValues);
-  }
   // throws if > 1 row matches
   async findOne(whereValues: WhereCondition<TRecord>): Promise<TRecord | null> {
     return await this.find(whereValues).one();
