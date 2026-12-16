@@ -192,7 +192,7 @@ class SelectQueryImplementation<
 
   public select<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
-  >(...fields: TKeys) {
+  >(...fields: TKeys): SelectQuery<Pick<TRecord, TKeys[number]>> {
     if (this._selectFields) {
       throw new Error('Cannot call select fields multiple times on one query');
     }
@@ -323,9 +323,7 @@ class Table<TRecord, TInsertParameters> {
     );
   }
 
-  async insertOrIgnore<TRecordsToInsert extends readonly TInsertParameters[]>(
-    ...rows: TRecordsToInsert
-  ): Promise<void> {
+  async insertOrIgnore(...rows: readonly TInsertParameters[]): Promise<void> {
     const {sql} = this._underlyingDb;
     await this._insert(() => sql`ON CONFLICT DO NOTHING`, ...rows);
   }

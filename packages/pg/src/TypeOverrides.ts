@@ -143,7 +143,7 @@ export default class TypeOverrides {
   setTypeParser(
     oid: number,
     ...rest: [ParseFnText] | ['text', ParseFnText] | ['binary', ParseFnBinary]
-  ) {
+  ): void {
     const [a, b] = rest;
     const [format, parseFn] =
       typeof a === 'function' ? (['text', a] as const) : [a, b];

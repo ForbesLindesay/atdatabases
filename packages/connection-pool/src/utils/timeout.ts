@@ -3,7 +3,7 @@ import isPromise from 'is-promise';
 export const timeout: unique symbol = Symbol('TIMEOUT');
 export type Timeout = typeof timeout;
 
-export function isTimeout<T>(value: T | Timeout): value is Timeout {
+export function isTimeout(value: unknown): value is Timeout {
   return value === timeout;
 }
 export function isNotTimeout<T>(value: T | Timeout): value is T {

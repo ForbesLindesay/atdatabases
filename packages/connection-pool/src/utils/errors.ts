@@ -44,8 +44,8 @@ export const connectionLimitExceeded: unique symbol = Symbol(
 );
 export type ConnectionLimitExceeded = typeof connectionLimitExceeded;
 
-export function isConnectionLimitExceeded<T>(
-  value: T | ConnectionLimitExceeded,
+export function isConnectionLimitExceeded(
+  value: unknown,
 ): value is ConnectionLimitExceeded {
   return value === connectionLimitExceeded;
 }

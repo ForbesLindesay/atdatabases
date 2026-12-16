@@ -125,6 +125,8 @@ export async function handleError<T>(
     return throwError(ex, queryText);
   }
 }
+
+// oxlint-disable-next-line typescript/explicit-module-boundary-types
 export function throwError(err: any, queryText?: string): never {
   if (!err) throw new Error(`unknown error`);
   if (err.name === `PartialFailureError`) {

@@ -658,7 +658,9 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
 
   public select<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
-  >(...fields: TKeys) {
+  >(
+    ...fields: TKeys
+  ): SelectQuery<Pick<TRecord, TKeys[number]>, SelectQueryMethods> {
     if (this._selectFields) {
       throw new Error('Cannot call select fields multiple times on one query');
     }

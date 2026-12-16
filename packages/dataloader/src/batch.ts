@@ -238,8 +238,6 @@ function normalizeBatchGroupOptions<TGroupKey, TKey, TResult, TMappedGroupKey>(
   };
 }
 
-function isReadonlyArray<TValues, TOther>(
-  value: TOther | readonly TValues[],
-): value is readonly TValues[] {
+function isReadonlyArray(value: unknown): value is readonly unknown[] {
   return Array.isArray(value);
 }

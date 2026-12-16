@@ -8,10 +8,10 @@ const ReverseLookup = new Map<string, SQLErrorCodeName>(
   Object.entries(SQLErrorCode).map(([a, b]) => [b, a]),
 );
 
-export function isSQLError(error: any): error is SQLError {
+export function isSQLError(error: unknown): error is SQLError {
   return (
-    error &&
     typeof error === 'object' &&
+    error != null &&
     ReverseLookup.has((error as SQLError).code)
   );
 }
