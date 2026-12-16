@@ -21,39 +21,24 @@ export default class BigQueryDriver {
     this._options = options;
   }
 
-  async query(
-    query: SQLQuery | SQLQuery[],
+  async query<T>(
+    query: SQLQuery<T>,
     createQueryJob: CreateQueryJob,
-  ): Promise<any[]> {
-    const executeQuery = async (query: SQLQuery) => {
+  ): Promise<T[]> {
+    assertSqlQuery(query);
+    const queries = splitSqlQuery(query);
+    let results: any[] = [];
+    for (const query of queries) {
       const {text, values} = query.format(bqFormat);
       const job = await handleError(
         async () => await createQueryJob({query: text, params: values}),
         text,
       );
-      const results = await handleError(
+      [results] = await handleError(
         async () => await job.getQueryResults({...this._options}),
         text,
       );
-      return results[0];
-    };
-    if (Array.isArray(query)) {
-      query.forEach(assertSqlQuery);
-      const results: any[][] = [];
-      for (const q of query) {
-        results.push(await executeQuery(q));
-      }
-      return results;
     }
-    assertSqlQuery(query);
-    const queries = splitSqlQuery(query);
-    if (queries.length === 0) {
-      return [];
-    }
-    for (let i = 0; i < queries.length - 1; i++) {
-      await executeQuery(queries[i]);
-    }
-    const results = await executeQuery(queries[queries.length - 1]);
     return results;
   }
 

@@ -1,10 +1,9 @@
-import sql, {SQLQuery} from '@databases/sql';
+import {type SQL, type SQLQuery} from '@databases/sql';
 import BigQueryStreamOptions from './BigQueryStreamOptions';
 
 export default interface Queryable {
-  readonly sql: typeof sql;
-  query(query: SQLQuery): Promise<any[]>;
-  query(query: SQLQuery[]): Promise<any[][]>;
+  readonly sql: SQL;
+  query<T>(query: SQLQuery<T>): Promise<T[]>;
   queryStream(
     query: SQLQuery,
     options: BigQueryStreamOptions & {readonly emitBatches: true},

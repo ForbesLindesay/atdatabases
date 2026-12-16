@@ -1,7 +1,11 @@
 import {readFileSync} from 'fs';
 import sqlBase, {
   assertSqlQuery,
-  FormatConfig,
+  SQL as SQLBase,
+  SQLQuery,
+  SQLItem,
+  SQLItemType,
+  type FormatConfig,
   isSqlQuery,
   SQL as SQLBase,
   SQLItem,
@@ -9,8 +13,8 @@ import sqlBase, {
   SQLQuery,
 } from './web';
 
-export type {SQLQuery, SQLItem, FormatConfig};
-export {assertSqlQuery, isSqlQuery, SQLItemType};
+export type {SQLItem, FormatConfig};
+export {assertSqlQuery, SQLQuery, isSqlQuery, SQLItemType};
 export interface SQL extends SQLBase {
   file(filename: string): SQLQuery;
 }

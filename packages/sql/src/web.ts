@@ -9,8 +9,8 @@ export enum SQLItemType {
  */
 export type SQLItem =
   | {type: SQLItemType.RAW; text: string}
-  | {type: SQLItemType.VALUE; value: any}
-  | {type: SQLItemType.IDENTIFIER; names: any[]};
+  | {type: SQLItemType.VALUE; value: unknown}
+  | {type: SQLItemType.IDENTIFIER; names: readonly unknown[]};
 
 export interface FormatConfig {
   escapeIdentifier: (str: string) => string;
@@ -40,7 +40,8 @@ const literalSeparators = new Set<LiteralSeparator>([
   ') AND (',
   ') OR (',
   ';',
-]);
+] as const);
+
 /**
  * The representation of a SQL query. Call `compile` to turn it into a SQL
  * string with value placeholders.
@@ -50,7 +51,7 @@ const literalSeparators = new Set<LiteralSeparator>([
  *
  * The constructor for this class is private and may not be called.
  */
-class SQLQuery {
+export class SQLQuery<T = any> {
   public static registerFormatter<T>(
     constructor: new (...args: any[]) => T,
     format: (value: T) => SQLQuery,
@@ -63,7 +64,7 @@ class SQLQuery {
    */
   public static query(
     strings: TemplateStringsArray,
-    ...values: any[]
+    ...values: readonly unknown[]
   ): SQLQuery {
     const items: SQLItem[] = [];
 
@@ -88,20 +89,15 @@ class SQLQuery {
           }
           for (const item of formatted._items) items.push(item);
         } else {
-          const before = strings[i][strings[i].length - 1];
-          const after = strings.length > i + 1 ? strings[i + 1][0] : undefined;
-          if (
-            after &&
-            ((before === `'` && after === `'`) ||
-              (before === `"` && after === `"`) ||
-              (before === '`' && after === '`'))
-          ) {
-            throw new Error(
-              `You do not need to wrap values in 'quotes' when using @databases. Any JavaScript string passed via \${...} syntax is already treated as a string. Please remove the quotes around this value.`,
-            );
-          }
-          if (typeof value === 'bigint') {
-            items.push({type: SQLItemType.VALUE, value: value.toString(10)});
+          if (value && typeof value === 'object' && formatter in value) {
+            // @ts-expect-error
+            const formatted = value[formatter](value);
+            if (!(formatted instanceof SQLQuery)) {
+              throw new Error(
+                'Formatters should always return SQLQuery objects',
+              );
+            }
+            for (const item of formatted._items) items.push(item);
           } else {
             items.push({type: SQLItemType.VALUE, value});
           }
@@ -171,7 +167,7 @@ class SQLQuery {
    * Creates a new query with the value. This value will be turned into a
    * placeholder when the query gets compiled.
    */
-  public static value(value: any): SQLQuery {
+  public static value(value: unknown): SQLQuery {
     return new SQLQuery([{type: SQLItemType.VALUE, value}]);
   }
 
@@ -179,7 +175,7 @@ class SQLQuery {
    * Creates an identifier query. Each name will be escaped, and the
    * names will be concatenated with a period (`.`).
    */
-  public static ident(...names: any[]): SQLQuery {
+  public static ident(...names: readonly unknown[]): SQLQuery {
     return new SQLQuery([{type: SQLItemType.IDENTIFIER, names}]);
   }
 
@@ -187,7 +183,10 @@ class SQLQuery {
    * The internal array of SQL items. This array is never mutated, only cloned.
    */
   private readonly _items: readonly SQLItem[];
-  private readonly _cache = new Map<any, any>();
+  private readonly _cache = new Map<
+    FormatConfig | ((items: readonly SQLItem[]) => unknown),
+    unknown
+  >();
 
   // The constructor is private. Users should use the static `create` method to
   // make a new `SQLQuery`.
@@ -201,7 +200,10 @@ class SQLQuery {
     formatter: FormatConfig | ((items: readonly SQLItem[]) => T),
   ): T | {text: string; values: unknown[]} {
     const cached = this._cache.get(formatter);
-    if (cached) return cached;
+    if (cached) {
+      // @ts-expect-error
+      return cached;
+    }
     const fresh =
       typeof formatter === 'function'
         ? formatter(this._items)
@@ -209,8 +211,14 @@ class SQLQuery {
     this._cache.set(formatter, fresh);
     return fresh;
   }
+  /**
+   * This method only exists to tell TypeScript the type of
+   * rows this query returns
+   */
+  public '~type'(): T[] {
+    return [];
+  }
 }
-export type {SQLQuery};
 
 function formatStandard(
   items: readonly SQLItem[],
@@ -223,7 +231,7 @@ function formatStandard(
   let text = '';
   const values = [];
 
-  const localIdentifiers = new Map<any, string>();
+  const localIdentifiers = new Map<unknown, string>();
 
   for (const item of items) {
     switch (item.type) {
@@ -280,13 +288,24 @@ function formatStandard(
 /**
  * The interface we actually expect people to use.
  */
-export type SQL = typeof SQLQuery.query & {
-  readonly join: typeof SQLQuery.join;
-  readonly __dangerous__rawValue: typeof SQLQuery.__dangerous__rawValue;
-  readonly __dangerous__constructFromParts: typeof SQLQuery.__dangerous__constructFromParts;
-  readonly value: typeof SQLQuery.value;
-  readonly ident: typeof SQLQuery.ident;
-  readonly registerFormatter: typeof SQLQuery.registerFormatter;
+export type SQL = ((
+  strings: TemplateStringsArray,
+  ...values: readonly unknown[]
+) => SQLQuery) & {
+  readonly join: (
+    queries: Array<SQLQuery>,
+    separator?: LiteralSeparator | SQLQuery,
+  ) => SQLQuery;
+  readonly __dangerous__rawValue: (text: string) => SQLQuery;
+  readonly __dangerous__constructFromParts: (
+    items: readonly SQLItem[],
+  ) => SQLQuery;
+  readonly value: (value: unknown) => SQLQuery;
+  readonly ident: (...names: readonly unknown[]) => SQLQuery;
+  readonly registerFormatter: <T>(
+    constructor: new (...args: any[]) => T,
+    format: (value: T) => SQLQuery,
+  ) => void;
   readonly isSqlQuery: (query: unknown) => query is SQLQuery;
 };
 

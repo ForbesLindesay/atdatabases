@@ -160,7 +160,7 @@ export async function stop(args: string[]): Promise<number> {
 }
 
 // oxfmt-ignore
-export function help(command?: string): void {
+export function help(command?: string): 0 {
   switch (command) {
     case 'start':
       console.info(`usage: mysql-test start [-h] ...`);
@@ -226,4 +226,5 @@ export function help(command?: string): void {
       console.info(`For detailed help about a specific command, use: mysql-test help <command>`);
       break;
   }
+  return 0
 }
