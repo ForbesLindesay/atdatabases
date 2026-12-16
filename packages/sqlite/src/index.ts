@@ -45,7 +45,7 @@ export interface DatabaseConnectionOptions {
    */
   busyTimeout?: number;
   /**
-   * Defaults to DatabaseConnectionMode.ReadWriteCreate
+   * Defaults to "READ_WRITE_CREATE"
    */
   mode?: DatabaseConnectionMode;
   /**
