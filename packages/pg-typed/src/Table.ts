@@ -1,9 +1,8 @@
 import {
-  // bulkCondition,
-  // bulkDelete,
-  // bulkInsertStatement,
+  bulkCondition,
+  bulkInsertStatement,
   BulkOperationOptions,
-  // bulkUpdate,
+  bulkUpdateStatement,
 } from '@databases/pg-bulk';
 import {DatabaseSchemaTable} from './DatabaseSchema';
 import {Queryable, sql, SqlQuery} from '@databases/pg';
@@ -13,27 +12,27 @@ import {createModifyRowsQuery, ModifyRowsQuery} from './ModifyRowsQuery';
 import {FieldCondition} from './FieldCondition';
 import {inQueryResults} from './QueryUtilities';
 
-// type BulkRecord<TParameters, TKey extends keyof TParameters> = {
-//   readonly [key in TKey]-?: Exclude<TParameters[key], undefined>;
-// } & {
-//   readonly [key in Exclude<keyof TParameters, TKey>]?: undefined;
-// };
+type BulkRecord<TParameters, TKey extends keyof TParameters> = {
+  readonly [key in TKey]-?: Exclude<TParameters[key], undefined>;
+} & {
+  readonly [key in Exclude<keyof TParameters, TKey>]?: undefined;
+};
 
-// type BulkInsertFields<
-//   TInsertParameters,
-//   TKey extends keyof TInsertParameters,
-// > =
-//   | TKey
-//   | {
-//       readonly [
-//         K in keyof TInsertParameters
-//       ]: undefined extends TInsertParameters[K] ? never : K;
-//     }[keyof TInsertParameters];
+type BulkInsertFields<
+  TInsertParameters,
+  TKey extends keyof TInsertParameters,
+> =
+  | TKey
+  | {
+      readonly [
+        K in keyof TInsertParameters
+      ]: undefined extends TInsertParameters[K] ? never : K;
+    }[keyof TInsertParameters];
 
-// type BulkInsertRecord<
-//   TInsertParameters,
-//   TKey extends keyof TInsertParameters,
-// > = BulkRecord<TInsertParameters, BulkInsertFields<TInsertParameters, TKey>>;
+type BulkInsertRecord<
+  TInsertParameters,
+  TKey extends keyof TInsertParameters,
+> = BulkRecord<TInsertParameters, BulkInsertFields<TInsertParameters, TKey>>;
 
 type BulkOperationOptionsBase<
   TColumnName extends string | number | symbol,
@@ -73,35 +72,35 @@ export class Table<TRecord, TInsertParameters> {
   public readonly tableId: SqlQuery;
   public readonly tableName: string;
   private readonly _value: (columnName: string, value: any) => unknown;
-  // private readonly _bulkOperationOptions:
-  //   | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
-  //       requiredInsertColumnNames: readonly (keyof TInsertParameters)[];
-  //     })
-  //   | undefined;
+  private readonly _bulkOperationOptions:
+    | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
+        requiredInsertColumnNames: readonly (keyof TInsertParameters)[];
+      })
+    | undefined;
   constructor(
     tableId: SqlQuery,
     tableName: string,
     serializeValue: (columnName: string, value: unknown) => unknown,
-    // bulkOperationOptions:
-    //   | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
-    //       requiredInsertColumnNames: readonly (keyof TInsertParameters)[];
-    //     })
-    //   | undefined,
+    bulkOperationOptions:
+      | (BulkOperationOptions<keyof TRecord | keyof TInsertParameters> & {
+          requiredInsertColumnNames: readonly (keyof TInsertParameters)[];
+        })
+      | undefined,
   ) {
     this.tableId = tableId;
     this.tableName = tableName;
     this._value = (c, v) => serializeValue(c, v);
-    // this._bulkOperationOptions = bulkOperationOptions;
+    this._bulkOperationOptions = bulkOperationOptions;
   }
 
-  // private _getBulkOperationOptions() {
-  //   if (!this._bulkOperationOptions) {
-  //     throw new Error(
-  //       `You must provide a "databaseSchema" when constructing pg-typed to use bulk operations.`,
-  //     );
-  //   }
-  //   return this._bulkOperationOptions;
-  // }
+  private _getBulkOperationOptions() {
+    if (!this._bulkOperationOptions) {
+      throw new Error(
+        `You must provide a "databaseSchema" when constructing pg-typed to use bulk operations.`,
+      );
+    }
+    return this._bulkOperationOptions;
+  }
 
   conditionToSql(
     condition: WhereCondition<TRecord>,
@@ -115,190 +114,200 @@ export class Table<TRecord, TInsertParameters> {
     return query === true ? sql`TRUE` : query === false ? sql`FALSE` : query;
   }
 
-  // async bulkInsert<
-  //   TColumnsToInsert extends readonly [
-  //     ...(readonly (keyof TInsertParameters)[]),
-  //   ],
-  // >({
-  //   columnsToInsert,
-  //   records,
-  // }: {
-  //   readonly columnsToInsert: TColumnsToInsert;
-  //   readonly records: readonly BulkInsertRecord<
-  //     TInsertParameters,
-  //     TColumnsToInsert[number]
-  //   >[];
-  // }): Promise<TRecord[]> {
-  //   if (records.length === 0) {
-  //     return [];
-  //   }
-  //   return await this._underlyingDb.query(
-  //     sql`${bulkInsertStatement<keyof TInsertParameters>({
-  //       ...this._getBulkOperationOptions(),
-  //       // oxlint-disable-next-line typescript/require-array-sort-compare
-  //       columnsToInsert: [
-  //         ...new Set([
-  //           ...columnsToInsert,
-  //           ...this._getBulkOperationOptions().requiredInsertColumnNames,
-  //         ]),
-  //       ].sort(),
-  //       records,
-  //     })} RETURNING ${this.tableId}.*`,
-  //   );
-  // }
+  private _bulkInsert<
+    TColumnsToInsert extends readonly [
+      ...(readonly (keyof TInsertParameters)[]),
+    ],
+  >(
+    {
+      columnsToInsert,
+      records,
+    }: {
+      readonly columnsToInsert: TColumnsToInsert;
+      readonly records: readonly BulkInsertRecord<
+        TInsertParameters,
+        TColumnsToInsert[number]
+      >[];
+    },
+    onConflict: SqlQuery | null,
+  ): ModifyRowsQuery<TRecord> {
+    const bulkOperationOptions = this._getBulkOperationOptions();
+    if (records.length === 0) {
+      return createModifyRowsQuery(this.tableName, [], true);
+    }
+    const statement = bulkInsertStatement<keyof TInsertParameters>({
+      ...bulkOperationOptions,
+      // oxlint-disable-next-line typescript/require-array-sort-compare
+      columnsToInsert: [
+        ...new Set([
+          ...columnsToInsert,
+          ...bulkOperationOptions.requiredInsertColumnNames,
+        ]),
+      ].sort(),
+      records,
+    });
+    return createModifyRowsQuery(
+      this.tableName,
+      onConflict
+        ? [...statement.parts, sql.parts.raw` `, ...onConflict.parts]
+        : [...statement.parts],
+      false,
+    );
+  }
 
-  // async bulkInsertOrIgnore<
-  //   TColumnsToInsert extends readonly [
-  //     ...(readonly (keyof TInsertParameters)[]),
-  //   ],
-  // >({
-  //   columnsToInsert,
-  //   records,
-  // }: {
-  //   readonly columnsToInsert: TColumnsToInsert;
-  //   readonly records: readonly BulkInsertRecord<
-  //     TInsertParameters,
-  //     TColumnsToInsert[number]
-  //   >[];
-  // }): Promise<TRecord[]> {
-  //   if (records.length === 0) {
-  //     return [];
-  //   }
-  //   return await this._underlyingDb.query(
-  //     sql`${bulkInsertStatement<keyof TInsertParameters>({
-  //       ...this._getBulkOperationOptions(),
-  //       // oxlint-disable-next-line typescript/require-array-sort-compare
-  //       columnsToInsert: [
-  //         ...new Set([
-  //           ...columnsToInsert,
-  //           ...this._getBulkOperationOptions().requiredInsertColumnNames,
-  //         ]),
-  //       ].sort(),
-  //       records,
-  //     })} ON CONFLICT DO NOTHING RETURNING ${this.tableId}.*`,
-  //   );
-  // }
+  bulkInsert<
+    TColumnsToInsert extends readonly [
+      ...(readonly (keyof TInsertParameters)[]),
+    ],
+  >(options: {
+    readonly columnsToInsert: TColumnsToInsert;
+    readonly records: readonly BulkInsertRecord<
+      TInsertParameters,
+      TColumnsToInsert[number]
+    >[];
+  }): ModifyRowsQuery<TRecord> {
+    return this._bulkInsert(options, null);
+  }
 
-  // async bulkInsertOrUpdate<
-  //   TColumnsToInsert extends readonly [
-  //     ...(readonly (keyof TInsertParameters)[]),
-  //   ],
-  // >({
-  //   columnsToInsert,
-  //   columnsThatConflict,
-  //   columnsToUpdate,
-  //   records,
-  // }: {
-  //   readonly columnsToInsert: TColumnsToInsert;
-  //   readonly columnsThatConflict: readonly [
-  //     TColumnsToInsert[number],
-  //     ...TColumnsToInsert[number][],
-  //   ];
-  //   readonly columnsToUpdate: readonly [
-  //     TColumnsToInsert[number],
-  //     ...TColumnsToInsert[number][],
-  //   ];
-  //   readonly records: readonly BulkInsertRecord<
-  //     TInsertParameters,
-  //     TColumnsToInsert[number]
-  //   >[];
-  // }): Promise<TRecord[]> {
-  //   if (records.length === 0) {
-  //     return [];
-  //   }
-  //   return await this._underlyingDb.query(
-  //     sql`${bulkInsertStatement<keyof TInsertParameters>({
-  //       ...this._getBulkOperationOptions(),
-  //       // oxlint-disable-next-line typescript/require-array-sort-compare
-  //       columnsToInsert: [
-  //         ...new Set([
-  //           ...columnsToInsert,
-  //           ...this._getBulkOperationOptions().requiredInsertColumnNames,
-  //         ]),
-  //       ].sort(),
-  //       records,
-  //     })} ON CONFLICT (${sql.join(
-  //       columnsThatConflict.map((k) => sql.ident(k)),
-  //       sql`, `,
-  //     )}) DO UPDATE SET ${sql.join(
-  //       columnsToUpdate.map(
-  //         (key) => sql`${sql.ident(key)}=EXCLUDED.${sql.ident(key)}`,
-  //       ),
-  //       sql`, `,
-  //     )} RETURNING ${this.tableId}.*`,
-  //   );
-  // }
+  bulkInsertOrIgnore<
+    TColumnsToInsert extends readonly [
+      ...(readonly (keyof TInsertParameters)[]),
+    ],
+  >(options: {
+    readonly columnsToInsert: TColumnsToInsert;
+    readonly records: readonly BulkInsertRecord<
+      TInsertParameters,
+      TColumnsToInsert[number]
+    >[];
+  }): ModifyRowsQuery<TRecord> {
+    return this._bulkInsert(options, sql`ON CONFLICT DO NOTHING`);
+  }
 
-  // bulkFind<TWhereColumns extends readonly [...(readonly (keyof TRecord)[])]>({
-  //   whereColumnNames,
-  //   whereConditions,
-  // }: {
-  //   readonly whereColumnNames: TWhereColumns;
-  //   readonly whereConditions: readonly BulkRecord<
-  //     TRecord,
-  //     TWhereColumns[number]
-  //   >[];
-  // }): UnorderedSelectQuery<TRecord> {
-  //   const bulkOperationOptions = this._getBulkOperationOptions();
-  //   return this._findUntyped(
-  //     whereConditions.length
-  //       ? bulkCondition({
-  //           ...bulkOperationOptions,
-  //           whereColumnNames,
-  //           whereConditions,
-  //         })
-  //       : false,
-  //   );
-  // }
+  bulkInsertOrUpdate<
+    TColumnsToInsert extends readonly [
+      ...(readonly (keyof TInsertParameters)[]),
+    ],
+  >({
+    columnsThatConflict,
+    columnsToUpdate,
+    ...options
+  }: {
+    readonly columnsToInsert: TColumnsToInsert;
+    readonly columnsThatConflict: readonly [
+      TColumnsToInsert[number],
+      ...TColumnsToInsert[number][],
+    ];
+    readonly columnsToUpdate: readonly [
+      TColumnsToInsert[number],
+      ...TColumnsToInsert[number][],
+    ];
+    readonly records: readonly BulkInsertRecord<
+      TInsertParameters,
+      TColumnsToInsert[number]
+    >[];
+  }): ModifyRowsQuery<TRecord> {
+    return this._bulkInsert(
+      options,
+      sql`ON CONFLICT (${sql.join(
+        columnsThatConflict.map((k) => sql.ident(k)),
+        sql`, `,
+      )}) DO UPDATE SET ${sql.join(
+        columnsToUpdate.map(
+          (key) => sql`${sql.ident(key)}=EXCLUDED.${sql.ident(key)}`,
+        ),
+        sql`, `,
+      )}`,
+    );
+  }
 
-  // async bulkUpdate<
-  //   TWhereColumns extends readonly [...(readonly (keyof TRecord)[])],
-  //   TSetColumns extends readonly [...(readonly (keyof TRecord)[])],
-  // >({
-  //   whereColumnNames,
-  //   setColumnNames,
-  //   updates,
-  // }: {
-  //   readonly whereColumnNames: TWhereColumns;
-  //   readonly setColumnNames: TSetColumns;
-  //   readonly updates: readonly {
-  //     readonly where: BulkRecord<TRecord, TWhereColumns[number]>;
-  //     readonly set: BulkRecord<TRecord, TSetColumns[number]>;
-  //   }[];
-  // }): Promise<TRecord[]> {
-  //   if (updates.length === 0) {
-  //     return [];
-  //   }
-  //   return await bulkUpdate<TWhereColumns[number], TSetColumns[number]>({
-  //     ...this._getBulkOperationOptions(),
-  //     whereColumnNames,
-  //     setColumnNames,
-  //     updates,
-  //     returning: sql`${this.tableId}.*`,
-  //   });
-  // }
+  bulkFind<TWhereColumns extends readonly [...(readonly (keyof TRecord)[])]>({
+    whereColumnNames,
+    whereConditions,
+  }: {
+    readonly whereColumnNames: TWhereColumns;
+    readonly whereConditions: readonly BulkRecord<
+      TRecord,
+      TWhereColumns[number]
+    >[];
+  }): UnorderedSelectQuery<TRecord> {
+    const bulkOperationOptions = this._getBulkOperationOptions();
+    return this._findUntyped(
+      whereConditions.length
+        ? bulkCondition({
+            ...bulkOperationOptions,
+            whereColumnNames,
+            whereConditions,
+          })
+        : false,
+    );
+  }
 
-  // async bulkDelete<
-  //   TWhereColumns extends readonly [...(readonly (keyof TRecord)[])],
-  // >({
-  //   whereColumnNames,
-  //   whereConditions,
-  // }: {
-  //   readonly whereColumnNames: TWhereColumns;
-  //   readonly whereConditions: readonly BulkRecord<
-  //     TRecord,
-  //     TWhereColumns[number]
-  //   >[];
-  // }): Promise<void> {
-  //   if (whereConditions.length === 0) {
-  //     return;
-  //   }
-  //   await bulkDelete<TWhereColumns[number]>({
-  //     ...this._getBulkOperationOptions(),
-  //     whereColumnNames,
-  //     whereConditions,
-  //   });
-  // }
+  bulkUpdate<
+    TWhereColumns extends readonly [...(readonly (keyof TRecord)[])],
+    TSetColumns extends readonly [...(readonly (keyof TRecord)[])],
+  >({
+    whereColumnNames,
+    setColumnNames,
+    updates,
+  }: {
+    readonly whereColumnNames: TWhereColumns;
+    readonly setColumnNames: TSetColumns;
+    readonly updates: readonly {
+      readonly where: BulkRecord<TRecord, TWhereColumns[number]>;
+      readonly set: BulkRecord<TRecord, TSetColumns[number]>;
+    }[];
+  }): ModifyRowsQuery<TRecord> {
+    const bulkOperationOptions = this._getBulkOperationOptions();
+    if (updates.length === 0) {
+      return createModifyRowsQuery(this.tableName, [], true);
+    }
+    const statement = bulkUpdateStatement<
+      TWhereColumns[number],
+      TSetColumns[number]
+    >({
+      ...bulkOperationOptions,
+      whereColumnNames,
+      setColumnNames,
+      updates,
+    });
+    // The statement is an "UPDATE ... FROM bulk_query", so RETURNING must be
+    // qualified with the table name to avoid also returning (or conflicting
+    // with) the columns of bulk_query.
+    return createModifyRowsQuery(this.tableName, [...statement.parts], false, {
+      qualifyReturning: true,
+    });
+  }
+
+  bulkDelete<TWhereColumns extends readonly [...(readonly (keyof TRecord)[])]>({
+    whereColumnNames,
+    whereConditions,
+  }: {
+    readonly whereColumnNames: TWhereColumns;
+    readonly whereConditions: readonly BulkRecord<
+      TRecord,
+      TWhereColumns[number]
+    >[];
+  }): ModifyRowsQuery<TRecord> {
+    const bulkOperationOptions = this._getBulkOperationOptions();
+    if (whereConditions.length === 0) {
+      return createModifyRowsQuery(this.tableName, [], true);
+    }
+    const condition = bulkCondition<TWhereColumns[number]>({
+      ...bulkOperationOptions,
+      whereColumnNames,
+      whereConditions,
+    });
+    return createModifyRowsQuery(
+      this.tableName,
+      [
+        sql.parts.raw`DELETE FROM `,
+        ...this.tableId.parts,
+        sql.parts.raw` WHERE `,
+        ...condition.parts,
+      ],
+      false,
+    );
+  }
 
   private _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
     onConflict:

@@ -34,10 +34,14 @@ test('create schema', async () => {
 });
 
 test('create multiple users per statement using non-bulk API', async () => {
-  const [forbes, ellie, john] = await users(db).insert(
-    {screen_name: 'Forbes'},
-    {screen_name: 'Ellie', age: 10},
-    {screen_name: 'John', bio: 'Hello world'},
+  const [forbes, ellie, john] = await db.query(
+    users
+      .insert(
+        {screen_name: 'Forbes'},
+        {screen_name: 'Ellie', age: 10},
+        {screen_name: 'John', bio: 'Hello world'},
+      )
+      .returning('*'),
   );
   expect([forbes, ellie, john]).toMatchInlineSnapshot(`
     [
@@ -67,11 +71,15 @@ test('create multiple users per statement using non-bulk API', async () => {
       },
     ]
   `);
-  const [forbes2, martin, ellie2, john2] = await users(db).insertOrIgnore(
-    {screen_name: 'Forbes'},
-    {screen_name: 'Martin'},
-    {screen_name: 'Ellie', age: 10},
-    {screen_name: 'John', bio: 'Hello world'},
+  const [forbes2, martin, ellie2, john2] = await db.query(
+    users
+      .insertOrIgnore(
+        {screen_name: 'Forbes'},
+        {screen_name: 'Martin'},
+        {screen_name: 'Ellie', age: 10},
+        {screen_name: 'John', bio: 'Hello world'},
+      )
+      .returning('*'),
   );
   expect([forbes2, martin, ellie2, john2]).toMatchInlineSnapshot(`
     [
@@ -88,12 +96,16 @@ test('create multiple users per statement using non-bulk API', async () => {
       undefined,
     ]
   `);
-  const [forbes3, martin2, ellie3, john3] = await users(db).insertOrUpdate(
-    ['screen_name'],
-    {screen_name: 'Forbes', age: 20},
-    {screen_name: 'Martin'},
-    {screen_name: 'Ellie', age: 5},
-    {screen_name: 'John', bio: 'Whatever world'},
+  const [forbes3, martin2, ellie3, john3] = await db.query(
+    users
+      .insertOrUpdate(
+        ['screen_name'],
+        {screen_name: 'Forbes', age: 20},
+        {screen_name: 'Martin'},
+        {screen_name: 'Ellie', age: 5},
+        {screen_name: 'John', bio: 'Whatever world'},
+      )
+      .returning('*'),
   );
   expect([forbes3, martin2, ellie3, john3]).toMatchInlineSnapshot(`
     [
@@ -138,18 +150,20 @@ test('create users in bulk', async () => {
   for (let i = 0; i < 50_000; i++) {
     names.push(`bulk_insert_name_${i}`);
   }
-  const inserted = await users(db).bulkInsert({
-    columnsToInsert: [`age`],
-    records: names.map((n) => ({screen_name: n, age: 42})),
-  });
+  const inserted = await db.query(
+    users
+      .bulkInsert({
+        columnsToInsert: [`age`],
+        records: names.map((n) => ({screen_name: n, age: 42})),
+      })
+      .returning('*'),
+  );
 
   expect(inserted.map((i) => i.screen_name)).toEqual(names);
   expect(inserted.map((i) => i.age)).toEqual(names.map(() => 42));
 
   const records = await db.query(
-    users(db)
-      .find({screen_name: anyOf(names)})
-      .orderByAsc(`screen_name`),
+    users.find({screen_name: anyOf(names)}).orderByAsc(`screen_name`),
   );
   expect(records.map((i) => i.screen_name)).toEqual(names.sort());
   expect(records.map((i) => i.age)).toEqual(names.map(() => 42));
@@ -158,7 +172,7 @@ test('create users in bulk', async () => {
 test('query users in bulk', async () => {
   expect(
     await db.query(
-      users(db)
+      users
         .bulkFind({
           whereColumnNames: [`screen_name`, `age`],
           whereConditions: [
@@ -177,7 +191,7 @@ test('query users in bulk', async () => {
 
   expect(
     await db.query(
-      users(db)
+      users
         .bulkFind({
           whereColumnNames: [`screen_name`, `age`],
           whereConditions: [
@@ -201,22 +215,56 @@ test('query users in bulk', async () => {
 });
 
 test('update users in bulk', async () => {
-  const updated = await users(db).bulkUpdate({
-    whereColumnNames: [`screen_name`, `age`],
-    setColumnNames: [`age`],
-    updates: [
-      {where: {screen_name: `bulk_insert_name_10`, age: 42}, set: {age: 1}},
-      {where: {screen_name: `bulk_insert_name_11`, age: 42}, set: {age: 2}},
-      {where: {screen_name: `bulk_insert_name_12`, age: 32}, set: {age: 3}},
-    ],
-  });
+  const updated = await db.query(
+    users
+      .bulkUpdate({
+        whereColumnNames: [`screen_name`, `age`],
+        setColumnNames: [`age`],
+        updates: [
+          {where: {screen_name: `bulk_insert_name_10`, age: 42}, set: {age: 1}},
+          {where: {screen_name: `bulk_insert_name_11`, age: 42}, set: {age: 2}},
+          {where: {screen_name: `bulk_insert_name_12`, age: 32}, set: {age: 3}},
+        ],
+      })
+      .returning('*'),
+  );
   expect(updated.map(({screen_name, age}) => ({screen_name, age}))).toEqual([
     {screen_name: `bulk_insert_name_10`, age: 1},
     {screen_name: `bulk_insert_name_11`, age: 2},
   ]);
+  // RETURNING * should only return the columns of the table being updated
+  expect(Object.keys(updated[0]).sort()).toEqual([
+    `age`,
+    `bio`,
+    `created_at`,
+    `id`,
+    `screen_name`,
+    `updated_at`,
+  ]);
+  // RETURNING specific columns must not be ambiguous with the bulk_query columns
   expect(
     await db.query(
-      users(db)
+      users
+        .bulkUpdate({
+          whereColumnNames: [`screen_name`],
+          setColumnNames: [`age`],
+          updates: [
+            {where: {screen_name: `bulk_insert_name_10`}, set: {age: 4}},
+          ],
+        })
+        .returning(`screen_name`, `age`),
+    ),
+  ).toEqual([{screen_name: `bulk_insert_name_10`, age: 4}]);
+  await db.query(
+    users.bulkUpdate({
+      whereColumnNames: [`screen_name`],
+      setColumnNames: [`age`],
+      updates: [{where: {screen_name: `bulk_insert_name_10`}, set: {age: 1}}],
+    }),
+  );
+  expect(
+    await db.query(
+      users
         .find({
           screen_name: anyOf([
             `bulk_insert_name_10`,
@@ -235,17 +283,19 @@ test('update users in bulk', async () => {
 });
 
 test('delete users in bulk', async () => {
-  await users(db).bulkDelete({
-    whereColumnNames: [`screen_name`, `age`],
-    whereConditions: [
-      {screen_name: `bulk_insert_name_15`, age: 42},
-      {screen_name: `bulk_insert_name_16`, age: 42},
-      {screen_name: `bulk_insert_name_17`, age: 32},
-    ],
-  });
+  await db.query(
+    users.bulkDelete({
+      whereColumnNames: [`screen_name`, `age`],
+      whereConditions: [
+        {screen_name: `bulk_insert_name_15`, age: 42},
+        {screen_name: `bulk_insert_name_16`, age: 42},
+        {screen_name: `bulk_insert_name_17`, age: 32},
+      ],
+    }),
+  );
   expect(
     await db.query(
-      users(db)
+      users
         .find({
           screen_name: anyOf([
             `bulk_insert_name_15`,
@@ -260,18 +310,20 @@ test('delete users in bulk', async () => {
 });
 
 test('insertOrIgnore users in bulk', async () => {
-  await users(db).bulkInsertOrIgnore({
-    columnsToInsert: [`age`],
-    records: [
-      {screen_name: `bulk_insert_name_18`, age: 56},
-      {screen_name: `bulk_insert_name_19`, age: 56},
-      {screen_name: `bulk_insert_name_20`, age: 56},
-      {screen_name: `bulk_insert_or_ignore_name_1`, age: 56},
-    ],
-  });
+  await db.query(
+    users.bulkInsertOrIgnore({
+      columnsToInsert: [`age`],
+      records: [
+        {screen_name: `bulk_insert_name_18`, age: 56},
+        {screen_name: `bulk_insert_name_19`, age: 56},
+        {screen_name: `bulk_insert_name_20`, age: 56},
+        {screen_name: `bulk_insert_or_ignore_name_1`, age: 56},
+      ],
+    }),
+  );
   expect(
     await db.query(
-      users(db)
+      users
         .find({
           screen_name: anyOf([
             `bulk_insert_name_18`,
@@ -292,24 +344,26 @@ test('insertOrIgnore users in bulk', async () => {
 });
 
 test('insertOrUpdate users in bulk', async () => {
-  await users(db).bulkInsertOrUpdate({
-    columnsToInsert: [`screen_name`, `age`, `bio`],
-    columnsThatConflict: [`screen_name`],
-    columnsToUpdate: [`bio`],
-    records: [
-      {screen_name: `bulk_insert_name_21`, age: 56, bio: `Updated in bulk`},
-      {screen_name: `bulk_insert_name_22`, age: 56, bio: `Updated in bulk`},
-      {screen_name: `bulk_insert_name_23`, age: 56, bio: `Updated in bulk`},
-      {
-        screen_name: `bulk_insert_or_update_name_1`,
-        age: 56,
-        bio: `Updated in bulk`,
-      },
-    ],
-  });
+  await db.query(
+    users.bulkInsertOrUpdate({
+      columnsToInsert: [`screen_name`, `age`, `bio`],
+      columnsThatConflict: [`screen_name`],
+      columnsToUpdate: [`bio`],
+      records: [
+        {screen_name: `bulk_insert_name_21`, age: 56, bio: `Updated in bulk`},
+        {screen_name: `bulk_insert_name_22`, age: 56, bio: `Updated in bulk`},
+        {screen_name: `bulk_insert_name_23`, age: 56, bio: `Updated in bulk`},
+        {
+          screen_name: `bulk_insert_or_update_name_1`,
+          age: 56,
+          bio: `Updated in bulk`,
+        },
+      ],
+    }),
+  );
   expect(
     await db.query(
-      users(db)
+      users
         .find({
           screen_name: anyOf([
             `bulk_insert_name_21`,
@@ -331,4 +385,36 @@ test('insertOrUpdate users in bulk', async () => {
       bio: `Updated in bulk`,
     },
   ]);
+});
+
+test('empty bulk operations do not run any query', () => {
+  const emptyQueries = [
+    users.bulkInsert({columnsToInsert: [`age`], records: []}),
+    users.bulkInsertOrIgnore({columnsToInsert: [`age`], records: []}),
+    users.bulkInsertOrUpdate({
+      columnsToInsert: [`screen_name`, `age`],
+      columnsThatConflict: [`screen_name`],
+      columnsToUpdate: [`age`],
+      records: [],
+    }),
+    users.bulkUpdate({
+      whereColumnNames: [`screen_name`],
+      setColumnNames: [`age`],
+      updates: [],
+    }),
+    users.bulkDelete({whereColumnNames: [`screen_name`], whereConditions: []}),
+    users.bulkFind({whereColumnNames: [`screen_name`], whereConditions: []}),
+  ];
+  for (const query of emptyQueries) {
+    expect(query.isEmpty).toBe(true);
+  }
+  expect(
+    users
+      .bulkUpdate({
+        whereColumnNames: [`screen_name`],
+        setColumnNames: [`age`],
+        updates: [],
+      })
+      .returning('*').isEmpty,
+  ).toBe(true);
 });

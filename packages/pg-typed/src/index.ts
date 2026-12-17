@@ -15,7 +15,7 @@ import {
   UnorderedSelectQueryMethods,
 } from './SelectQuery';
 import {DatabaseSchemaColumn, DatabaseSchemaTable} from './DatabaseSchema';
-import {Table} from './Table';
+import {getBulkOperationOptionsBase, Table} from './Table';
 
 export type {
   DatabaseSchemaColumn,
@@ -55,28 +55,26 @@ function getTable<TRecord, TInsertParameters>(
   tableName: string,
   schemaName: string | undefined,
   serializeValue: (columnName: string, value: unknown) => unknown,
-  _tableSchema?: DatabaseSchemaTable,
+  tableSchema?: DatabaseSchemaTable,
 ): Table<TRecord, TInsertParameters> {
   const tableId = schemaName
     ? sql.ident(schemaName, tableName)
     : sql.ident(tableName);
-  // const bulkOperationsBase = tableSchema
-  //   ? getBulkOperationOptionsBase<
-  //       keyof TRecord | keyof TInsertParameters,
-  //       keyof TInsertParameters
-  //     >(tableSchema, {
-  //       schemaName,
-  //       serializeValue,
-  //     })
-  //   : undefined;
+  const bulkOperationsBase = tableSchema
+    ? getBulkOperationOptionsBase<
+        keyof TRecord | keyof TInsertParameters,
+        keyof TInsertParameters
+      >(tableSchema, {
+        schemaName,
+        serializeValue,
+      })
+    : undefined;
 
   const fresh = new Table<TRecord, TInsertParameters>(
     tableId,
     tableName,
     serializeValue,
-    // bulkOperationsBase
-    //   ? {...bulkOperationsBase, database: queryable}
-    //   : undefined,
+    bulkOperationsBase,
   );
 
   return fresh;
@@ -90,9 +88,10 @@ type TableHelperFunction<
   : (connectionOrTransaction?: Queryable) => TResult;
 
 // type AssertKeyOfTable<TKey extends keyof Table<any, any>> = TKey;
-// type PropertiesThatRequireDbSchema = AssertKeyOfTable<
-//   'bulkDelete' | 'bulkFind' | 'bulkInsert' | 'bulkUpdate'
-// >;
+type AssertKeyOfTable<TKey> = TKey;
+type PropertiesThatRequireDbSchema = AssertKeyOfTable<
+  'bulkDelete' | 'bulkFind' | 'bulkInsert' | 'bulkUpdate'
+>;
 export type TableHelper<
   TRecord,
   TInsertParameters,
@@ -135,6 +134,25 @@ export interface PgTypedOptions {
 //     PropertyOf<TTables[TTableName], 'insert'>
 //   >;
 // };
+export default function defineTables<TTables>(
+  options: Partial<PgTypedOptions> & Pick<PgTypedOptions, 'databaseSchema'>,
+): {
+  [TTableName in keyof TTables]: Table<
+    PropertyOf<TTables[TTableName], 'record'>,
+    PropertyOf<TTables[TTableName], 'insert'>
+  >;
+};
+export default function defineTables<TTables>(
+  options?: Partial<PgTypedOptions>,
+): {
+  [TTableName in keyof TTables]: Omit<
+    Table<
+      PropertyOf<TTables[TTableName], 'record'>,
+      PropertyOf<TTables[TTableName], 'insert'>
+    >,
+    PropertiesThatRequireDbSchema
+  >;
+};
 export default function defineTables<TTables>(
   options: Partial<PgTypedOptions> = {},
 ): {
