@@ -160,7 +160,7 @@ export async function deleteUsers(emails: string[]) {
 
 ### tableId
 
-Returns the table name of the table, including the schema if provided, as a `SQLQuery`.
+Returns the table name of the table, including the schema if provided, as a `SqlQuery`.
 
 Useful to build complex SQL queries using JOINs, which currently can't be expressed using the `Table` methods.
 

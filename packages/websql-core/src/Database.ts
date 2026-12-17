@@ -4,7 +4,7 @@ import sql, {
   assertSqlQuery,
   FormatConfig,
   isSqlQuery,
-  SQLQuery,
+  SqlQuery,
 } from '@databases/sql/web';
 import * as ws from './websql-types';
 
@@ -14,17 +14,17 @@ const sqliteFormat: FormatConfig = {
 };
 
 const DEFAULT_OPTIONS = {readOnly: false};
-export type {SQLQuery};
+export type {SqlQuery};
 export {sql, isSqlQuery};
 export class QueryTask {
   protected readonly _isQueryTask = true;
 }
 export class Transaction {
-  private readonly _handler: (task: QueryTask, query: SQLQuery) => void;
-  constructor(handler: (task: QueryTask, query: SQLQuery) => void) {
+  private readonly _handler: (task: QueryTask, query: SqlQuery) => void;
+  constructor(handler: (task: QueryTask, query: SqlQuery) => void) {
     this._handler = handler;
   }
-  query(query: SQLQuery): QueryTask {
+  query(query: SqlQuery): QueryTask {
     assertSqlQuery(query);
     const task = new QueryTask();
     this._handler(task, query);
@@ -73,7 +73,7 @@ export default class Database {
         (transaction) => {
           let ended = false;
           let task: QueryTask | undefined;
-          let query: SQLQuery | undefined;
+          let query: SqlQuery | undefined;
           const tx = fn(
             new Transaction((t, q) => {
               if (ended) {
@@ -165,7 +165,7 @@ export default class Database {
     });
   }
   async query(
-    query: SQLQuery,
+    query: SqlQuery,
     options: {readOnly: boolean} = DEFAULT_OPTIONS,
   ): Promise<any[]> {
     const db = await this._db;

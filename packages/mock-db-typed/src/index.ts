@@ -1,4 +1,4 @@
-import type {Queryable, SQL, SQLQuery} from '@databases/mock-db';
+import type {Queryable, SqlApi, SqlQuery} from '@databases/mock-db';
 
 export interface SelectQuery<TRecord> {
   all(): Promise<TRecord[]>;
@@ -21,13 +21,13 @@ class FieldQuery<T> {
     columnName: string,
     sql: Queryable['sql'],
     toValue: (columnName: string, value: unknown) => unknown,
-  ) => SQLQuery;
+  ) => SqlQuery;
   constructor(
     query: (
       columnName: string,
       sql: Queryable['sql'],
       toValue: (columnName: string, value: unknown) => unknown,
-    ) => SQLQuery,
+    ) => SqlQuery,
   ) {
     this.__query = query;
   }
@@ -42,7 +42,7 @@ class FieldQuery<T> {
     q: FieldQuery<T> | unknown,
     sql: Queryable['sql'],
     toValue: (columnName: string, value: unknown) => unknown,
-  ): SQLQuery {
+  ): SqlQuery {
     if (q === null) {
       return sql`${sql.ident(columnName)} IS NULL`;
     }
@@ -110,7 +110,7 @@ export function not<T>(value: T | FieldQuery<T>): FieldQuery<T> {
   );
 }
 
-export function inQueryResults(query: SQLQuery): FieldQuery<any> {
+export function inQueryResults(query: SqlQuery): FieldQuery<any> {
   return new FieldQuery<any>(
     (columnName, sql) => sql`${sql.ident(columnName)} IN (${query})`,
   );
@@ -133,19 +133,19 @@ export function greaterThan<T>(value: T): FieldQuery<T> {
 class SelectQueryImplementation<
   TRecord,
 > implements OrderedSelectQuery<TRecord> {
-  public readonly orderByQueries: SQLQuery[] = [];
+  public readonly orderByQueries: SqlQuery[] = [];
   public limitCount: number | undefined;
-  private _selectFields: SQLQuery | undefined;
+  private _selectFields: SqlQuery | undefined;
 
-  private readonly _sql: SQL;
-  private readonly _tableID: SQLQuery;
-  private readonly _where: SQLQuery;
-  public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>;
+  private readonly _sql: SqlApi;
+  private readonly _tableID: SqlQuery;
+  private readonly _where: SqlQuery;
+  public readonly _executeQuery: (query: SqlQuery) => Promise<TRecord[]>;
   constructor(
-    sql: SQL,
-    tableID: SQLQuery,
-    where: SQLQuery,
-    executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
+    sql: SqlApi,
+    tableID: SqlQuery,
+    where: SqlQuery,
+    executeQuery: (query: SqlQuery) => Promise<TRecord[]>,
   ) {
     this._sql = sql;
     this._tableID = tableID;
@@ -229,11 +229,11 @@ class SelectQueryImplementation<
 
 class Table<TRecord, TInsertParameters> {
   private readonly _underlyingDb: Queryable;
-  private readonly _tableID: SQLQuery;
+  private readonly _tableID: SqlQuery;
   private readonly _value: (columnName: string, value: any) => unknown;
   constructor(
     underlyingDb: Queryable,
-    tableName: SQLQuery,
+    tableName: SqlQuery,
     serializeValue: (columnName: string, value: unknown) => unknown,
   ) {
     this._underlyingDb = underlyingDb;
@@ -256,7 +256,7 @@ class Table<TRecord, TInsertParameters> {
   }
 
   private async _insert(
-    onConflict: null | ((columnNames: (keyof TInsertParameters)[]) => SQLQuery),
+    onConflict: null | ((columnNames: (keyof TInsertParameters)[]) => SqlQuery),
     ...rows: readonly TInsertParameters[]
   ): Promise<void> {
     if (rows.length === 0) return;
@@ -388,7 +388,7 @@ class Table<TRecord, TInsertParameters> {
     return parseInt(result.count, 10);
   }
 
-  async untypedQuery(query: SQLQuery): Promise<TRecord[]> {
+  async untypedQuery(query: SqlQuery): Promise<TRecord[]> {
     return await this._underlyingDb.query(query);
   }
 }

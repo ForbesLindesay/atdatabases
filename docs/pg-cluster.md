@@ -6,7 +6,7 @@ sidebar_label: Cluster
 
 The `Cluster` object represents group of physical connections or connection pools to the underlying database in a primary & replicas setup.
 
-### `Cluster.query(SQLQuery): Promise<any[]>`
+### `Cluster.query<T>(SqlQuery<T>): Promise<T[]>`
 
 Run an SQL Query and get a promise for an array of results. If your query contains multiple statements, only the results of the final statement are returned.
 
@@ -22,23 +22,7 @@ result[0].a;
 await cluster.query(sql`UPDATE users SET active = true`);
 ```
 
-### `Cluster.query(SQLQuery[]): Promise<any[]>`
-
-If you pass an array of SQLQueries, you will get an array in response where each element of the array is the results of one of the queries.
-
-If there is at least one write query in the argument list, then the queries are executed in the primary connection, otherwise in the replica connections.
-
-```ts
-// query executed on a secondary connection
-const [resultA, resultB] = await cluster.query([
-  sql`SELECT 1 + 1 AS a`,
-  sql`SELECT 1 + 1 AS b`,
-]);
-resultA[0].a + resultB[0].b;
-// => 4
-```
-
-### `Cluster.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `Cluster.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 

@@ -1,5 +1,5 @@
 import * as t from 'funtypes';
-import {Queryable, sql, SQLQuery} from '@databases/mysql';
+import {Queryable, sql, SqlQuery} from '@databases/mysql';
 import TableType from './enums/TableType';
 
 export interface TableQuery {
@@ -59,8 +59,8 @@ export default async function getTables(
     .map((t) => TableSchema.parse(t));
 }
 
-export function tableQuery(query: TableQuery): SQLQuery[] {
-  const conditions: SQLQuery[] = [];
+export function tableQuery(query: TableQuery): SqlQuery[] {
+  const conditions: SqlQuery[] = [];
   if (query.type) {
     if (Array.isArray(query.type)) {
       conditions.push(

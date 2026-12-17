@@ -6,7 +6,7 @@ sidebar_label: Transaction
 
 The `Transaction` object represents a transaction happening on a single physical connection to the underlying database. You can use it to execute queries, or start "nested transactions". If you throw an error within a transaction, it will be automatically aborted and rolled back, otherwise it will be committed when the transaction ends.
 
-### `Transaction.query(SQLQuery): Promise<any[]>`
+### `Transaction.query<T>(SqlQuery<T>): Promise<T[]>`
 
 Run an SQL Query and get a promise for an array of results. If your query contains multiple statements, only the results of the final statement are returned.
 
@@ -18,20 +18,7 @@ result[0].a;
 
 > N.B. if a query throws an error, that transaction will become unusable. If you need to run a query that might error (e.g. selecting from a table that may or may not exist), you can wrap the query in a nested transaction to keep the error localised.
 
-### `Transaction.query(SQLQuery[]): Promise<any[]>`
-
-If you pass an array of SQLQueries, you will get an array in response where each element of the array is the results of one of the queries.
-
-```ts
-const [resultA, resultB] = await task.query([
-  sql`SELECT 1 + 1 AS a`,
-  sql`SELECT 1 + 1 AS b`,
-]);
-resultA[0].a + resultB[0].b;
-// => 4
-```
-
-### `Transaction.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `Transaction.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 

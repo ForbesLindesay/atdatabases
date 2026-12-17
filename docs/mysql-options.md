@@ -16,10 +16,10 @@ sidebar_label: Connection Options
 
 For more detail on how to use event handlers, see [Logging & Debugging](mysql-guide-logging.md) - install `@databases/mysql` and run your first query
 
-- `prepareQuery(query: SQLQuery): SQLQuery` - called immediately before a query is formatted & sent to MySQL
+- `prepareQuery(query: SqlQuery): SqlQuery` - called immediately before a query is formatted & sent to MySQL
 - `onError(err: Error)` - called for global connection errors. e.g. when MySQL terminates a connection that is not currently in use
-- `onQueryStart(query: SQLQuery, formatted: {text: string, values: unknown[]})` - called before executing a query
-- `onQueryResults(query: SQLQuery, formatted: {text: string, values: unknown[]}, results: unknown[])` - called after a query succeeds
-- `onQueryError(query: SQLQuery, formatted: {text: string, values: unknown[]}, err: Error)` - called when a query results in an Error
+- `onQueryStart(query: SqlQuery, formatted: {text: string, values: unknown[]})` - called before executing a query
+- `onQueryResults(query: SqlQuery, formatted: {text: string, values: unknown[]}, results: unknown[])` - called after a query succeeds
+- `onQueryError(query: SqlQuery, formatted: {text: string, values: unknown[]}, err: Error)` - called when a query results in an Error
 - `onConnectionOpened()` - called after a new connection is openned in the pool
 - `onConnectionClosed()` - called after a connection is closed in the pool

@@ -27,7 +27,7 @@ connectionPool.tx(async (transaction) => {
 });
 ```
 
-### `Queryable.query(SQLQuery): Promise<any[]>`
+### `Queryable.query<T>(SqlQuery<T>): Promise<T[]>`
 
 Run an SQL Query and get a promise for an array of results. If your query contains multiple statements, only the results of the final statement are returned.
 
@@ -37,20 +37,7 @@ result[0].a;
 // => 2
 ```
 
-### `Queryable.query(SQLQuery[]): Promise<any[]>`
-
-If you pass an array of SQLQueries, they will be run as a single transaction and you will get an array in response where each element of the array is the results of one of the queries.
-
-```ts
-const [resultA, resultB] = await db.query([
-  sql`SELECT 1 + 1 AS a`,
-  sql`SELECT 1 + 1 AS b`,
-]);
-resultA[0].a + resultB[0].b;
-// => 4
-```
-
-### `Queryable.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `Queryable.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 

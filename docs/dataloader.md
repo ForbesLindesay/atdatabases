@@ -266,13 +266,13 @@ SELECT * FROM blog_posts WHERE id_published=FALSE AND author_id=4;
 Because `batch` does not make any attempt to deduplicate, you can use it to batch calls that do not take any parameters by simply using `undefined` as the request type.
 
 ```typescript
-import {SQLQuery} from '@database/sql';
+import {SqlQuery} from '@database/sql';
 import {batch} from '@databases/dataloader';
 import database from './database';
 
 // Assumes columnName is an INT column in tableName.
 // Does not detect conflicts if two Ids are generated at the same time by separate processes
-function getIdGenerator(tableName: SQLQuery, columnName: SQLQuery) {
+function getIdGenerator(tableName: SqlQuery, columnName: SqlQuery) {
   // For a proposed set of IDs, get a set of the IDs that are already in use
   const getConflictingIds = async (ids: number[]): Promise<Set<number>> => {
     return new Set<number>(

@@ -1,42 +1,35 @@
-import sql, {SQLItem, SQLItemType, SQLQuery} from '@databases/sql/web';
-
-function hasValuesFormatter(query: readonly SQLItem[]): boolean {
-  return query.some((q) => q.type === SQLItemType.VALUE);
-}
+import sql, {SqlPart, SqlPartType, SqlQuery} from '@databases/sql/web';
 
 /**
  * Test whether the query has any parameters, or whether it is just a static
  * string. Returns `true` if there are parameters.
  */
-export function hasValues(query: SQLQuery): boolean {
-  return query.format(hasValuesFormatter);
+export function hasValues(query: SqlQuery): boolean {
+  return query.parts.some((q) => q.type === SqlPartType.VALUE);
 }
 
-function hasSemicolonBeforeEndFormatter(query: readonly SQLItem[]): boolean {
-  return query.some((q, i) => {
-    if (q.type !== SQLItemType.RAW) return false;
-    if (i === query.length - 1) {
-      const text = q.text.trim();
-      const index = text.indexOf(';');
-      return index !== -1 && index < text.length - 1;
-    }
-    return q.text.includes(';');
-  });
-}
 /**
- * A faster test for whether an SQLQuery is likely to contain multiple statements
+ * A faster test for whether an SqlQuery is likely to contain multiple statements
  *
  * It is possible for a single query to return `true` if it has a `;` in a comment
  * or in a string literal/identifier name. If `hasSemicolonBeforeEnd` returns `false`
  * you can trust that the query is a single statement.
  */
-export function hasSemicolonBeforeEnd(query: SQLQuery): boolean {
-  return query.format(hasSemicolonBeforeEndFormatter);
+export function hasSemicolonBeforeEnd(query: SqlQuery): boolean {
+  return query.parts.some((q, i, parts) => {
+    if (q.type !== SqlPartType.RAW) return false;
+    if (i === parts.length - 1) {
+      const text = q.value.trim();
+      const index = text.indexOf(';');
+      return index !== -1 && index < text.length - 1;
+    }
+    return q.value.includes(';');
+  });
 }
 
-function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
-  let parts: SQLItem[] = [];
-  const queries: SQLItem[][] = [parts];
+function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
+  let parts: SqlPart[] = [];
+  const queries: SqlPart[][] = [parts];
   let quoteChar: undefined | string;
   let lineCommentStart = false;
   let isLineComment = false;
@@ -52,9 +45,9 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
   let dollarQuoteStart = ``;
   let dollarQuote = ``;
   for (const part of query) {
-    if (part.type === SQLItemType.RAW) {
+    if (part.type === SqlPartType.RAW) {
       let str = '';
-      for (const char of part.text) {
+      for (const char of part.value) {
         if (lineCommentStart) {
           lineCommentStart = false;
           if (char === '-') {
@@ -154,7 +147,7 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
               break;
             case `;`:
               if (str.trim()) {
-                parts.push({type: SQLItemType.RAW, text: str});
+                parts.push(sql.parts.__dangerous__raw(str));
                 str = '';
               }
               if (parts.length) {
@@ -175,26 +168,24 @@ function splitSqlQueryParts(query: readonly SQLItem[]): SQLQuery[] {
         str += '/';
       }
       if (parts.length || str.trim()) {
-        parts.push({type: SQLItemType.RAW, text: str});
+        parts.push(sql.parts.__dangerous__raw(str));
       }
     } else {
       parts.push(part);
     }
   }
-  return queries
-    .filter((parts) => parts.length)
-    .map((parts) => sql.__dangerous__constructFromParts(parts));
+  return queries.filter((parts) => parts.length);
 }
 
 /**
- * Split an SQLQuery into an array of statements
+ * Split an SqlQuery into an array of statements
  */
-export default function splitSqlQuery(query: SQLQuery): SQLQuery[] {
+export default function splitSqlQuery(query: SqlQuery): SqlQuery[] {
   if (!hasSemicolonBeforeEnd(query)) return [query];
-  const split = query.format(splitSqlQueryParts);
+  const split = splitSqlQueryParts(query.parts);
   if (split.length <= 1) {
     return [query];
   } else {
-    return split;
+    return split.map((parts) => sql.__dangerous__constructFromParts(parts));
   }
 }

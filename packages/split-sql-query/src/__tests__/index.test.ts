@@ -1,4 +1,4 @@
-import sql, {FormatConfig, SQLQuery} from '@databases/sql';
+import sql, {FormatConfig, SqlQuery} from '@databases/sql';
 import splitSqlQuery, {hasSemicolonBeforeEnd, hasValues} from '..';
 
 test('hasValues', () => {
@@ -41,7 +41,7 @@ const testFormatter: FormatConfig = {
   escapeIdentifier: (id) => JSON.stringify(id),
   formatValue: (v) => ({placeholder: JSON.stringify(v), value: null}),
 };
-function doesNotSplit(query: SQLQuery) {
+function doesNotSplit(query: SqlQuery) {
   const split = splitSqlQuery(query);
   expect(split.map((q) => q.format(testFormatter).text)).toEqual([
     query.format(testFormatter).text,

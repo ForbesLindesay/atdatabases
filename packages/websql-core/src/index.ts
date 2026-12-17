@@ -1,5 +1,5 @@
-import Database, {isSqlQuery, sql, SQLQuery, Transaction} from './Database';
+import Database, {isSqlQuery, sql, SqlQuery, Transaction} from './Database';
 import * as websql from './websql-types';
 
-export type {SQLQuery};
+export type {SqlQuery};
 export {Database, websql, sql, isSqlQuery, Transaction};

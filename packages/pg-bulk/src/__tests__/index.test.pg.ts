@@ -1,4 +1,4 @@
-import connect, {sql} from '@databases/pg';
+import connect, {FormattedQuery, sql} from '@databases/pg';
 import {
   bulkDelete,
   bulkInsert,
@@ -11,7 +11,7 @@ const SCHEMA_NAME = `bulk_utils_test`;
 const TABLE_NAME = `users`;
 const table = sql.ident(SCHEMA_NAME, TABLE_NAME);
 
-let queries: {readonly text: string; readonly values: readonly any[]}[] = [];
+let queries: FormattedQuery[] = [];
 const db = connect({
   bigIntMode: 'number',
   onQueryStart(_q, q) {

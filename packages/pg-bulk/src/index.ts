@@ -1,10 +1,10 @@
-import {Queryable, SQLQuery} from '@databases/pg';
+import {Queryable, SqlQuery} from '@databases/pg';
 
 type ColumnName = string | number | symbol;
 export interface BulkOperationOptions<TColumnName extends ColumnName> {
   readonly database: Queryable;
   readonly tableName: string;
-  readonly columnTypes: {readonly [K in TColumnName]: SQLQuery};
+  readonly columnTypes: {readonly [K in TColumnName]: SqlQuery};
   readonly schemaName?: string;
   readonly serializeValue?: (columnName: string, value: unknown) => unknown;
 }
@@ -83,7 +83,7 @@ function select<TColumnName extends ColumnName>(
 
 export function bulkInsertStatement<TColumnToInsert extends ColumnName>(
   options: BulkInsertOptions<TColumnToInsert>,
-): SQLQuery {
+): SqlQuery {
   const {database, columnsToInsert, records} = options;
   const {sql} = database;
   return sql`INSERT INTO ${tableId(options)} (${sql.join(
@@ -97,13 +97,13 @@ export function bulkInsertStatement<TColumnToInsert extends ColumnName>(
 }
 
 export async function bulkInsert<TColumnToInsert extends ColumnName>(
-  options: BulkInsertOptions<TColumnToInsert> & {returning: SQLQuery},
+  options: BulkInsertOptions<TColumnToInsert> & {returning: SqlQuery},
 ): Promise<any[]>;
 export async function bulkInsert<TColumnToInsert extends ColumnName>(
   options: BulkInsertOptions<TColumnToInsert>,
 ): Promise<void>;
 export async function bulkInsert<TColumnToInsert extends ColumnName>(
-  options: BulkInsertOptions<TColumnToInsert> & {returning?: SQLQuery},
+  options: BulkInsertOptions<TColumnToInsert> & {returning?: SqlQuery},
 ): Promise<any[] | void> {
   const {database, returning} = options;
   const {sql} = database;
@@ -116,7 +116,7 @@ export async function bulkInsert<TColumnToInsert extends ColumnName>(
 
 export function bulkCondition<TWhereColumn extends ColumnName>(
   options: BulkConditionOptions<TWhereColumn>,
-): SQLQuery {
+): SqlQuery {
   const {database, whereColumnNames, whereConditions} = options;
   const {sql} = database;
   return sql`(${sql.join(
@@ -174,7 +174,7 @@ export async function bulkUpdate<
   TWhereColumn extends ColumnName,
   TSetColumn extends ColumnName,
 >(
-  options: BulkUpdateOptions<TWhereColumn, TSetColumn> & {returning: SQLQuery},
+  options: BulkUpdateOptions<TWhereColumn, TSetColumn> & {returning: SqlQuery},
 ): Promise<any[]>;
 export async function bulkUpdate<
   TWhereColumn extends ColumnName,
@@ -184,7 +184,7 @@ export async function bulkUpdate<
   TWhereColumn extends ColumnName,
   TSetColumn extends ColumnName,
 >(
-  options: BulkUpdateOptions<TWhereColumn, TSetColumn> & {returning?: SQLQuery},
+  options: BulkUpdateOptions<TWhereColumn, TSetColumn> & {returning?: SqlQuery},
 ): Promise<any[] | void> {
   const {
     database,

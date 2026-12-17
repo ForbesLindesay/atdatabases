@@ -2,7 +2,7 @@
 
 import {codeFrameColumns} from '@babel/code-frame';
 import {isSQLError, SQLErrorCode} from '@databases/pg-errors';
-import {SQLQuery} from '@databases/sql';
+import {FormattedQuery, SqlQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
 // @ts-expect-error
 import Cursor from 'pg-cursor';
@@ -250,7 +250,7 @@ export default class PgDriver implements Driver<
     }
   }
 
-  private async _executeQuery(rawQuery: SQLQuery): Promise<any[]> {
+  async query(rawQuery: SqlQuery): Promise<any[]> {
     try {
       this._throwPendingIdleError();
       const query = this._handlers.prepareQuery
@@ -279,25 +279,9 @@ export default class PgDriver implements Driver<
       throw ex;
     }
   }
-  async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results: any[][] = [];
-    for (const query of queries) {
-      results.push(await this._executeQuery(query));
-    }
-    return results;
-  }
-  async executeAndReturnLast(queries: SQLQuery[]): Promise<any[]> {
-    if (queries.length === 0) {
-      return [];
-    }
-    for (let i = 0; i < queries.length - 1; i++) {
-      await this._executeQuery(queries[i]);
-    }
-    return await this._executeQuery(queries[queries.length - 1]);
-  }
 
   queryStream(
-    query: SQLQuery,
+    query: SqlQuery,
     onClose: (canReuse: boolean) => void,
     {
       batchSize = DEFAULT_BATCH_SIZE,
@@ -382,8 +366,8 @@ async function execute(client: PgClient, query: unknown): Promise<void> {
 }
 async function executeQueryInternal(
   client: PgClient,
-  query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  query: SqlQuery,
+  q: FormattedQuery,
   handlers: EventHandlers,
 ): Promise<QueryResult> {
   try {
@@ -400,8 +384,8 @@ async function executeQueryInternal(
 
 function handleError(
   ex: unknown,
-  query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  query: SqlQuery,
+  q: FormattedQuery,
   handlers: EventHandlers,
 ): never {
   let err;

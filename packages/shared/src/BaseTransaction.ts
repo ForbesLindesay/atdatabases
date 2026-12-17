@@ -1,5 +1,5 @@
 import splitSqlQuery from '@databases/split-sql-query';
-import {assertSqlQuery, type SQLQuery} from '@databases/sql';
+import {assertSqlQuery, type SqlQuery} from '@databases/sql';
 import {randomUUID} from 'crypto';
 import {
   Disposable,
@@ -8,7 +8,7 @@ import {
 } from './Factory';
 import Driver from './Driver';
 import {createLock, Lock} from '@databases/lock';
-import {queryStreamInternal} from './utils';
+import {executeAndReturnLast, queryStreamInternal} from './utils';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
 export default class BaseTransaction<
@@ -71,20 +71,12 @@ export default class BaseTransaction<
     }
   }
 
-  async query(query: SQLQuery): Promise<any[]>;
-  async query(query: SQLQuery[]): Promise<any[][]>;
-  async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
+  async query<T>(query: SqlQuery<T>): Promise<T[]> {
+    assertSqlQuery(query);
     this._throwIfDisposed();
     await this._lock.acquireLock();
     try {
-      if (Array.isArray(query)) {
-        query.forEach(assertSqlQuery);
-        if (query.length === 0) return [];
-        return await this._driver.executeAndReturnAll(query);
-      } else {
-        assertSqlQuery(query);
-        return await this._driver.executeAndReturnLast(splitSqlQuery(query));
-      }
+      return await executeAndReturnLast(this._driver, splitSqlQuery(query));
     } finally {
       this._lock.releaseLock();
     }
@@ -94,10 +86,10 @@ export default class BaseTransaction<
     this._parentContext.addPostCommitStep(fn);
   }
 
-  queryStream(
-    query: SQLQuery,
+  queryStream<T>(
+    query: SqlQuery<T>,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream {
+  ): ReadableStream<T> {
     assertSqlQuery(query);
     this._throwIfDisposed();
     return queryStreamInternal(

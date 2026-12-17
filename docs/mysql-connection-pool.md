@@ -55,10 +55,10 @@ Options:
 
 Dispose the connection pool. Once this is called, any subsequent queries will fail.
 
-### `ConnectionPool.query(SQLQuery | SQLQuery[]): Promise<any[]>`
+### `ConnectionPool.query<T>(SqlQuery<T>): Promise<T[]>`
 
 This is a shorthand for getting a connection, and then calling `.query` on the connection. See [`Connection.query`](mysql-connection.md) for details.
 
-### `ConnectionPool.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `ConnectionPool.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 This is a shorthand for getting a connection, and then calling `.queryStream` on the connection. See [`Connection.queryStream`](mysql-connection.md) for details.

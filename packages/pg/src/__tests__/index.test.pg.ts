@@ -104,16 +104,6 @@ test('query', async () => {
   expect(foo).toBe(2);
 });
 
-test('query - multiple queries', async () => {
-  const resultA = await db.query([sql`SELECT 1 + 1 as foo`]);
-  expect(resultA).toEqual([[{foo: 2}]]);
-  const resultB = await db.query([
-    sql`SELECT ${1} + 1 as foo;`,
-    sql`SELECT 1 + ${2} as bar;`,
-  ]);
-  expect(resultB).toEqual([[{foo: 2}], [{bar: 3}]]);
-});
-
 test('query with params', async () => {
   const [{foo}] = await db.query(sql`SELECT 1 + ${41} as ${sql.ident('foo')}`);
   expect(foo).toBe(42);
@@ -154,14 +144,16 @@ test('json', async () => {
       readonly val: unknown;
     }[]
   ): Promise<{id: string; val: unknown}[]> {
-    const results = await db.query(
-      values.map(
-        ({id, val}) => sql`
+    const results = await db.task((db) =>
+      Promise.all(
+        values.map(({id, val}) =>
+          db.query(sql`
           INSERT INTO json_test.json (id, val)
           VALUES (${id}, ${JSON.stringify(val)})
           ON CONFLICT (id) DO UPDATE SET val=EXCLUDED.val
           RETURNING *;
-        `,
+        `),
+        ),
       ),
     );
     return results.map(([{id, val}]) => ({id, val}));

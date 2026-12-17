@@ -81,7 +81,7 @@ import createConnectionPool, {sql} from '@databases/pg';
 
 export {sql};
 
-const startTimes = new Map<SQLQuery, number>();
+const startTimes = new Map<SqlQuery, number>();
 const db = createConnectionPool({
   onQueryStart: (query) => {
     startTimes.set(query, Date.now());

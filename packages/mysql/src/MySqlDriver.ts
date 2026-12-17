@@ -2,7 +2,7 @@
 
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
-import {FormatConfig, SQLQuery} from '@databases/sql';
+import {FormatConfig, FormattedQuery, SqlQuery} from '@databases/sql';
 import {Driver, StreamSource} from '@databases/shared';
 import {Connection as MySqlClient} from 'mysql2/promise';
 import TransactionOptions from './types/TransactionOptions';
@@ -138,7 +138,7 @@ export default class MySqlDriver implements Driver<
     await execute(this.client, `ROLLBACK TO SAVEPOINT ${savepointName}`);
   }
 
-  private async _executeQuery(rawQuery: SQLQuery): Promise<any[]> {
+  async query(rawQuery: SqlQuery): Promise<any[]> {
     const query = this._handlers.prepareQuery
       ? this._handlers.prepareQuery(rawQuery)
       : rawQuery;
@@ -159,25 +159,8 @@ export default class MySqlDriver implements Driver<
     }
     return results;
   }
-  async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results: any[][] = [];
-    for (const query of queries) {
-      results.push(await this._executeQuery(query));
-    }
-    return results;
-  }
-  async executeAndReturnLast(queries: SQLQuery[]): Promise<any[]> {
-    if (queries.length === 0) {
-      return [];
-    }
-    for (let i = 0; i < queries.length - 1; i++) {
-      await this._executeQuery(queries[i]);
-    }
-    return await this._executeQuery(queries[queries.length - 1]);
-  }
-
   queryStream(
-    query: SQLQuery,
+    query: SqlQuery,
     onClose: (canReuse: boolean) => void,
     _options: QueryStreamOptions,
   ): StreamSource {
@@ -233,8 +216,8 @@ async function execute(client: MySqlClient, query: string): Promise<void> {
 }
 async function executeQueryInternal(
   client: MySqlClient,
-  query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  query: SqlQuery,
+  q: FormattedQuery,
   handlers: EventHandlers,
 ): Promise<any[]> {
   try {
@@ -248,8 +231,8 @@ async function executeQueryInternal(
 
 function handleError(
   ex: unknown,
-  query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  query: SqlQuery,
+  q: FormattedQuery,
   handlers: EventHandlers,
 ): never {
   let err;

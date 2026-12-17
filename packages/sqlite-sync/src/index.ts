@@ -3,7 +3,7 @@ import sql, {
   assertSqlQuery,
   FormatConfig,
   isSqlQuery,
-  SQLQuery,
+  SqlQuery,
 } from '@databases/sql';
 import splitSqlQuery from '@databases/split-sql-query';
 import DatabaseConstructor, {
@@ -12,7 +12,7 @@ import DatabaseConstructor, {
   Statement,
 } from 'better-sqlite3';
 
-export type {SQLQuery};
+export type {SqlQuery};
 export {sql, isSqlQuery};
 
 const sqliteFormat: FormatConfig = {
@@ -21,8 +21,8 @@ const sqliteFormat: FormatConfig = {
 };
 
 export interface DatabaseTransaction {
-  query(query: SQLQuery | SQLQuery[]): any[];
-  queryStream(query: SQLQuery): IterableIterator<any>;
+  query<T>(query: SqlQuery<T>): T[];
+  queryStream<T>(query: SqlQuery<T>): IterableIterator<T>;
 }
 export interface DatabaseConnection extends DatabaseTransaction {
   tx<T>(fn: (db: DatabaseTransaction) => T): T;
@@ -35,11 +35,11 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
     this._database = database;
   }
 
-  query(query: SQLQuery | SQLQuery[]) {
+  query(query: SqlQuery) {
     return runQuery(query, this._database);
   }
 
-  queryStream(query: SQLQuery): IterableIterator<any> {
+  queryStream(query: SqlQuery) {
     return runQueryStream(query, this._database);
   }
 }
@@ -56,11 +56,11 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
     this._commit = this._database.prepare('COMMIT');
     this._rollback = this._database.prepare('ROLLBACK');
   }
-  query(query: SQLQuery | SQLQuery[]) {
+  query(query: SqlQuery) {
     return runQuery(query, this._database);
   }
 
-  queryStream(query: SQLQuery): IterableIterator<any> {
+  queryStream(query: SqlQuery) {
     return runQueryStream(query, this._database);
   }
 
@@ -88,12 +88,7 @@ export default function connect(
   return new DatabaseConnectionImplementation(filename, options);
 }
 
-function runQuery(query: SQLQuery | SQLQuery[], database: Database) {
-  if (Array.isArray(query)) {
-    query.forEach(assertSqlQuery);
-    return query.map((q) => runOneQuery(q, database));
-  }
-
+function runQuery(query: SqlQuery, database: Database) {
   assertSqlQuery(query);
   const queries = splitSqlQuery(query);
   const lastQuery = queries.pop()!;
@@ -102,7 +97,7 @@ function runQuery(query: SQLQuery | SQLQuery[], database: Database) {
   }
   return runOneQuery(lastQuery, database);
 }
-function runOneQuery(query: SQLQuery, database: Database): any[] {
+function runOneQuery(query: SqlQuery, database: Database): any[] {
   const {text, values} = query.format(sqliteFormat);
   const stm = database.prepare(text);
   try {
@@ -119,7 +114,7 @@ function runOneQuery(query: SQLQuery, database: Database): any[] {
 }
 
 function* runQueryStream(
-  query: SQLQuery,
+  query: SqlQuery,
   database: Database,
 ): IterableIterator<any> {
   assertSqlQuery(query);

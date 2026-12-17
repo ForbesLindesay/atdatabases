@@ -3,16 +3,10 @@ import createConnectionPool, {
   PoolOptions,
 } from '@databases/connection-pool';
 import splitSqlQuery from '@databases/split-sql-query';
-import {assertSqlQuery, type SQLQuery} from '@databases/sql';
+import {assertSqlQuery, type SqlQuery} from '@databases/sql';
 import Factory, {Disposable, TransactionFactory} from './Factory';
 import Driver from './Driver';
-import {
-  executeAndReturnAll,
-  executeAndReturnLast,
-  queryInternal,
-  taskInternal,
-  txInternal,
-} from './utils';
+import {queryInternal, taskInternal, txInternal} from './utils';
 import StreamSource from './types/StreamSource';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
@@ -106,36 +100,21 @@ export default class BaseConnectionPool<
     return result;
   }
 
-  async query(query: SQLQuery): Promise<any[]>;
-  async query(query: SQLQuery[]): Promise<any[][]>;
-  async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
+  async query<T>(query: SqlQuery<T>): Promise<T[]> {
+    assertSqlQuery(query);
     this._throwIfDisposed();
-    if (Array.isArray(query)) {
-      query.forEach(assertSqlQuery);
-      if (query.length === 0) return [];
-      return this._withDriverFromPool(
-        queryInternal,
-        query,
-        executeAndReturnAll,
-      );
-    } else {
-      assertSqlQuery(query);
-      return this._withDriverFromPool(
-        queryInternal,
-        splitSqlQuery(query),
-        executeAndReturnLast,
-      );
-    }
+
+    return this._withDriverFromPool(queryInternal, splitSqlQuery(query));
   }
 
   async addPostCommitStep(fn: () => Promise<void>): Promise<void> {
     await fn();
   }
 
-  queryStream(
-    query: SQLQuery,
+  queryStream<T>(
+    query: SqlQuery<T>,
     options?: QueryStreamOptions<TDriver>,
-  ): ReadableStream {
+  ): ReadableStream<T> {
     assertSqlQuery(query);
     this._throwIfDisposed();
 

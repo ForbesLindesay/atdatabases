@@ -1,4 +1,4 @@
-import connect, {sql} from '@databases/pg';
+import connect, {FormattedQuery, sql} from '@databases/pg';
 import Schema from './__generated__';
 import defineTables, {
   allOf,
@@ -19,7 +19,7 @@ const {users, photos} = defineTables<Schema>({
   databaseSchema: require('./__generated__/schema.json'),
 });
 
-let queries: {readonly text: string; readonly values: readonly any[]}[] = [];
+let queries: FormattedQuery[] = [];
 const db = connect({
   bigIntMode: 'number',
   onQueryStart(_q, q) {

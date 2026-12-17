@@ -1,5 +1,10 @@
 import {QueryableType} from '@databases/shared';
-import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql/web';
+import sql, {
+  FormattedQuery,
+  isSqlQuery,
+  SqlApi,
+  SqlQuery,
+} from '@databases/sql/web';
 import ConnectionPoolImplementation from './ConnectionPool';
 import Queryable, {
   Connection,
@@ -12,8 +17,9 @@ import Queryable, {
 import MockDbOptions from './types/MockDbOptions';
 
 export type {
-  SQL,
-  SQLQuery,
+  FormattedQuery,
+  SqlApi,
+  SqlQuery,
   Queryable,
   QueryableType,
   Transaction,

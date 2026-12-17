@@ -64,11 +64,11 @@ const db = connect(FILE_NAME);
 
 The `DatabaseConnection` inherits from `DatabaseTransaction`, so you call `DatabaseConnection.query` directly instead of having to create a transaction for every query. Since SQLite has very limited support for actual transactions, we only support running one transaction at a time, but multiple queries can be run in parallel. You should therefore only use transactions when you actually need them.
 
-### `DatabaseConnection.query(SQLQuery): Promise<any[]>`
+### `DatabaseConnection.query<T>(SqlQuery<T>): Promise<T[]>`
 
 Run an SQL Query and get a promise for an array of results.
 
-### `DatabaseConnection.queryStream(SQLQuery): ReadableStream<any>`
+### `DatabaseConnection.queryStream<T>(SqlQuery<T>): ReadableStream<T>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 

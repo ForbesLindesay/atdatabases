@@ -4,15 +4,15 @@ import {
   Queryable,
   QueryStreamOptions,
   sql,
-  SQL,
-  SQLQuery,
+  SqlApi,
+  SqlQuery,
   Transaction,
   TransactionOptions,
 } from '@databases/pg';
 
 export default class Cluster implements Queryable {
   public readonly type = 'CLUSTER';
-  public readonly sql: SQL = sql;
+  public readonly sql: SqlApi = sql;
 
   private readonly _primary: Queryable;
   private readonly _replicas: Queryable[];
@@ -31,27 +31,18 @@ export default class Cluster implements Queryable {
     return this._replicas[Math.floor(Math.random() * this._replicas.length)];
   }
 
-  async query(query: SQLQuery): Promise<any[]>;
-  async query(query: SQLQuery[]): Promise<any[][]>;
-  async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
-    if (Array.isArray(query)) {
-      if (query.length === 0) {
-        return [];
-      }
-      const hasWriteableQueries = query.some(isQueryWriteable);
-      if (hasWriteableQueries) {
-        return this._primary.query(query);
-      } else {
-        return this._getReplica().query(query);
-      }
-    } else if (isQueryWriteable(query)) {
+  async query<T>(query: SqlQuery<T>): Promise<T[]> {
+    if (isQueryWriteable(query)) {
       return this._primary.query(query);
     } else {
       return this._getReplica().query(query);
     }
   }
 
-  queryStream(query: SQLQuery, options?: QueryStreamOptions): ReadableStream {
+  queryStream<T>(
+    query: SqlQuery<T>,
+    options?: QueryStreamOptions,
+  ): ReadableStream<T> {
     if (isQueryWriteable(query)) {
       return this._primary.queryStream(query, options);
     } else {
@@ -84,7 +75,7 @@ export default class Cluster implements Queryable {
 const WRITEABLE_REGEX =
   /\b(alter|create|delete|drop|insert|reindex|truncate|update|vacuum)\b/i;
 
-function isQueryWriteable(query: SQLQuery): boolean {
+function isQueryWriteable(query: SqlQuery): boolean {
   const formatted = query.format(pgFormat);
   return WRITEABLE_REGEX.test(formatted.text);
 }

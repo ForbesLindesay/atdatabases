@@ -58,11 +58,11 @@ const db = connect(FILE_NAME);
 
 The `Database` inherits from `DatabaseTransaction`, so you call `Database.query` directly instead of having to create a transaction for every query.
 
-### `DatabaseConnection.query(SQLQuery): any[]`
+### `DatabaseConnection.query<T>(SqlQuery<T>): T[]`
 
-Run an SQL Query and get a promise for an array of results.
+Run an SQL Query and get an array of results.
 
-### `DatabaseConnection.queryStream(SQLQuery): Iterable<any>`
+### `DatabaseConnection.queryStream<T>(SqlQuery<T>): Iterable<T>`
 
 Run an SQL Query and get an iterable of the results. e.g.
 

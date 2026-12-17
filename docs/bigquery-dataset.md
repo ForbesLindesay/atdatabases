@@ -6,11 +6,11 @@ sidebar_label: DataSet
 
 A BigQueryDataSet is a client for BigQuery that's scoped to a single data set.
 
-### `BigQueryDataSet.query(SQLQuery): Promise<any[]>`
+### `BigQueryDataSet.query<T>(SqlQuery<T>): Promise<T[]>`
 
 This is equivalent to `.query` on the BigQueryClient, except the query is automatically scoped to the dataset. See [`BigQueryClient.query`](bigquery-client.md) for details.
 
-### `BigQueryDataSet.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `BigQueryDataSet.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 This is equivalent to `.queryStream` on the BigQueryClient, except the query is automatically scoped to the dataset. See [`BigQueryClient.queryStream`](bigquery-client.md) for details.
 

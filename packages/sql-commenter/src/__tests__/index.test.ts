@@ -1,4 +1,4 @@
-import sql, {FormatConfig, SQLQuery} from '@databases/sql/web';
+import sql, {FormatConfig, SqlQuery} from '@databases/sql/web';
 import {addContext, extractContext, parseComment, serializeComment} from '../';
 
 const formatConfig: FormatConfig = {
@@ -7,7 +7,7 @@ const formatConfig: FormatConfig = {
   formatValue: (value) => ({placeholder: '?', value}),
 };
 
-function text(q: SQLQuery) {
+function text(q: SqlQuery) {
   return q.format(formatConfig).text;
 }
 

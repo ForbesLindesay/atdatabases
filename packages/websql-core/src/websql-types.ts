@@ -62,7 +62,7 @@ export interface WebSqlDatabase {
 export interface SQLTransaction {
   executeSql(
     sqlStatement: string,
-    args?: unknown[],
+    args?: readonly unknown[],
     callback?: (transaction: SQLTransaction, resultSet: SQLResultSet) => void,
     errorCallback?: (transaction: SQLTransaction, error: SQLError) => boolean,
   ): void;

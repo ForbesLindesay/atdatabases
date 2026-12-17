@@ -41,7 +41,7 @@ db.query(sql`SELECT ${FIELD_SET} FROM users WHERE id=${id};`);
 
 ### `sql.ident(...names)`
 
-If you want to dynamically include an identifier in a query, you can use `sql.identifier`. e.g.
+If you want to dynamically include an identifier in a query, you can use `sql.ident`. e.g.
 
 ```ts
 const fieldName = 'id';
@@ -69,10 +69,10 @@ db.query(sql`SELECT * FROM users WHERE id=${id};`);
 
 ### `sql.join(arrayOfFragments, delimiter)`
 
-Joins an array of SQLQuery values using the delimiter (which is treated as a raw SQL string). It properly handles joining the array of values and ensuring that the placeholders match up.
+Joins an array of SqlQuery values using the delimiter (which is treated as a raw SQL string). It properly handles joining the array of values and ensuring that the placeholders match up.
 
 ```ts
-const arrayOfSqlFields = ['a', 'b', 'c', 'd'].map((n) => sql.identifier(n));
+const arrayOfSqlFields = ['a', 'b', 'c', 'd'].map((n) => sql.ident(n));
 
 sql`SELECT ${sql.join(arrayOfSqlFields, sql`, `)}`;
 // => {text: 'SELECT "a", "b", "c", "d";', values: []}
@@ -86,7 +86,7 @@ sql`WHERE (${sql.join(arrayOfSqlConditions, sql`) AND (`)})`;
 
 ### `sql.file(filename)`
 
-This reads a file containing an SQL query in utf8 text, and returns it as an SQLQuery. It's generally most useful for large blocks of SQL, like database migrations.
+This reads a file containing an SQL query in utf8 text, and returns it as an SqlQuery. It's generally most useful for large blocks of SQL, like database migrations.
 
 ```ts
 const migration = sql.file(`${__dirname}/my-migration.sql`);
@@ -109,7 +109,7 @@ db.query(sql`SELECT * FROM users WHERE id in ${idSet};`);
 
 ### `sql.registerFormatter(class, format)`
 
-The `registerFormatter` function allows you to add custom handling for a given class. Instead of just directly adding the value to the "values" array, this lets you write your own function that takes the value and returns an `SQLQuery`.
+The `registerFormatter` function allows you to add custom handling for a given class. Instead of just directly adding the value to the "values" array, this lets you write your own function that takes the value and returns an `SqlQuery`.
 
 ```ts
 function padNumber(value, length) {
@@ -143,17 +143,97 @@ db.query(sql`SELECT * FROM users WHERE dob = ${new DayDate(2018, 1, 20)};`);
 
 ### `sql.isSqlQuery(query)`
 
-Use this to test if an unknown value is an SQLQuery. Returns `true` if `query` is an instance of `SQLQuery`, otherwise it returns `false`.
+Use this to test if an unknown value is an SqlQuery. Returns `true` if `query` is an instance of `SqlQuery`, otherwise it returns `false`.
 
-### `SQLQuery.format(config: FormatConfig)`
+### `sql.assertSqlQuery(query)`
 
-This returns an object with `{text: string, values: any[]}` where the `text` field contains the SQL formatted query, and values contains the parameters.
+Throws an `Error` if `query` is not an `SqlQuery`. This is useful for validating input in JavaScript code, where the type checker cannot enforce that a value was built using `sql`.
+
+### `sql.parts`
+
+Low level helpers for building individual `SqlPart` values, for use with `sql.__dangerous__constructFromParts`. Most applications will never need these.
+
+- `sql.parts.raw` - a template tag that creates a raw SQL part from a literal string with no placeholders (e.g. `` sql.parts.raw`;` ``)
+- `sql.parts.value(value)` - a part that will be passed to the database as a parameter
+- `sql.parts.ident(names)` - an identifier part, from an array of names
+- `sql.parts.__dangerous__raw(str)` - a raw SQL part from an arbitrary string. As with `sql.__dangerous__rawValue`, passing user input to this will result in an SQL Injection Vulnerability.
+
+## Typed Queries
+
+`SqlQuery` takes an optional type parameter, `SqlQuery<T>`, describing the type of each row the query returns. It defaults to `any`. The `query` method (and `queryStream`, where available) in `@databases/bigquery`, `@databases/mock-db`, `@databases/mysql`, `@databases/pg`, `@databases/pg-cluster`, `@databases/sqlite` and `@databases/sqlite-sync` uses this type, so `db.query(q)` returns `Promise<T[]>` (or just `T[]` in `@databases/sqlite-sync`) when `q` is an `SqlQuery<T>`.
+
+The `` sql`...` `` tag always returns `SqlQuery<any>`, so you can specify the type either by annotating the query, or by passing the type to `query`:
+
+```typescript
+import {sql, SqlQuery} from '@databases/pg';
+
+interface User {
+  id: number;
+  email: string;
+}
+
+function getUserQuery(id: number): SqlQuery<User> {
+  return sql`SELECT id, email FROM users WHERE id=${id}`;
+}
+
+const users = await db.query(getUserQuery(10));
+// users: User[]
+
+const counts = await db.query<{count: string}>(
+  sql`SELECT COUNT(*) AS count FROM users`,
+);
+// counts: {count: string}[]
+```
+
+> N.B. this type is not checked against your database. It is up to you to make sure it matches the rows the query actually returns.
+
+### `SqlQueryBuilder<T>`
+
+`SqlQueryBuilder` is an abstract base class for building your own `SqlQuery` types, e.g. a query builder that is configured through method calls before being run. Subclasses implement `_build()`, which returns `{isEmpty, parts}`. It is called the first time the query is used (e.g. when it is interpolated into another query, or passed to `db.query`), and the result is cached. Call `this._assertMutable()` at the start of any method that changes the builder, so that it throws if the query has already been built.
+
+```typescript
+import {sql, SqlQuery} from '@databases/pg';
+import {SqlQueryBuilder} from '@databases/sql';
+
+class SelectUsers extends SqlQueryBuilder<User> {
+  private _limit: number | undefined;
+  limit(count: number): this {
+    this._assertMutable();
+    this._limit = count;
+    return this;
+  }
+  protected _build() {
+    const query =
+      this._limit === undefined
+        ? sql`SELECT * FROM users`
+        : sql`SELECT * FROM users LIMIT ${this._limit}`;
+    return {isEmpty: false, parts: query.parts};
+  }
+}
+
+const users = await db.query(new SelectUsers().limit(10));
+// users: User[]
+```
+
+## SqlQuery
+
+### `SqlQuery.parts`
+
+The read only array of `SqlPart` values that make up the query. Each part has a `type` (one of `SqlPartType.RAW`, `SqlPartType.VALUE` or `SqlPartType.IDENTIFIER`) and a `value` (the raw SQL string, the parameter value, or the array of identifier names respectively).
+
+### `SqlQuery.isEmpty`
+
+`true` if the query is known to return `[]` and have no side effects (e.g. `SELECT * FROM table WHERE FALSE`). This is only implemented by classes that extend `SqlQueryBuilder`.
+
+### `SqlQuery.format(config: FormatConfig): FormattedQuery`
+
+This returns an object with `{text: string, values: unknown[]}` where the `text` field contains the SQL formatted query, and values contains the parameters. The result is cached, so calling `format` repeatedly with the same `config` object is cheap.
 
 e.g.
 
 ```typescript
 import {escapePostgresIdentifier} from '@databases/escape-identifier';
-import sql, {SQLQuery, FormatConfig} from '@databases/sql';
+import sql, {SqlQuery, FormatConfig} from '@databases/sql';
 
 const pgFormat: FormatConfig = {
   escapeIdentifier: (str) => escapePostgresIdentifier(str),
@@ -161,7 +241,7 @@ const pgFormat: FormatConfig = {
 };
 
 const userID = 42;
-const query: SQLQuery = sql`
+const query: SqlQuery = sql`
   SELECT * FROM users WHERE id = ${userID}
 `;
 console.log(query.format(pgFormat));

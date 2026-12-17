@@ -292,7 +292,7 @@ export async function deleteUsers(emails: string[]) {
 
 ### tableId
 
-Returns the table name of the table, including the schema if provided, as a `SQLQuery`.
+Returns the table name of the table, including the schema if provided, as a `SqlQuery`.
 
 Useful to build complex SQL queries using JOINs, which currently can't be expressed using the `Table` methods.
 
@@ -490,7 +490,7 @@ export async function getEmails() {
 
 ### toSql()
 
-If you want to run the query yourself, or perhaps use it as part of another more complex query, you can use the `toSql` method to return the SQLQuery
+If you want to run the query yourself, or perhaps use it as part of another more complex query, you can use the `toSql` method to return the SqlQuery
 
 Example:
 

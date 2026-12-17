@@ -2,14 +2,14 @@ import {
   Database,
   isSqlQuery,
   sql,
-  SQLQuery,
+  SqlQuery,
   Transaction,
   websql,
 } from '@databases/websql-core';
 // @ts-expect-error
 import openDatabase from 'websql';
 
-export type {Database, SQLQuery, Transaction};
+export type {Database, SqlQuery, Transaction};
 export {sql, isSqlQuery};
 export const IN_MEMORY = ':memory:';
 export interface Options {

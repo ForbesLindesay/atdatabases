@@ -1,5 +1,5 @@
 import {BaseConnectionPool, Factory, PoolOptions} from '@databases/shared';
-import sql, {SQL} from '@databases/sql';
+import sql, {SqlApi} from '@databases/sql';
 import {escapePostgresIdentifier} from '@databases/escape-identifier';
 import Connection from './Connection';
 import Transaction from './Transaction';
@@ -118,7 +118,7 @@ export default class ConnectionPool
   extends BaseConnectionPool<Connection, Transaction, PgDriver>
   implements IConnectionPool
 {
-  public readonly sql: SQL = sql;
+  public readonly sql: SqlApi = sql;
   private readonly _types: TypeOverrides;
   constructor(
     options: PgOptions,

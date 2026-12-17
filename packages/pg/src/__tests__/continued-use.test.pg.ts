@@ -99,7 +99,10 @@ const testCases: TestCase[] = [
   async (env) => {
     expect(
       await env((db) =>
-        db.query([sql`SELECT 1+1 as result_a`, sql`SELECT 1+2 as result_b`]),
+        Promise.all([
+          db.query(sql`SELECT 1+1 as result_a`),
+          db.query(sql`SELECT 1+2 as result_b`),
+        ]),
       ),
     ).toEqual([[{result_a: 2}], [{result_b: 3}]]);
   },
@@ -118,7 +121,9 @@ const testCases: TestCase[] = [
   async (env) => {
     const a = getNextInt();
     const b = getNextInt();
-    await env((db) => db.query([insertInt(a), insertInt(b)]));
+    await env((db) =>
+      Promise.all([db.query(insertInt(a)), db.query(insertInt(b))]),
+    );
     expect(await insertedInt(a)).toBe(true);
     expect(await insertedInt(b)).toBe(true);
   },
@@ -152,10 +157,9 @@ const testCases: TestCase[] = [
     const a = getNextInt();
     await expect(
       env((db) =>
-        db.query([
-          insertInt(a),
-          sql`SELECT non_existant_column FROM continued_use_test.continued_use_test;`,
-        ]),
+        db.query(
+          sql`${insertInt(a)};SELECT non_existant_column FROM continued_use_test.continued_use_test;`,
+        ),
       ),
     ).rejects.toBeInstanceOf(Error);
     expect(await insertedInt(a)).toBe(false);
@@ -164,10 +168,9 @@ const testCases: TestCase[] = [
     const a = getNextInt();
     await expect(
       env((db) =>
-        db.query([
-          sql`SELECT non_existant_column FROM continued_use_test.continued_use_test;`,
-          insertInt(a),
-        ]),
+        db.query(
+          sql`SELECT non_existant_column FROM continued_use_test.continued_use_test;${insertInt(a)}`,
+        ),
       ),
     ).rejects.toBeInstanceOf(Error);
     expect(await insertedInt(a)).toBe(false);
