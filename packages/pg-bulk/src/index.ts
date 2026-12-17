@@ -1,8 +1,7 @@
-import {Queryable, SqlQuery} from '@databases/pg';
+import {sql, SqlQuery} from '@databases/pg';
 
 type ColumnName = string | number | symbol;
 export interface BulkOperationOptions<TColumnName extends ColumnName> {
-  readonly database: Queryable;
   readonly tableName: string;
   readonly columnTypes: {readonly [K in TColumnName]: SqlQuery};
   readonly schemaName?: string;
@@ -50,7 +49,6 @@ export interface BulkDeleteOptions<
 function tableId<TColumnName extends ColumnName>(
   options: BulkOperationOptions<TColumnName>,
 ) {
-  const {sql} = options.database;
   return options.schemaName
     ? sql.ident(options.schemaName, options.tableName)
     : sql.ident(options.tableName);
@@ -64,8 +62,7 @@ function select<TColumnName extends ColumnName>(
   records: readonly any[],
   options: BulkOperationOptions<TColumnName>,
 ) {
-  const {database, columnTypes, serializeValue} = options;
-  const {sql} = database;
+  const {columnTypes, serializeValue} = options;
   return sql`SELECT * FROM UNNEST(${sql.join(
     columns.map(({name, getValue}) => {
       const typeName = columnTypes[name];
@@ -84,8 +81,7 @@ function select<TColumnName extends ColumnName>(
 export function bulkInsertStatement<TColumnToInsert extends ColumnName>(
   options: BulkInsertOptions<TColumnToInsert>,
 ): SqlQuery {
-  const {database, columnsToInsert, records} = options;
-  const {sql} = database;
+  const {columnsToInsert, records} = options;
   return sql`INSERT INTO ${tableId(options)} (${sql.join(
     columnsToInsert.map((columnName) => sql.ident(columnName)),
     `,`,
@@ -96,29 +92,10 @@ export function bulkInsertStatement<TColumnToInsert extends ColumnName>(
   )}`;
 }
 
-export async function bulkInsert<TColumnToInsert extends ColumnName>(
-  options: BulkInsertOptions<TColumnToInsert> & {returning: SqlQuery},
-): Promise<any[]>;
-export async function bulkInsert<TColumnToInsert extends ColumnName>(
-  options: BulkInsertOptions<TColumnToInsert>,
-): Promise<void>;
-export async function bulkInsert<TColumnToInsert extends ColumnName>(
-  options: BulkInsertOptions<TColumnToInsert> & {returning?: SqlQuery},
-): Promise<any[] | void> {
-  const {database, returning} = options;
-  const {sql} = database;
-  return await database.query(
-    returning
-      ? sql`${bulkInsertStatement(options)} RETURNING ${returning}`
-      : bulkInsertStatement(options),
-  );
-}
-
 export function bulkCondition<TWhereColumn extends ColumnName>(
   options: BulkConditionOptions<TWhereColumn>,
 ): SqlQuery {
-  const {database, whereColumnNames, whereConditions} = options;
-  const {sql} = database;
+  const {whereColumnNames, whereConditions} = options;
   return sql`(${sql.join(
     whereColumnNames.map((columnName) => sql.ident(columnName)),
     `,`,
@@ -129,122 +106,49 @@ export function bulkCondition<TWhereColumn extends ColumnName>(
   )})`;
 }
 
-export async function bulkSelect<TWhereColumn extends ColumnName>(
-  options: BulkSelectOptions<TWhereColumn>,
-): Promise<any[]> {
-  const {database, distinctColumnNames, selectColumnNames, orderBy, limit} =
-    options;
-  const {sql} = database;
-  return await database.query(
-    sql.join(
-      [
-        sql`SELECT`,
-        distinctColumnNames?.length
-          ? sql`DISTINCT ON (${sql.join(
-              distinctColumnNames.map((columnName) => sql.ident(columnName)),
-              `,`,
-            )})`
-          : null,
-        selectColumnNames
-          ? sql.join(
-              selectColumnNames.map((columnName) => sql.ident(columnName)),
-              ',',
-            )
-          : sql`*`,
-        sql`FROM ${tableId(options)} WHERE`,
-        bulkCondition(options),
-        orderBy?.length
-          ? sql`ORDER BY ${sql.join(
-              orderBy.map((q) =>
-                q.direction === 'ASC'
-                  ? sql`${sql.ident(q.columnName)} ASC`
-                  : sql`${sql.ident(q.columnName)} DESC`,
-              ),
-              sql`, `,
-            )}`
-          : null,
-        limit ? sql`LIMIT ${limit}` : null,
-      ].filter(<T>(v: T): v is Exclude<T, null> => v !== null),
-      sql` `,
+export function bulkUpdateStatement<
+  TWhereColumn extends ColumnName,
+  TSetColumn extends ColumnName,
+>(options: BulkUpdateOptions<TWhereColumn, TSetColumn>): SqlQuery {
+  const {tableName, whereColumnNames, setColumnNames, updates} = options;
+  return sql`UPDATE ${tableId(options)} SET ${sql.join(
+    setColumnNames.map(
+      (columnName) =>
+        sql`${sql.ident(columnName)} = ${sql.ident(
+          `bulk_query`,
+          `updated_value_of_${columnName as string}`,
+        )}`,
     ),
-  );
-}
-
-export async function bulkUpdate<
-  TWhereColumn extends ColumnName,
-  TSetColumn extends ColumnName,
->(
-  options: BulkUpdateOptions<TWhereColumn, TSetColumn> & {returning: SqlQuery},
-): Promise<any[]>;
-export async function bulkUpdate<
-  TWhereColumn extends ColumnName,
-  TSetColumn extends ColumnName,
->(options: BulkUpdateOptions<TWhereColumn, TSetColumn>): Promise<void>;
-export async function bulkUpdate<
-  TWhereColumn extends ColumnName,
-  TSetColumn extends ColumnName,
->(
-  options: BulkUpdateOptions<TWhereColumn, TSetColumn> & {returning?: SqlQuery},
-): Promise<any[] | void> {
-  const {
-    database,
-    tableName,
-    whereColumnNames,
-    setColumnNames,
+    `,`,
+  )} FROM (${select(
+    [
+      ...whereColumnNames.map((columnName) => ({
+        name: columnName,
+        getValue: (u: any) => u.where[columnName],
+      })),
+      ...setColumnNames.map((columnName) => ({
+        name: columnName,
+        getValue: (u: any) => u.set[columnName],
+      })),
+    ],
     updates,
-    returning,
-  } = options;
-  const {sql} = database;
-  return await database.query(
-    sql`UPDATE ${tableId(options)} SET ${sql.join(
-      setColumnNames.map(
-        (columnName) =>
-          sql`${sql.ident(columnName)} = ${sql.ident(
-            `bulk_query`,
-            `updated_value_of_${columnName as string}`,
-          )}`,
+    options,
+  )} AS bulk_query(${sql.join(
+    [
+      ...whereColumnNames.map((columnName) => sql.ident(columnName)),
+      ...setColumnNames.map((columnName) =>
+        sql.ident(`updated_value_of_${columnName as string}`),
       ),
-      `,`,
-    )} FROM (${select(
-      [
-        ...whereColumnNames.map((columnName) => ({
-          name: columnName,
-          getValue: (u: any) => u.where[columnName],
-        })),
-        ...setColumnNames.map((columnName) => ({
-          name: columnName,
-          getValue: (u: any) => u.set[columnName],
-        })),
-      ],
-      updates,
-      options,
-    )} AS bulk_query(${sql.join(
-      [
-        ...whereColumnNames.map((columnName) => sql.ident(columnName)),
-        ...setColumnNames.map((columnName) =>
-          sql.ident(`updated_value_of_${columnName as string}`),
-        ),
-      ],
-      `,`,
-    )})) AS bulk_query WHERE ${sql.join(
-      whereColumnNames.map(
-        (columnName) =>
-          sql`${sql.ident(tableName, columnName)} = ${sql.ident(
-            `bulk_query`,
-            columnName,
-          )}`,
-      ),
-      ` AND `,
-    )}${returning ? sql` RETURNING ${returning}` : sql``}`,
-  );
-}
-
-export async function bulkDelete<TWhereColumn extends ColumnName>(
-  options: BulkDeleteOptions<TWhereColumn>,
-): Promise<void> {
-  const {database} = options;
-  const {sql} = database;
-  await database.query(
-    sql`DELETE FROM ${tableId(options)} WHERE ${bulkCondition(options)}`,
-  );
+    ],
+    `,`,
+  )})) AS bulk_query WHERE ${sql.join(
+    whereColumnNames.map(
+      (columnName) =>
+        sql`${sql.ident(tableName, columnName)} = ${sql.ident(
+          `bulk_query`,
+          columnName,
+        )}`,
+    ),
+    ` AND `,
+  )}`;
 }

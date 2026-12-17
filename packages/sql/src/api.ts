@@ -1,15 +1,5 @@
 import {SqlPart, SqlPartImplementation, SqlPartType} from './SqlPart';
-import SqlQuery, {formatter} from './SqlQuery';
-
-class SimpleQuery extends SqlQuery {
-  public readonly isEmpty = false;
-  public readonly parts: readonly SqlPart[];
-  public readonly tableName = undefined;
-  constructor(items: readonly SqlPart[]) {
-    super();
-    this.parts = items;
-  }
-}
+import SqlQuery, {formatter, SimpleQuery} from './SqlQuery';
 
 type LiteralSeparator =
   | ''

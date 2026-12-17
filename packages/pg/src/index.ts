@@ -1,6 +1,10 @@
 import {readFileSync} from 'fs';
 import type {ConnectionOptions} from 'tls';
-import {QueryableType} from '@databases/shared';
+import {
+  MultipleResultsFoundError,
+  NoResultFoundError,
+  QueryableType,
+} from '@databases/shared';
 import parseConnectionString, {
   Configuration as ParsedConnectionString,
 } from '@databases/pg-connection-string';
@@ -10,7 +14,10 @@ import sql, {
   FormattedQuery,
   isSqlQuery,
   SqlApi,
+  SqlPart,
   SqlQuery,
+  SqlQueryBuilder,
+  SqlQueryBuildResult,
 } from '@databases/sql';
 import {getPgConfigSync} from '@databases/pg-config';
 import ConnectionPoolImplementation from './ConnectionPool';
@@ -36,7 +43,9 @@ export type {
   FormattedQuery,
   IsolationLevel,
   SqlApi,
+  SqlPart,
   SqlQuery,
+  SqlQueryBuildResult,
   SQLError,
   Queryable,
   QueryableType,
@@ -52,10 +61,13 @@ export {
   isSqlQuery,
   isSQLError,
   SQLErrorCode,
+  SqlQueryBuilder,
   DataTypeID,
   isTransaction,
   isConnection,
   isConnectionPool,
+  MultipleResultsFoundError,
+  NoResultFoundError,
 };
 
 export interface ClientConfig {

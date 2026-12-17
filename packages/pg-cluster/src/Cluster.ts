@@ -38,6 +38,20 @@ export default class Cluster implements Queryable {
       return this._getReplica().query(query);
     }
   }
+  async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
+    if (isQueryWriteable(query)) {
+      return this._primary.queryOne(query);
+    } else {
+      return this._getReplica().queryOne(query);
+    }
+  }
+  async queryOneRequired<T>(query: SqlQuery<T>): Promise<T> {
+    if (isQueryWriteable(query)) {
+      return this._primary.queryOneRequired(query);
+    } else {
+      return this._getReplica().queryOneRequired(query);
+    }
+  }
 
   queryStream<T>(
     query: SqlQuery<T>,

@@ -1,7 +1,7 @@
 import {Queryable, sql} from '@databases/pg';
 
 interface Options {
-  includeNonExistantSchemas?: boolean;
+  includeNonExistentSchemas?: boolean;
 }
 export default async function getSearchPath(
   connection: Queryable,
@@ -14,7 +14,7 @@ export default async function getSearchPath(
     connection.query(sql`SHOW search_path;`) as Promise<
       [{search_path: string}]
     >,
-    options.includeNonExistantSchemas
+    options.includeNonExistentSchemas
       ? Promise.resolve(null)
       : (connection.query(
           sql`SELECT nspname FROM pg_catalog.pg_namespace`,

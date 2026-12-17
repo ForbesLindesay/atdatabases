@@ -4,10 +4,12 @@ import sqlBase, {SqlApi as SqlApiBase} from './api';
 import SqlQuery from './SqlQuery';
 
 export {assertSqlQuery, isSqlQuery} from './api';
-export type {SqlPart} from './SqlPart';
-export {SqlPartType} from './SqlPart';
+export {SqlPartType, type SqlPart} from './SqlPart';
 export type {default as SqlQuery} from './SqlQuery';
-export {default as SqlQueryBuilder} from './SqlQueryBuilder';
+export {
+  default as SqlQueryBuilder,
+  type SqlQueryBuildResult,
+} from './SqlQueryBuilder';
 export type {FormattedQuery, FormatConfig} from './types';
 
 export interface SqlApi extends SqlApiBase {

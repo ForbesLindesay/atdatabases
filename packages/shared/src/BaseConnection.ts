@@ -5,6 +5,7 @@ import Driver from './Driver';
 import {queryInternal, queryStreamInternal, txInternal} from './utils';
 import {createLock, Lock} from '@databases/lock';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
+import {MultipleResultsFoundError, NoResultFoundError} from './errors';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
   TDriver extends Driver<infer TTransactionOptions, any>
@@ -74,12 +75,32 @@ export default class BaseConnection<
   async query<T>(query: SqlQuery<T>): Promise<T[]> {
     assertSqlQuery(query);
     this._throwIfDisposed();
+    if (query.isEmpty) return [];
     await this._lock.acquireLock();
     try {
       return await queryInternal(this._driver, splitSqlQuery(query));
     } finally {
       this._lock.releaseLock();
     }
+  }
+  async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
+    assertSqlQuery(query);
+    this._throwIfDisposed();
+    if (query.isEmpty) return undefined;
+    await this._lock.acquireLock();
+    try {
+      const results = await queryInternal(this._driver, splitSqlQuery(query));
+      if (!results.length) return undefined;
+      if (results.length > 1) throw new MultipleResultsFoundError(query);
+      return results[0];
+    } finally {
+      this._lock.releaseLock();
+    }
+  }
+  async queryOneRequired<T>(query: SqlQuery<T>): Promise<T> {
+    const result = await this.queryOne(query);
+    if (result === undefined) throw new NoResultFoundError(query);
+    return result;
   }
 
   async addPostCommitStep(fn: () => Promise<void>): Promise<void> {

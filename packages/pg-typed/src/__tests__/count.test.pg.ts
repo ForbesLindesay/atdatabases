@@ -17,6 +17,10 @@ afterAll(async () => {
 });
 
 test('create schema', async () => {
+  await dbNumber.query(sql`
+    DROP TABLE IF EXISTS typed_queries_count.users;
+    DROP SCHEMA IF EXISTS typed_queries_count;
+  `);
   await dbNumber.query(sql`CREATE SCHEMA typed_queries_count`);
   await dbNumber.query(
     sql`
@@ -33,11 +37,11 @@ test('create schema', async () => {
 });
 
 test('count users', async () => {
-  await users(dbNumber).insert({screen_name: 'Forbes'}, {screen_name: 'Ellie'});
-  expect(await users(dbNumber).count()).toBe(2);
-  expect(await users(dbString).count()).toBe(2);
-  expect(await users(dbBigInt).count()).toBe(2);
-  expect(await users(dbNumber).count({screen_name: 'Forbes'})).toBe(1);
-  expect(await users(dbString).count({screen_name: 'Forbes'})).toBe(1);
-  expect(await users(dbBigInt).count({screen_name: 'Forbes'})).toBe(1);
+  await dbNumber.query(
+    users.insert({screen_name: 'Forbes'}, {screen_name: 'Ellie'}),
+  );
+  for (const db of [dbNumber, dbString, dbBigInt]) {
+    expect(await users.count(db)).toBe(2);
+    expect(await users.count(db, {screen_name: 'Forbes'})).toBe(1);
+  }
 });
