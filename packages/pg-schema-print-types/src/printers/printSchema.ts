@@ -104,7 +104,7 @@ export default function printSchemaWithContext(
         .map(([typeName, typeId]) =>
           typeof typeId === 'number' ? ([typeId, typeName] as const) : null,
         )
-        .filter(<T>(v: T): v is Exclude<T, null> => v !== null),
+        .filter((v) => v !== null),
       ...schema.types.map((t) => [t.typeID, t.typeName] as const),
     ]
       .map(

@@ -1,16 +1,16 @@
-export enum SQLItemType {
-  RAW,
-  VALUE,
-  IDENTIFIER,
-}
+export const SQLItemType = {
+  RAW: 0,
+  VALUE: 1,
+  IDENTIFIER: 2,
+} as const;
 /**
  * A single, escaped, `SQLQuery` item. These items are assembled into a SQL
  * query through the compile method.
  */
 export type SQLItem =
-  | {type: SQLItemType.RAW; text: string}
-  | {type: SQLItemType.VALUE; value: any}
-  | {type: SQLItemType.IDENTIFIER; names: any[]};
+  | {type: (typeof SQLItemType)['RAW']; text: string}
+  | {type: (typeof SQLItemType)['VALUE']; value: unknown}
+  | {type: (typeof SQLItemType)['IDENTIFIER']; names: unknown[]};
 
 export interface FormatConfig {
   escapeIdentifier: (str: string) => string;
@@ -63,7 +63,7 @@ class SQLQuery {
    */
   public static query(
     strings: TemplateStringsArray,
-    ...values: any[]
+    ...values: unknown[]
   ): SQLQuery {
     const items: SQLItem[] = [];
 
@@ -80,7 +80,7 @@ class SQLQuery {
         if (value instanceof SQLQuery) {
           for (const item of value._items) items.push(item);
         } else if (value && typeof value === 'object' && formatter in value) {
-          const formatted = value[formatter](value);
+          const formatted = (value as any)[formatter](value);
           if (!(formatted instanceof SQLQuery)) {
             throw new TypeError(
               'Formatters should always return SQLQuery objects',
@@ -171,7 +171,7 @@ class SQLQuery {
    * Creates a new query with the value. This value will be turned into a
    * placeholder when the query gets compiled.
    */
-  public static value(value: any): SQLQuery {
+  public static value(value: unknown): SQLQuery {
     return new SQLQuery([{type: SQLItemType.VALUE, value}]);
   }
 
@@ -179,7 +179,7 @@ class SQLQuery {
    * Creates an identifier query. Each name will be escaped, and the
    * names will be concatenated with a period (`.`).
    */
-  public static ident(...names: any[]): SQLQuery {
+  public static ident(...names: unknown[]): SQLQuery {
     return new SQLQuery([{type: SQLItemType.IDENTIFIER, names}]);
   }
 

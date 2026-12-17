@@ -3,7 +3,7 @@ import {FileContext, PrintContext} from '@databases/shared-print-types';
 import PgPrintOptions from './PgPrintOptions';
 import TypeID from './TypeID';
 import DefaultTypeScriptMapping from './DefaultTypeScriptMapping';
-import PgDataTypeID from '@databases/pg-data-type-id';
+import {getPgTypeName, isPgDataTypeID} from '@databases/pg-data-type-id';
 
 export default class PgPrintContext {
   private readonly _classes: Map<number, ClassDetails>;
@@ -52,14 +52,14 @@ export default class PgPrintContext {
     if (override !== undefined) {
       return override;
     }
-    if (id in PgDataTypeID) {
-      const str = PgDataTypeID[id];
+    if (isPgDataTypeID(id)) {
+      const str = getPgTypeName(id);
       const override = this.options.typeOverrides[str];
       if (override !== undefined) {
         return override;
       }
     }
-    const builtin = DefaultTypeScriptMapping.get(id);
+    const builtin = isPgDataTypeID(id) && DefaultTypeScriptMapping.get(id);
     if (builtin) return builtin;
     const type = this._types.get(id);
     if (!type) return 'string';

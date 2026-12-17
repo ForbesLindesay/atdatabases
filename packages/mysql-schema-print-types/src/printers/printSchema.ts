@@ -1,4 +1,4 @@
-import {DataType, Schema, TableType} from '@databases/mysql-schema-introspect';
+import {Schema} from '@databases/mysql-schema-introspect';
 import {PrintContext} from '@databases/shared-print-types';
 import MySqlPrintOptions from '../MySqlPrintOptions';
 import TypeID from '../TypeID';
@@ -12,7 +12,7 @@ export default function printSchemaWithContext(
   context.pushTypeDeclaration({type: 'schema'}, (identifier, {getImport}) => [
     `interface ${identifier} {`,
     ...schema.tables
-      .filter((table) => table.tableType === TableType.BaseTable)
+      .filter((table) => table.tableType === 'BASE TABLE')
       .map((table) => {
         const {DatabaseRecord, InsertParameters} = printTableDetails(
           table,
@@ -27,10 +27,10 @@ export default function printSchemaWithContext(
   ]);
   context.pushValueDeclaration({type: 'serializeValue'}, (identifier) => {
     const tables = schema.tables
-      .filter((table) => table.tableType === TableType.BaseTable)
+      .filter((table) => table.tableType === 'BASE TABLE')
       .map((table) => {
         const jsonAttributes = table.columns
-          .filter((c) => c.type.kind === DataType.json)
+          .filter((c) => c.type.kind === 'json')
           .map((c) => c.columnName);
         return {
           tableName: table.tableName,

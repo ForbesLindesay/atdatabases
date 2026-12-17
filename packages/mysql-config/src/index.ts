@@ -24,6 +24,5 @@ function parseResult(result: null | {config: unknown}): MySqlConfig {
   return MySqlConfigSchema.parse(result ? result.config : {});
 }
 
-export type {MySqlConfig as default};
-export {MySqlTypesPrimaryKeyTypeMode};
+export type {MySqlConfig as default, MySqlTypesPrimaryKeyTypeMode};
 export const DEFAULT_CONFIG: MySqlConfig = MySqlConfigSchema.parse({});

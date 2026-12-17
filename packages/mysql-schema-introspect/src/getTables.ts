@@ -18,7 +18,14 @@ const TableSchema: t.Runtype<Table> = t.Named(
   t.Object({
     schemaName: t.String,
     tableName: t.String,
-    tableType: t.Enum(`TableType`, TableType),
+    tableType: t.Named(
+      `TableType`,
+      t.Union(
+        t.Literal('BASE TABLE'),
+        t.Literal('VIEW'),
+        t.Literal('SYSTEM VIEW'),
+      ),
+    ),
     comment: t.String,
   }),
 );
@@ -47,8 +54,7 @@ export default async function getTables(
       tableName: t.table_name,
       tableType: t.table_type,
       // Views always have a comment of "VIEW", but that isn't very helpful.
-      comment:
-        t.table_type === TableType.BaseTable ? (t.table_comment ?? '') : '',
+      comment: t.table_type === 'BASE TABLE' ? (t.table_comment ?? '') : '',
     }))
     .map((t) => TableSchema.parse(t));
 }

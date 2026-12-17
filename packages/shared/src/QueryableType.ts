@@ -1,8 +1,7 @@
-enum QueryableType {
-  Transaction = 'transaction',
-  Connection = 'connection',
-  ConnectionPool = 'connection_pool',
-  Cluster = 'cluster',
-}
+type QueryableType =
+  | 'TRANSACTION'
+  | 'CONNECTION'
+  | 'CONNECTION_POOL'
+  | 'CLUSTER';
 
 export default QueryableType;

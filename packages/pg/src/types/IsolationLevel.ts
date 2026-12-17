@@ -4,23 +4,23 @@
  *
  * For more information, see: https://www.postgresql.org/docs/9.6/transaction-iso.html
  */
-enum IsolationLevel {
-  READ_UNCOMMITTED = 'READ_UNCOMMITTED',
-  READ_COMMITTED = 'READ_COMMITTED',
-  REPEATABLE_READ = 'REPEATABLE_READ',
-  SERIALIZABLE = 'SERIALIZABLE',
-}
+type IsolationLevel =
+  | 'READ_UNCOMMITTED'
+  | 'READ_COMMITTED'
+  | 'REPEATABLE_READ'
+  | 'SERIALIZABLE';
+
 export default IsolationLevel;
 
 export function isolationLevelToString(level: IsolationLevel): string {
   switch (level) {
-    case IsolationLevel.READ_UNCOMMITTED:
+    case 'READ_UNCOMMITTED':
       return 'ISOLATION LEVEL READ UNCOMMITTED';
-    case IsolationLevel.READ_COMMITTED:
+    case 'READ_COMMITTED':
       return 'ISOLATION LEVEL READ COMMITTED';
-    case IsolationLevel.REPEATABLE_READ:
+    case 'REPEATABLE_READ':
       return 'ISOLATION LEVEL REPEATABLE READ';
-    case IsolationLevel.SERIALIZABLE:
+    case 'SERIALIZABLE':
       return 'ISOLATION LEVEL SERIALIZABLE';
     default:
       level satisfies never;

@@ -58,13 +58,9 @@ const config: OxlintConfig = defineConfig({
     'promise/always-return': 'off',
     'no-array-reverse': 'off', // Needed for perf reasons
     'no-array-sort': 'off', // Needed for perf reasons
-    'no-named-as-default': 'off', // TODO?
     'no-named-as-default-member': 'off', // Style choice
     'no-shadow': 'off', // I don't like this rule
     'no-underscore-dangle': 'off', // Style choice
-    'no-unnecessary-type-parameters': 'off', // TODO: turn this rule on
-    'no-unsafe-enum-assignment': 'off', // TODO: enable this rule
-    'no-unsafe-enum-comparison': 'off', // TODO: turn this rule on
     'no-unsafe-type-assertion': 'off', // TODO: turn this rule on
 
     // Pedantic
@@ -103,7 +99,6 @@ const config: OxlintConfig = defineConfig({
     'unicorn/no-useless-undefined': 'off', // TODO
     'no-warning-comments': 'off',
     'unicorn/prefer-at': 'off',
-    'typescript/prefer-enum-initializers': 'off', // TODO
     'typescript/prefer-nullish-coalescing': ['error', {ignorePrimitives: true}],
     'unicorn/prefer-number-coercion': 'off',
     'typescript/prefer-promise-reject-errors': [
@@ -126,7 +121,6 @@ const config: OxlintConfig = defineConfig({
     complexity: 'off',
     'typescript/explicit-function-return-type': 'off',
     'typescript/explicit-member-accessibility': 'off', // TODO
-    'typescript/explicit-module-boundary-types': 'off',
     'unicorn/import-style': 'off',
     'unicorn/no-array-for-each': 'off',
     'unicorn/no-array-reduce': 'off',
@@ -155,7 +149,6 @@ const config: OxlintConfig = defineConfig({
     'no-undefined': 'off',
     'no-use-before-define': 'off',
     'no-void': ['error', {allowAsStatement: true}],
-    'typescript/prefer-literal-enum-member': 'off', // TODO
     'unicorn/prefer-node-protocol': 'off', // TODO
     'unicorn/prefer-number-properties': 'off',
     'typescript/promise-function-async': [
@@ -211,7 +204,6 @@ const config: OxlintConfig = defineConfig({
     'unicorn/numeric-separators-style': ['error', {number: {minimumDigits: 4}}],
     'one-var': ['error', 'never'],
     'promise/param-names': 'off',
-    'typescript/parameter-properties': 'off', // TODO: consider this one
     'prefer-arrow-callback': [
       'error',
       {

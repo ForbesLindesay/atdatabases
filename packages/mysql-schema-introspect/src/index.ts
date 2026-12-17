@@ -1,5 +1,5 @@
-export {default as TableType} from './enums/TableType';
-export {default as DataType} from './enums/DataType';
+export type {default as TableType} from './enums/TableType';
+export type {default as DataType} from './enums/DataType';
 
 export type {ColumnType} from './getColumnType';
 export type {Column} from './getColumns';

@@ -20,9 +20,10 @@ export type {SQLQuery, PoolOptions};
 export type {
   Driver,
   Disposable,
+  QueryableType,
   TransactionParentContext,
   TransactionFactory,
   ConnectionFactory,
   Factory,
 };
-export {QueryableType, BaseTransaction, BaseConnection, BaseConnectionPool};
+export {BaseTransaction, BaseConnection, BaseConnectionPool};

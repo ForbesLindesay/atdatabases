@@ -15,9 +15,9 @@ export function sortMigrations<
   );
 }
 
-function insertMigration<T extends {readonly index: number}, S extends T>(
+function insertMigration<T extends {readonly index: number}>(
   migrations: T[],
-  newMigration: S,
+  newMigration: T,
 ): void {
   const indexOfMigrationAfterTheNewOne = migrations.findIndex(
     (m) => m.index > newMigration.index,

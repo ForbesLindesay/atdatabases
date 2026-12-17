@@ -6,7 +6,6 @@ import splitSqlQuery from '@databases/split-sql-query';
 import {assertSqlQuery, type SQLQuery} from '@databases/sql';
 import Factory, {Disposable, TransactionFactory} from './Factory';
 import Driver from './Driver';
-import QueryableType from './QueryableType';
 import {
   executeAndReturnAll,
   executeAndReturnLast,
@@ -30,8 +29,7 @@ export default class BaseConnectionPool<
   TTransaction extends Disposable,
   TDriver extends Driver<any, any>,
 > {
-  public readonly type: QueryableType.ConnectionPool =
-    QueryableType.ConnectionPool;
+  public readonly type = 'CONNECTION_POOL';
 
   protected readonly _pool: ConnectionPool<TDriver>;
   private readonly _factories: Factory<TDriver, TConnection, TTransaction>;

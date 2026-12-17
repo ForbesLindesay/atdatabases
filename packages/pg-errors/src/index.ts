@@ -1,12 +1,25 @@
 import SQLError from './SQLError';
-import SQLErrorCode, {SQLErrorCodes} from './SQLErrorCode';
+import SQLErrorCode, {SQLErrorCodeName} from './SQLErrorCode';
 
 export {type SQLError, SQLErrorCode};
 
-export function isSQLError(error: any): error is SQLError {
+const ReverseLookup = new Map<string, SQLErrorCodeName>(
+  // @ts-expect-error
+  Object.entries(SQLErrorCode).map(([a, b]) => [b, a]),
+);
+
+export function isSQLError(error: unknown): error is SQLError {
   return (
-    error &&
     typeof error === 'object' &&
-    SQLErrorCodes.has((error as SQLError).code)
+    error != null &&
+    ReverseLookup.has((error as SQLError).code)
   );
+}
+
+export function getSQLErrorCodeName(code: SQLErrorCode): SQLErrorCodeName;
+export function getSQLErrorCodeName(code: string): SQLErrorCodeName | undefined;
+export function getSQLErrorCodeName(
+  code: string,
+): SQLErrorCodeName | undefined {
+  return ReverseLookup.get(code);
 }

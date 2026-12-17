@@ -137,12 +137,21 @@ class SelectQueryImplementation<
   public limitCount: number | undefined;
   private _selectFields: SQLQuery | undefined;
 
+  private readonly _sql: SQL;
+  private readonly _tableID: SQLQuery;
+  private readonly _where: SQLQuery;
+  public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>;
   constructor(
-    private readonly _sql: SQL,
-    private readonly _tableID: SQLQuery,
-    private readonly _where: SQLQuery,
-    public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
-  ) {}
+    sql: SQL,
+    tableID: SQLQuery,
+    where: SQLQuery,
+    executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
+  ) {
+    this._sql = sql;
+    this._tableID = tableID;
+    this._where = where;
+    this._executeQuery = executeQuery;
+  }
 
   private _methodCalled: string | undefined;
   private async _getResults(mode: string) {
@@ -183,7 +192,7 @@ class SelectQueryImplementation<
 
   public select<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
-  >(...fields: TKeys) {
+  >(...fields: TKeys): SelectQuery<Pick<TRecord, TKeys[number]>> {
     if (this._selectFields) {
       throw new Error('Cannot call select fields multiple times on one query');
     }
@@ -219,13 +228,15 @@ class SelectQueryImplementation<
 }
 
 class Table<TRecord, TInsertParameters> {
+  private readonly _underlyingDb: Queryable;
   private readonly _tableID: SQLQuery;
   private readonly _value: (columnName: string, value: any) => unknown;
   constructor(
-    private readonly _underlyingDb: Queryable,
+    underlyingDb: Queryable,
     tableName: SQLQuery,
     serializeValue: (columnName: string, value: unknown) => unknown,
   ) {
+    this._underlyingDb = underlyingDb;
     this._tableID = tableName;
     this._value = (c, v) => serializeValue(c, v);
   }
@@ -312,9 +323,7 @@ class Table<TRecord, TInsertParameters> {
     );
   }
 
-  async insertOrIgnore<TRecordsToInsert extends readonly TInsertParameters[]>(
-    ...rows: TRecordsToInsert
-  ): Promise<void> {
+  async insertOrIgnore(...rows: readonly TInsertParameters[]): Promise<void> {
     const {sql} = this._underlyingDb;
     await this._insert(() => sql`ON CONFLICT DO NOTHING`, ...rows);
   }

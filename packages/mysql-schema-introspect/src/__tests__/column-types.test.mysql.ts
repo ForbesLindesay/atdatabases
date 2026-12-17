@@ -1,7 +1,11 @@
 import connect, {sql} from '@databases/mysql';
 import {readFileSync, writeFileSync} from 'fs';
-import {DataType} from '..';
 import getColumns from '../getColumns';
+import {
+  DataTypeValues_Simple,
+  DataTypeValues_WithLength,
+} from '../enums/DataType';
+import DataTypeAliases from '../DataTypeAliases';
 
 const db = connect({bigIntMode: 'number'});
 
@@ -57,8 +61,6 @@ const TYPE_NAMES_WITH_TWO_LENGTHS = new Set(['DECIMAL', 'NUMERIC']);
 const TYPE_NAMES_WITH_LENGTH = new Set(['VARCHAR', 'VARBINARY']);
 const TYPE_NAMES_WITH_VALUES = new Set(['ENUM', 'SET']);
 
-// Newer versions of MySQL have renamed some types
-const aliases = new Map([[`geometrycollection`, `geomcollection`]]);
 function getSuffix(typeName: string) {
   if (TYPE_NAMES_WITH_TWO_LENGTHS.has(typeName)) {
     return `(10,5)`;
@@ -94,14 +96,43 @@ test('column-types', async () => {
   `);
   const dataTypes = new Set([
     ...dataTypeRows.map(
-      (d: any): string => aliases.get(d.data_type) ?? d.data_type,
+      (d: any): string => DataTypeAliases.get(d.data_type) ?? d.data_type,
     ),
-    ...Object.values(DataType),
+    ...DataTypeValues_Simple,
+    ...DataTypeValues_WithLength,
+    'decimal',
+    'enum',
+    'set',
   ]);
-  const actualString = `enum DataType {\n${[...dataTypes]
-    .sort()
-    .map((dt) => `  ${dt} = '${dt}',`)
-    .join(`\n`)}\n}\nexport default DataType;\n`;
+
+  const otherDataTypes: string[] = [];
+  const groups: Partial<
+    Record<ReturnType<typeof getDataTypeCategory>, string[]>
+  > = {
+    Simple: [],
+    WithLength: [],
+  };
+  for (const dataType of [...dataTypes].sort((a, b) => a.localeCompare(b))) {
+    (groups[getDataTypeCategory(dataType)] ?? otherDataTypes).push(dataType);
+  }
+  const actualString = [
+    ...Object.entries(groups).map(([groupName, dataTypes]) =>
+      [
+        `export type DataType_${groupName} =`,
+        dataTypes.map((t) => `  | '${t}'`).join(`\n`) + `;`,
+        ``,
+        `export const DataTypeValues_${groupName}: readonly DataType_${groupName}[] = [`,
+        ...dataTypes.map((t) => `  '${t}',`),
+        `];`,
+        ``,
+      ].join(`\n`),
+    ),
+    `type DataType =`,
+    ...Object.keys(groups).map((groupName) => `  | DataType_${groupName}`),
+    otherDataTypes.map((t) => `  | '${t}'`).join(`\n`) + `;`,
+    `export default DataType;`,
+    ``,
+  ].join(`\n`);
   const expectedString = readFileSync(
     `${__dirname}/../enums/DataType.ts`,
     `utf8`,
@@ -667,3 +698,20 @@ test('column-types', async () => {
 
   await db.dispose();
 });
+
+function getDataTypeCategory(dataType: string) {
+  switch (dataType) {
+    case 'binary':
+    case 'char':
+    case 'varbinary':
+    case 'varchar':
+    case 'bit':
+      return 'WithLength';
+    case 'decimal':
+    case 'enum':
+    case 'set':
+      return 'Other';
+    default:
+      return 'Simple';
+  }
+}

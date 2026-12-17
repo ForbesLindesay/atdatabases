@@ -2,7 +2,6 @@ import {
   Connection,
   pgFormat,
   Queryable,
-  QueryableType,
   QueryStreamOptions,
   sql,
   SQL,
@@ -12,7 +11,7 @@ import {
 } from '@databases/pg';
 
 export default class Cluster implements Queryable {
-  public readonly type: QueryableType = QueryableType.Cluster;
+  public readonly type = 'CLUSTER';
   public readonly sql: SQL = sql;
 
   private readonly _primary: Queryable;

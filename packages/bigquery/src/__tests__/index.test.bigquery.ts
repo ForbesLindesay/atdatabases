@@ -3,7 +3,6 @@ import connect, {
   BigQueryDate,
   BigQueryDatetime,
   BigQueryInt,
-  BigQueryTableType,
   BigQueryTime,
   BigQueryTimestamp,
   sql,
@@ -21,7 +20,7 @@ const db = connect({location: `EU`, projectId: `forbeslindesay`});
 
 test(`create a table`, async () => {
   await db.dataset(`atdatabases_test`).createTable(tableName, {
-    type: BigQueryTableType.Table,
+    type: 'TABLE',
     fields: [
       {name: `id`, type: `INT64`},
       {name: `decimal_number`, type: `NUMERIC`},

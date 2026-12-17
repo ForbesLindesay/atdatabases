@@ -28,7 +28,7 @@ export default interface Queryable {
  * queries fail or if the function throws an exception.
  */
 export interface Transaction extends Queryable {
-  readonly type: QueryableType.Transaction;
+  readonly type: 'TRANSACTION';
 
   /**
    * Obtain exclusive transaction level advisory lock for
@@ -76,7 +76,7 @@ export interface Transaction extends Queryable {
  * "Queryable".
  */
 export interface Connection extends Queryable {
-  readonly type: QueryableType.Connection;
+  readonly type: 'CONNECTION';
   task<T>(fn: (connection: Connection) => Promise<T>): Promise<T>;
 }
 
@@ -88,7 +88,7 @@ export interface Connection extends Queryable {
  * behaviour when running many operations in parallel.
  */
 export interface ConnectionPool extends Queryable {
-  readonly type: QueryableType.ConnectionPool;
+  readonly type: 'CONNECTION_POOL';
   task<T>(fn: (connection: Connection) => Promise<T>): Promise<T>;
 
   dispose(): Promise<void>;
@@ -116,11 +116,11 @@ export interface ConnectionPool extends Queryable {
 export function isConnectionPool(
   queryable: Queryable,
 ): queryable is ConnectionPool {
-  return queryable.type === QueryableType.ConnectionPool;
+  return queryable.type === 'CONNECTION_POOL';
 }
 export function isConnection(queryable: Queryable): queryable is Connection {
-  return queryable.type === QueryableType.Connection;
+  return queryable.type === 'CONNECTION';
 }
 export function isTransaction(queryable: Queryable): queryable is Transaction {
-  return queryable.type === QueryableType.Transaction;
+  return queryable.type === 'TRANSACTION';
 }

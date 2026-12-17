@@ -102,9 +102,9 @@ function getType(
   }
 }
 enum SqlState {
-  None,
-  Keyword,
-  Template,
+  None = 0,
+  Keyword = 1,
+  Template = 2,
 }
 
 function simplifyResult(

@@ -1,4 +1,4 @@
-import connect, {IsolationLevel, sql, Transaction} from '..';
+import connect, {sql, Transaction} from '..';
 
 vi.setConfig({testTimeout: 30_000});
 
@@ -107,13 +107,13 @@ test('serializable', async () => {
       db.tx(
         async (tx) => await transaction(tx, {from: 1, to: 2, wait: waitA}),
         {
-          isolationLevel: IsolationLevel.SERIALIZABLE,
+          isolationLevel: 'SERIALIZABLE',
         },
       ),
       db.tx(
         async (tx) => await transaction(tx, {from: 2, to: 1, wait: waitB}),
         {
-          isolationLevel: IsolationLevel.SERIALIZABLE,
+          isolationLevel: 'SERIALIZABLE',
         },
       ),
     ]),
@@ -133,7 +133,7 @@ test('serializable - with retry', async () => {
         await transaction(tx, {from: 1, to: 2, wait: waitA});
       },
       {
-        isolationLevel: IsolationLevel.SERIALIZABLE,
+        isolationLevel: 'SERIALIZABLE',
         retrySerializationFailures: true,
       },
     ),
@@ -143,7 +143,7 @@ test('serializable - with retry', async () => {
         await transaction(tx, {from: 2, to: 1, wait: waitB});
       },
       {
-        isolationLevel: IsolationLevel.SERIALIZABLE,
+        isolationLevel: 'SERIALIZABLE',
         retrySerializationFailures: true,
       },
     ),

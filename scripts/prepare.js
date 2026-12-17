@@ -153,7 +153,7 @@ readdirSync(__dirname + '/../packages').forEach((directory) => {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "rootDir": "src",
-    "outDir": "lib",
+    "outDir": "lib",${directory === `pg-schema-introspect` ? `\n    "erasableSyntaxOnly": false,` : ``}
   },
 }
 `,

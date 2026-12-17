@@ -1,9 +1,4 @@
-import {MySqlTypesPrimaryKeyTypeMode} from '@databases/mysql-config';
-import {
-  Column,
-  TableDetails,
-  TableType,
-} from '@databases/mysql-schema-introspect';
+import {Column, TableDetails} from '@databases/mysql-schema-introspect';
 import {
   FileContext,
   FileExport,
@@ -18,7 +13,7 @@ export default function printTableDetails(
   context: PrintContext<TypeID>,
   options: MySqlPrintOptions,
 ): {DatabaseRecord: FileExport; InsertParameters: FileExport} {
-  if (type.tableType !== TableType.BaseTable) {
+  if (type.tableType !== 'BASE TABLE') {
     throw new Error(
       'printTableDetails only supports base tables at the moment.',
     );
@@ -168,8 +163,8 @@ function handleBrand(
     options,
   )}`;
   switch (options.primaryKeyTypeMode) {
-    case MySqlTypesPrimaryKeyTypeMode.strict_brand:
-    case MySqlTypesPrimaryKeyTypeMode.loose_brand:
+    case 'strict_brand':
+    case 'loose_brand':
       return file.getImport(
         context.pushTypeDeclaration(
           {
@@ -180,9 +175,9 @@ function handleBrand(
           (identifierName) => [`type ${identifierName} = ${typeStr}`],
         ),
       );
-    case MySqlTypesPrimaryKeyTypeMode.inline_loose_brand:
-    case MySqlTypesPrimaryKeyTypeMode.inline_strict_brand:
-    case MySqlTypesPrimaryKeyTypeMode.inline_no_brand:
+    case 'inline_loose_brand':
+    case 'inline_strict_brand':
+    case 'inline_no_brand':
       return typeStr;
     default:
       options.primaryKeyTypeMode satisfies never;
@@ -192,13 +187,13 @@ function handleBrand(
 
 function getBrand(column: Column, options: MySqlPrintOptions): string {
   switch (options.primaryKeyTypeMode) {
-    case MySqlTypesPrimaryKeyTypeMode.inline_loose_brand:
-    case MySqlTypesPrimaryKeyTypeMode.loose_brand:
+    case 'inline_loose_brand':
+    case 'loose_brand':
       return ` & {readonly __brand?: '${column.tableName}_${column.columnName}'}`;
-    case MySqlTypesPrimaryKeyTypeMode.inline_strict_brand:
-    case MySqlTypesPrimaryKeyTypeMode.strict_brand:
+    case 'inline_strict_brand':
+    case 'strict_brand':
       return ` & {readonly __brand: '${column.tableName}_${column.columnName}'}`;
-    case MySqlTypesPrimaryKeyTypeMode.inline_no_brand:
+    case 'inline_no_brand':
       return '';
     default:
       options.primaryKeyTypeMode satisfies never;
