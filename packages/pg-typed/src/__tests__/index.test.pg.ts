@@ -82,10 +82,9 @@ test('create users', async () => {
       caption: null,
     },
   );
-  const photoRecords = await photos(db)
-    .find({owner_user_id: forbes.id})
-    .orderByAsc('cdn_url')
-    .limit(2);
+  const photoRecords = await db.query(
+    photos(db).find({owner_user_id: forbes.id}).orderByAsc('cdn_url').limit(2),
+  );
   expect(photoRecords.map((p) => p.cdn_url)).toMatchInlineSnapshot(`
     [
       "http://example.com/1",
@@ -93,10 +92,9 @@ test('create users', async () => {
     ]
   `);
 
-  const photoRecordsDesc = await photos(db)
-    .find({owner_user_id: forbes.id})
-    .orderByDesc('cdn_url')
-    .limit(2);
+  const photoRecordsDesc = await db.query(
+    photos(db).find({owner_user_id: forbes.id}).orderByDesc('cdn_url').limit(2),
+  );
   expect(photoRecordsDesc.map((p) => p.cdn_url)).toMatchInlineSnapshot(`
     [
       "http://example.com/3",
@@ -138,7 +136,9 @@ test('create users', async () => {
   await photos(db).delete({cdn_url: 'http://example.com/2'});
 
   expect(
-    (await photos(db).find().orderByAsc('cdn_url').all()).map((u) => u.cdn_url),
+    (await db.query(photos(db).find().orderByAsc('cdn_url'))).map(
+      (u) => u.cdn_url,
+    ),
   ).toMatchInlineSnapshot(`
     [
       "http://example.com/1",
@@ -157,14 +157,16 @@ test('create users', async () => {
   expect(martin.bio).toBe('Updated bio');
 
   expect(
-    (await users(db).find().orderByAsc('screen_name').first())?.screen_name,
+    (await db.queryOne(users(db).find().orderByAsc('screen_name').first()))
+      ?.screen_name,
   ).toMatchInlineSnapshot(`"Ellie"`);
   expect(
-    (await users(db).find().orderByDesc('screen_name').first())?.screen_name,
+    (await db.queryOne(users(db).find().orderByDesc('screen_name').first()))
+      ?.screen_name,
   ).toMatchInlineSnapshot(`"Martin"`);
 
   expect(
-    (await users(db).find().orderByAsc('screen_name').all()).map((u) => [
+    (await db.query(users(db).find().orderByAsc('screen_name'))).map((u) => [
       u.screen_name,
       u.bio,
     ]),
@@ -193,13 +195,15 @@ test('create users', async () => {
     {cdn_url: 'http://example.com/3'},
     {caption: 'Hello World'},
   );
-  expect(await photos(db).find({caption: null}).orderByAsc('id').all()).toEqual(
-    (await photos(db).find().orderByAsc('id').all()).filter(
+  expect(
+    await db.query(photos(db).find({caption: null}).orderByAsc('id')),
+  ).toEqual(
+    (await db.query(photos(db).find().orderByAsc('id'))).filter(
       (p) => p.caption === null,
     ),
   );
   expect(
-    (await photos(db).find({caption: null}).orderByAsc('id').all()).map(
+    (await db.query(photos(db).find({caption: null}).orderByAsc('id'))).map(
       (p) => ({
         caption: p.caption,
         cdn_url: p.cdn_url,

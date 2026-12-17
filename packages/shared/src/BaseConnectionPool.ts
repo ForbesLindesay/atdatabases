@@ -104,12 +104,14 @@ export default class BaseConnectionPool<
   async query<T>(query: SqlQuery<T>): Promise<T[]> {
     assertSqlQuery(query);
     this._throwIfDisposed();
+    if (query.isEmpty) return [];
 
     return this._withDriverFromPool(queryInternal, splitSqlQuery(query));
   }
   async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
-    this._throwIfDisposed();
     assertSqlQuery(query);
+    this._throwIfDisposed();
+    if (query.isEmpty) return undefined;
     const results = await this._withDriverFromPool(
       queryInternal,
       splitSqlQuery(query),

@@ -1,11 +1,14 @@
-import {NoResultFoundError, Queryable, sql, SqlQuery} from '@databases/pg';
+import {
+  Queryable,
+  sql,
+  SqlPart,
+  SqlQuery,
+  SqlQueryBuilder,
+  SqlQueryBuildResult,
+} from '@databases/pg';
 import {WhereCombinedCondition, WhereCondition} from './WhereCondition';
 
 export type UnorderedSelectQueryMethods =
-  | 'toSql'
-  | 'one'
-  | 'oneRequired'
-  | 'all'
   | 'select'
   | 'distinct'
   | 'orderByAscDistinct'
@@ -18,13 +21,10 @@ export type SelectQueryMethods =
   | 'first'
   | 'limit';
 export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
-  toSql(): SqlQuery<TRecord>;
-
-  one(): Promise<TRecord | undefined>;
-  oneRequired(): Promise<TRecord>;
-  all(): Promise<TRecord[]>;
-  first(): Promise<TRecord | undefined>;
-  limit(count: number): Promise<TRecord[]>;
+  first(): PartialSelectQuery<TRecord, Exclude<TMethods, 'first' | 'limit'>>;
+  limit(
+    count: number,
+  ): PartialSelectQuery<TRecord, Exclude<TMethods, 'first' | 'limit'>>;
 
   select<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
@@ -86,7 +86,7 @@ export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
 export type PartialSelectQuery<
   TRecord,
   TMethods extends SelectQueryMethods,
-> = Pick<SelectQuery<TRecord, TMethods>, TMethods>;
+> = Pick<SelectQuery<TRecord, TMethods>, TMethods> & SqlQuery<TRecord>;
 
 export type UnorderedSelectQuery<TRecord> = PartialSelectQuery<
   TRecord,
@@ -109,12 +109,12 @@ export function createSelectQuery<TRecord>(
   );
 }
 
-class SelectQueryImplementation<TRecord> implements SelectQuery<
-  TRecord,
-  SelectQueryMethods
-> {
+class SelectQueryImplementation<TRecord>
+  extends SqlQueryBuilder<TRecord>
+  implements SelectQuery<TRecord, SelectQueryMethods>
+{
   private readonly _tableId: SqlQuery;
-  private readonly _tableName: string;
+  public readonly tableName: string;
   private readonly _value: (columnName: string, value: any) => unknown;
   private readonly _whereCondition: SqlQuery | boolean;
   public readonly _db: Queryable;
@@ -135,27 +135,15 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     whereCondition: SqlQuery | boolean,
     db: Queryable,
   ) {
+    super();
     this._tableId = tableId;
-    this._tableName = tableName;
+    this.tableName = tableName;
     this._value = value;
     this._whereCondition = whereCondition;
     this._db = db;
   }
 
-  private _methodCalled: string | undefined;
-  private async _getResults(methodName: string): Promise<TRecord[]> {
-    const query = this._toSql(false, methodName);
-    if (!query) return [];
-    return this._db.query(query);
-  }
-
-  private _toSql(required: boolean, methodName: string): SqlQuery<TRecord> | undefined {
-    if (this._methodCalled) {
-      throw new Error(
-        `You cannot use the same query multiple times. ${this._methodCalled} has already been called on this query.`,
-      );
-    }
-    this._methodCalled = methodName;
+  protected _build(): SqlQueryBuildResult {
     const selectFields = this._selectFields;
     const orderByQueries = this._orderByQueries;
     const limitCount = this._limitCount;
@@ -176,51 +164,56 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
             this._value,
           );
 
-    if (whereCondition === false && !required) return undefined;
-
-    return sql
-      .join(
-        [
-          sql`SELECT`,
-          distinctColumnNames?.length
-            ? sql`DISTINCT ON (${sql.join(
-                distinctColumnNames.map((f) => sql.ident(f)),
-                `,`,
-              )})`
-            : distinctColumnNames
-              ? sql`DISTINCT`
-              : null,
-          selectFields
-            ? sql.join(
-                selectFields.map((f) => sql.ident(f)),
-                ',',
-              )
-            : sql`*`,
-          sql`FROM ${this._tableId}`,
-          whereCondition === true
-            ? null
-            : whereCondition === false
-              ? sql`WHERE FALSE`
-              : sql`WHERE ${whereCondition}`,
-          orderByQueries.length
-            ? sql`ORDER BY ${sql.join(
-                orderByQueries.map((q) =>
-                  q.direction === 'ASC'
-                    ? sql`${sql.ident(q.columnName)} ASC`
-                    : sql`${sql.ident(q.columnName)} DESC`,
-                ),
-                sql`, `,
-              )}`
-            : null,
-          limitCount ? sql`LIMIT ${limitCount}` : null,
-        ].filter(<T>(v: T): v is Exclude<T, null> => v !== null),
-        sql` `,
-      )
-      .setTableName(this._tableName);
+    const parts: SqlPart[] = [sql.parts.raw`SELECT `];
+    if (distinctColumnNames?.length) {
+      parts.push(
+        ...sql` DISTINCT ON (${sql.join(
+          distinctColumnNames.map((f) => sql.ident(f)),
+          `,`,
+        )}) `.parts,
+      );
+    } else if (distinctColumnNames) {
+      parts.push(sql.parts.raw`DISTINCT `);
+    }
+    if (selectFields) {
+      parts.push(
+        ...sql.join(
+          selectFields.map((f) => sql.ident(f)),
+          ',',
+        ).parts,
+      );
+    } else {
+      parts.push(sql.parts.raw`*`);
+    }
+    parts.push(sql.parts.raw` FROM `);
+    parts.push(...this._tableId.parts);
+    if (whereCondition === true) {
+      // no condition
+    } else if (whereCondition === false) {
+      parts.push(sql.parts.raw` WHERE FALSE`);
+    } else {
+      parts.push(sql.parts.raw` WHERE `, ...whereCondition.parts);
+    }
+    if (orderByQueries.length) {
+      parts.push(
+        ...sql` ORDER BY ${sql.join(
+          orderByQueries.map((q) =>
+            q.direction === 'ASC'
+              ? sql`${sql.ident(q.columnName)} ASC`
+              : sql`${sql.ident(q.columnName)} DESC`,
+          ),
+          sql`, `,
+        )}`.parts,
+      );
+    }
+    if (limitCount) {
+      parts.push(sql.parts.raw` LIMIT `, sql.parts.value(limitCount));
+    }
+    return {isEmpty: whereCondition === false, parts};
   }
 
-  public toSql(): SqlQuery {
-    return this._toSql(true, `toSql`)!;
+  public toSql(): SqlQuery<TRecord> {
+    return this;
   }
 
   public distinct(...columnNames: readonly (keyof TRecord)[]) {
@@ -273,46 +266,23 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     TKeys extends readonly [keyof TRecord, ...(readonly (keyof TRecord)[])],
   >(
     ...fields: TKeys
-  ): SelectQuery<Pick<TRecord, TKeys[number]>, SelectQueryMethods> {
+  ): PartialSelectQuery<Pick<TRecord, TKeys[number]>, SelectQueryMethods> {
     if (this._selectFields) {
       throw new Error('Cannot call select fields multiple times on one query');
     }
     this._selectFields = fields as readonly string[];
     return this;
   }
-
-  public async all() {
-    return await this._getResults('all');
-  }
-  public async limit(count: number) {
+  public limit(count: number) {
     if (!this._orderByQueries.length) {
       throw new Error(
         'You cannot call "limit" until after you call "orderByAsc" or "orderByDesc".',
       );
     }
     this._limitCount = count;
-    return await this._getResults('limit');
+    return this;
   }
-  public async first() {
-    if (!this._orderByQueries.length) {
-      throw new Error(
-        'You cannot call "first" until after you call "orderByAsc" or "orderByDesc".',
-      );
-    }
-    this._limitCount = 1;
-    const sql = this._toSql(false, 'first');
-    if (!sql) return undefined;
-    return this._db.queryOne(sql);
-  }
-  public async one() {
-    const sql = this._toSql(false, 'one');
-    if (!sql) return undefined;
-    return this._db.queryOne(sql);
-  }
-  public async oneRequired() {
-    const query = this._toSql(false, 'oneRequired');
-    if (!query)
-      throw new NoResultFoundError(sql``.setTableName(this._tableName));
-    return this._db.queryOneRequired(query);
+  public first() {
+    return this.limit(1);
   }
 }

@@ -1,7 +1,8 @@
-export type {SqlApi} from './api';
-export {assertSqlQuery, isSqlQuery, default} from './api';
-export type {SqlPart} from './SqlPart';
-export {SqlPartType} from './SqlPart';
+export {assertSqlQuery, isSqlQuery, type SqlApi, default} from './api';
+export {SqlPartType, type SqlPart} from './SqlPart';
 export type {default as SqlQuery} from './SqlQuery';
-export {default as SqlQueryBuilder} from './SqlQueryBuilder';
+export {
+  default as SqlQueryBuilder,
+  type SqlQueryBuildResult,
+} from './SqlQueryBuilder';
 export type {FormattedQuery, FormatConfig} from './types';

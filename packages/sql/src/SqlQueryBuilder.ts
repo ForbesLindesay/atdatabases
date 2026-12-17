@@ -1,7 +1,7 @@
 import {SqlPart} from './SqlPart';
 import SqlQuery from './SqlQuery';
 
-interface SqlQueryBuildResult {
+export interface SqlQueryBuildResult {
   readonly isEmpty: boolean;
   readonly parts: readonly SqlPart[];
 }

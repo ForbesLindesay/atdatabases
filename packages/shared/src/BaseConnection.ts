@@ -75,6 +75,7 @@ export default class BaseConnection<
   async query<T>(query: SqlQuery<T>): Promise<T[]> {
     assertSqlQuery(query);
     this._throwIfDisposed();
+    if (query.isEmpty) return [];
     await this._lock.acquireLock();
     try {
       return await queryInternal(this._driver, splitSqlQuery(query));
@@ -83,10 +84,11 @@ export default class BaseConnection<
     }
   }
   async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
+    assertSqlQuery(query);
     this._throwIfDisposed();
+    if (query.isEmpty) return undefined;
     await this._lock.acquireLock();
     try {
-      assertSqlQuery(query);
       const results = await queryInternal(this._driver, splitSqlQuery(query));
       if (!results.length) return undefined;
       if (results.length > 1) throw new MultipleResultsFoundError(query);

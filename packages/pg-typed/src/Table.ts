@@ -506,13 +506,15 @@ export class Table<TRecord, TInsertParameters> {
   }
 
   // throws if > 1 row matches
-  async findOne(whereValues: WhereCondition<TRecord>): Promise<TRecord | null> {
-    return await this.find(whereValues).one();
+  async findOne(
+    whereValues: WhereCondition<TRecord>,
+  ): Promise<TRecord | undefined> {
+    return await this._underlyingDb.queryOne(this.find(whereValues));
   }
   async findOneRequired(
     whereValues: WhereCondition<TRecord>,
   ): Promise<TRecord> {
-    return await this.find(whereValues).oneRequired();
+    return await this._underlyingDb.queryOneRequired(this.find(whereValues));
   }
 
   async count(whereValues: WhereCondition<TRecord> = {}): Promise<number> {

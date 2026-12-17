@@ -76,8 +76,11 @@ test('insert query', async () => {
 
 test('select query', async () => {
   expect(
-    (await users(cluster).find().orderByAsc('screen_name').first())
-      ?.screen_name,
+    (
+      await cluster.queryOne(
+        users(cluster).find().orderByAsc('screen_name').first(),
+      )
+    )?.screen_name,
   ).toBe('Jane');
 
   expect(primaryQueries).toHaveLength(0);

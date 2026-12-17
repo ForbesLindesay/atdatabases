@@ -75,6 +75,7 @@ export default class BaseTransaction<
   async query<T>(query: SqlQuery<T>): Promise<T[]> {
     assertSqlQuery(query);
     this._throwIfDisposed();
+    if (query.isEmpty) return [];
     await this._lock.acquireLock();
     try {
       return await executeAndReturnLast(this._driver, splitSqlQuery(query));
@@ -83,10 +84,11 @@ export default class BaseTransaction<
     }
   }
   async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
+    assertSqlQuery(query);
     this._throwIfDisposed();
+    if (query.isEmpty) return undefined;
     await this._lock.acquireLock();
     try {
-      assertSqlQuery(query);
       const results = await executeAndReturnLast(
         this._driver,
         splitSqlQuery(query),
