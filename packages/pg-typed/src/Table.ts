@@ -8,7 +8,11 @@ import {DatabaseSchemaTable} from './DatabaseSchema';
 import {Queryable, sql, SqlQuery} from '@databases/pg';
 import {WhereCombinedCondition, WhereCondition} from './WhereCondition';
 import {createSelectQuery, UnorderedSelectQuery} from './SelectQuery';
-import {createModifyRowsQuery, ModifyRowsQuery} from './ModifyRowsQuery';
+import {
+  createModifyRowsQuery,
+  InsertRowsQuery,
+  ModifyRowsQuery,
+} from './ModifyRowsQuery';
 import {FieldCondition} from './FieldCondition';
 import {inQueryResults} from './QueryUtilities';
 
@@ -114,47 +118,6 @@ export class Table<TRecord, TInsertParameters> {
     return query === true ? sql`TRUE` : query === false ? sql`FALSE` : query;
   }
 
-  private _bulkInsert<
-    TColumnsToInsert extends readonly [
-      ...(readonly (keyof TInsertParameters)[]),
-    ],
-  >(
-    {
-      columnsToInsert,
-      records,
-    }: {
-      readonly columnsToInsert: TColumnsToInsert;
-      readonly records: readonly BulkInsertRecord<
-        TInsertParameters,
-        TColumnsToInsert[number]
-      >[];
-    },
-    onConflict: SqlQuery | null,
-  ): ModifyRowsQuery<TRecord> {
-    const bulkOperationOptions = this._getBulkOperationOptions();
-    if (records.length === 0) {
-      return createModifyRowsQuery(this.tableName, [], true);
-    }
-    const statement = bulkInsertStatement<keyof TInsertParameters>({
-      ...bulkOperationOptions,
-      // oxlint-disable-next-line typescript/require-array-sort-compare
-      columnsToInsert: [
-        ...new Set([
-          ...columnsToInsert,
-          ...bulkOperationOptions.requiredInsertColumnNames,
-        ]),
-      ].sort(),
-      records,
-    });
-    return createModifyRowsQuery(
-      this.tableName,
-      onConflict
-        ? [...statement.parts, sql.parts.raw` `, ...onConflict.parts]
-        : [...statement.parts],
-      false,
-    );
-  }
-
   bulkInsert<
     TColumnsToInsert extends readonly [
       ...(readonly (keyof TInsertParameters)[]),
@@ -165,10 +128,27 @@ export class Table<TRecord, TInsertParameters> {
       TInsertParameters,
       TColumnsToInsert[number]
     >[];
-  }): ModifyRowsQuery<TRecord> {
-    return this._bulkInsert(options, null);
+  }): InsertRowsQuery<TRecord> {
+    const bulkOperationOptions = this._getBulkOperationOptions();
+    if (options.records.length === 0) {
+      return createModifyRowsQuery(this.tableName, [], true);
+    }
+    // oxlint-disable-next-line typescript/require-array-sort-compare
+    const columnsToInsert = [
+      ...new Set([
+        ...options.columnsToInsert,
+        ...bulkOperationOptions.requiredInsertColumnNames,
+      ]),
+    ].sort();
+    const statement = bulkInsertStatement<keyof TInsertParameters>({
+      ...bulkOperationOptions,
+      columnsToInsert,
+      records: options.records,
+    });
+    return createModifyRowsQuery(this.tableName, [...statement.parts], false, {
+      columnsBeingInserted: columnsToInsert,
+    });
   }
-
   bulkInsertOrIgnore<
     TColumnsToInsert extends readonly [
       ...(readonly (keyof TInsertParameters)[]),
@@ -180,12 +160,11 @@ export class Table<TRecord, TInsertParameters> {
       TColumnsToInsert[number]
     >[];
   }): ModifyRowsQuery<TRecord> {
-    return this._bulkInsert(options, sql`ON CONFLICT DO NOTHING`);
+    return this.bulkInsert(options).onConflictDoNothing();
   }
-
   bulkInsertOrUpdate<
     TColumnsToInsert extends readonly [
-      ...(readonly (keyof TInsertParameters)[]),
+      ...(readonly (keyof TInsertParameters & keyof TRecord)[]),
     ],
   >({
     columnsThatConflict,
@@ -206,18 +185,9 @@ export class Table<TRecord, TInsertParameters> {
       TColumnsToInsert[number]
     >[];
   }): ModifyRowsQuery<TRecord> {
-    return this._bulkInsert(
-      options,
-      sql`ON CONFLICT (${sql.join(
-        columnsThatConflict.map((k) => sql.ident(k)),
-        sql`, `,
-      )}) DO UPDATE SET ${sql.join(
-        columnsToUpdate.map(
-          (key) => sql`${sql.ident(key)}=EXCLUDED.${sql.ident(key)}`,
-        ),
-        sql`, `,
-      )}`,
-    );
+    return this.bulkInsert(options)
+      .onConflict(...columnsThatConflict)
+      .doUpdate(...columnsToUpdate);
   }
 
   bulkFind<TWhereColumns extends readonly [...(readonly (keyof TRecord)[])]>({
@@ -309,21 +279,15 @@ export class Table<TRecord, TInsertParameters> {
     );
   }
 
-  private _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
-    onConflict:
-      | null
-      | ((columnNames: (keyof TRecordsToInsert[number])[]) => SqlQuery),
-    ...rows: TRecordsToInsert
-  ): ModifyRowsQuery<TRecord> {
+  insert(...rows: readonly TInsertParameters[]): InsertRowsQuery<TRecord> {
     if (rows.length === 0)
       return createModifyRowsQuery(this.tableName, [], true);
-    const columnNamesSet = new Set<keyof TRecordsToInsert[number]>();
+    const columnNamesSet = new Set<string>();
     for (const row of rows) {
       for (const columnName of Object.keys(row as any)) {
-        columnNamesSet.add(columnName as keyof typeof row);
+        columnNamesSet.add(columnName);
       }
     }
-    // oxlint-disable-next-line typescript/require-array-sort-compare
     const columnNames = [...columnNamesSet].sort();
     const columnNamesSql = sql.join(
       columnNames.map((columnName) => sql.ident(columnName)),
@@ -334,7 +298,9 @@ export class Table<TRecord, TInsertParameters> {
         sql`(${sql.join(
           columnNames.map((columnName) =>
             columnName in (row as any)
-              ? sql.value(this._value(columnName as string, row[columnName]))
+              ? sql.value(
+                  this._value(columnName, row[columnName as keyof typeof row]),
+                )
               : sql`DEFAULT`,
           ),
           `,`,
@@ -349,102 +315,32 @@ export class Table<TRecord, TInsertParameters> {
       sql.parts.raw`) VALUES `,
       ...sql.join(values, `,`).parts,
     ];
-    if (onConflict) {
-      parts.push(...onConflict(columnNames).parts);
-    }
-    return createModifyRowsQuery(this.tableName, parts, false);
+    return createModifyRowsQuery(this.tableName, parts, false, {
+      columnsBeingInserted: columnNames,
+    });
   }
-
-  insert<TRecordsToInsert extends readonly TInsertParameters[]>(
-    ...rows: keyof TRecordsToInsert[number] extends keyof TInsertParameters
-      ? TRecordsToInsert
-      : readonly ({
-          readonly [key in keyof TInsertParameters]: TInsertParameters[key];
-        } & {
-          readonly [
-            key in Exclude<
-              keyof TRecordsToInsert[number],
-              keyof TInsertParameters
-            >
-          ]: never;
-        })[]
-  ): ModifyRowsQuery<TRecord> {
-    return this._insert(null, ...rows) as any;
-  }
-
-  insertOrUpdate<TRecordsToInsert extends readonly TInsertParameters[]>(
+  insertOrUpdate(
     options:
       | readonly [keyof TRecord, ...(keyof TRecord)[]]
       | {
           onConflict: readonly [keyof TRecord, ...(keyof TRecord)[]];
           set?: readonly [keyof TRecord, ...(keyof TRecord)[]];
           doNotSet?: undefined;
-        }
-      | {
-          onConflict: readonly [keyof TRecord, ...(keyof TRecord)[]];
-          set?: undefined;
-          doNotSet?: readonly [keyof TRecord, ...(keyof TRecord)[]];
         },
-    ...rows: keyof TRecordsToInsert[number] extends keyof TInsertParameters
-      ? TRecordsToInsert
-      : readonly ({[key in keyof TInsertParameters]: TInsertParameters[key]} & {
-          [
-            key in Exclude<
-              keyof TRecordsToInsert[number],
-              keyof TInsertParameters
-            >
-          ]: never;
-        })[]
+    ...rows: readonly TInsertParameters[]
   ): ModifyRowsQuery<TRecord> {
-    const getOption = (
-      k: 'onConflict' | 'set' | 'doNotSet',
-    ): readonly (keyof TRecord)[] | undefined => {
-      return Array.isArray(options) ? undefined : (options as any)[k];
-    };
-    const conflictKeys =
-      getOption('onConflict') ?? (options as readonly (keyof TRecord)[]);
-    const set = getOption('set');
-    const doNotSet = getOption('doNotSet');
-
-    return this._insert(
-      (columnNames) => {
-        let updateKeys: readonly (string | number | symbol)[] = columnNames;
-        if (set) {
-          updateKeys = set;
-        }
-        if (doNotSet) {
-          const keysNotToSet = new Set<string | number | symbol>(doNotSet);
-          updateKeys = updateKeys.filter((key) => !keysNotToSet.has(key));
-        }
-        return sql`ON CONFLICT (${sql.join(
-          conflictKeys.map((k) => sql.ident(k)),
-          sql`, `,
-        )}) DO UPDATE SET ${sql.join(
-          updateKeys.map(
-            (key) => sql`${sql.ident(key)}=EXCLUDED.${sql.ident(key)}`,
-          ),
-          sql`, `,
-        )}`;
-      },
-      ...rows,
-    ) as any;
+    const onConflict = isReadOnlyNonEmptyArray(options)
+      ? options
+      : options.onConflict;
+    const set = isReadOnlyNonEmptyArray(options) ? [] : (options.set ?? []);
+    return this.insert(...rows)
+      .onConflict(...onConflict)
+      .doUpdate(...set);
   }
-
-  insertOrIgnore<TRecordsToInsert extends readonly TInsertParameters[]>(
-    ...rows: keyof TRecordsToInsert[number] extends keyof TInsertParameters
-      ? TRecordsToInsert
-      : readonly ({
-          readonly [key in keyof TInsertParameters]: TInsertParameters[key];
-        } & {
-          readonly [
-            key in Exclude<
-              keyof TRecordsToInsert[number],
-              keyof TInsertParameters
-            >
-          ]: never;
-        })[]
+  insertOrIgnore(
+    ...rows: readonly TInsertParameters[]
   ): ModifyRowsQuery<TRecord> {
-    return this._insert(() => sql`ON CONFLICT DO NOTHING`, ...rows);
+    return this.insert(...rows).onConflictDoNothing();
   }
 
   update(
@@ -571,4 +467,11 @@ export class Table<TRecord, TInsertParameters> {
       );
     }
   }
+}
+
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
+function isReadOnlyNonEmptyArray<T, S>(
+  value: readonly [T, ...T[]] | S,
+): value is readonly [T, ...T[]] {
+  return Array.isArray(value);
 }

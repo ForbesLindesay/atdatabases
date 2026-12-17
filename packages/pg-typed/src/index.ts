@@ -1,4 +1,4 @@
-import {Queryable, sql} from '@databases/pg';
+import {sql} from '@databases/pg';
 import {FieldCondition} from './FieldCondition';
 import {WhereCombinedCondition, WhereCondition} from './WhereCondition';
 import {
@@ -70,44 +70,13 @@ function getTable<TRecord, TInsertParameters>(
       })
     : undefined;
 
-  const fresh = new Table<TRecord, TInsertParameters>(
+  return new Table<TRecord, TInsertParameters>(
     tableId,
     tableName,
     serializeValue,
     bulkOperationsBase,
   );
-
-  return fresh;
 }
-
-type TableHelperFunction<
-  TMissingOptions extends keyof PgTypedOptions,
-  TResult,
-> = 'defaultConnection' extends TMissingOptions
-  ? (connectionOrTransaction: Queryable) => TResult
-  : (connectionOrTransaction?: Queryable) => TResult;
-
-// type AssertKeyOfTable<TKey extends keyof Table<any, any>> = TKey;
-type AssertKeyOfTable<TKey> = TKey;
-type PropertiesThatRequireDbSchema = AssertKeyOfTable<
-  'bulkDelete' | 'bulkFind' | 'bulkInsert' | 'bulkUpdate'
->;
-export type TableHelper<
-  TRecord,
-  TInsertParameters,
-  TMissingOptions extends keyof PgTypedOptions = never,
-> = {
-  key: <TKey extends keyof TRecord>(
-    fieldName: TKey,
-    condition?: WhereCondition<TRecord>,
-  ) => FieldCondition<TRecord[TKey]>;
-} & TableHelperFunction<
-  TMissingOptions,
-  // 'databaseSchema' extends TMissingOptions
-  //   ? Omit<Table<TRecord, TInsertParameters>, PropertiesThatRequireDbSchema>
-  //   :
-  Table<TRecord, TInsertParameters>
->;
 
 export interface PgTypedOptions {
   schemaName?: string;
@@ -116,24 +85,8 @@ export interface PgTypedOptions {
     columnName: string,
     value: unknown,
   ) => unknown;
-  // TODO: easy aliasing of fields and easy parsing of fields using a similar API to the serializeValue?
   databaseSchema: DatabaseSchemaTable[];
 }
-
-// export default function defineTables<TTables>(options: PgTypedOptions): {
-//   [TTableName in keyof TTables]: Table<
-//     PropertyOf<TTables[TTableName], 'record'>,
-//     PropertyOf<TTables[TTableName], 'insert'>
-//   >;
-// };
-// export default function defineTables<TTables>(
-//   options: Omit<PgTypedOptions, 'databaseSchema'>,
-// ): {
-//   [TTableName in keyof TTables]: Table<
-//     PropertyOf<TTables[TTableName], 'record'>,
-//     PropertyOf<TTables[TTableName], 'insert'>
-//   >;
-// };
 export default function defineTables<TTables>(
   options: Partial<PgTypedOptions> & Pick<PgTypedOptions, 'databaseSchema'>,
 ): {
@@ -150,7 +103,7 @@ export default function defineTables<TTables>(
       PropertyOf<TTables[TTableName], 'record'>,
       PropertyOf<TTables[TTableName], 'insert'>
     >,
-    PropertiesThatRequireDbSchema
+    `bulk${string}`
   >;
 };
 export default function defineTables<TTables>(
@@ -177,6 +130,7 @@ export default function defineTables<TTables>(
       ]),
     ) as any;
   }
+  const cache = new Map<string, Table<any, any>>();
   return new Proxy(
     {},
     {
@@ -185,7 +139,9 @@ export default function defineTables<TTables>(
           return undefined;
         }
         const tableName = String(prop);
-        return getTable(
+        const cached = cache.get(tableName);
+        if (cached) return cached;
+        const fresh = getTable(
           tableName,
           options.schemaName,
           options.serializeValue
@@ -193,6 +149,8 @@ export default function defineTables<TTables>(
                 options.serializeValue!(tableName, column, value)
             : (_column: string, value: unknown) => value,
         );
+        cache.set(tableName, fresh);
+        return fresh;
       },
     },
   ) as any;
@@ -217,16 +175,13 @@ function getTableSerializeValue(
       .filter((c) => c.typeId === 199 || c.typeId === 3_807)
       .map((c) => c.name),
   );
-  // oxlint-disable-next-line typescript/no-unnecessary-condition
-  return tableSchema
-    ? (columnName, value) => {
-        if (jsonColumns.has(columnName)) {
-          return JSON.stringify(value);
-        }
-        if (jsonArrayColumns.has(columnName) && Array.isArray(value)) {
-          return value.map((v) => JSON.stringify(v));
-        }
-        return value;
-      }
-    : (_, value) => value;
+  return (columnName, value) => {
+    if (jsonColumns.has(columnName)) {
+      return JSON.stringify(value);
+    }
+    if (jsonArrayColumns.has(columnName) && Array.isArray(value)) {
+      return value.map((v) => JSON.stringify(v));
+    }
+    return value;
+  };
 }

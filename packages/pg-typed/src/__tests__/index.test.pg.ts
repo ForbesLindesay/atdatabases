@@ -124,11 +124,12 @@ test('create users', async () => {
 
   const [forbes2, john] = await db.query(
     users
-      .insertOrUpdate(
-        ['screen_name'],
+      .insert(
         {screen_name: 'Forbes', bio: 'Author of @databases'},
         {screen_name: 'John', bio: 'Just a random name'},
       )
+      .onConflict(`screen_name`)
+      .doUpdate()
       .returning('*'),
   );
   expect(forbes2.id).toBe(forbes.id);
@@ -153,10 +154,11 @@ test('create users', async () => {
 
   const insertOrIgnoreResults = await db.query(
     users
-      .insertOrIgnore(
+      .insert(
         {screen_name: 'John', bio: 'Updated bio'},
         {screen_name: 'Martin', bio: 'Updated bio'},
       )
+      .onConflictDoNothing()
       .returning('*'),
   );
   expect(insertOrIgnoreResults.length).toBe(1);
@@ -269,11 +271,12 @@ test('insert or update', async () => {
   exp(userA1, {created: time1, updated: time1});
   const [userA2, userB2] = await db.query(
     users
-      .insertOrUpdate(
-        {onConflict: [`screen_name`], set: ['screen_name', 'updated_at']},
+      .insert(
         {screen_name: USER_A, created_at: time2, updated_at: time2},
         {screen_name: USER_B, created_at: time2, updated_at: time2},
       )
+      .onConflict(`screen_name`)
+      .doUpdate(`screen_name`, `updated_at`)
       .returning('*'),
   );
   exp(userA2, {created: time1, updated: time2});
@@ -281,11 +284,12 @@ test('insert or update', async () => {
 
   const [userA3, userB3] = await db.query(
     users
-      .insertOrUpdate(
-        {onConflict: [`screen_name`], doNotSet: ['created_at']},
+      .insert(
         {screen_name: USER_A, created_at: time3, updated_at: time3},
         {screen_name: USER_B, created_at: time3, updated_at: time3},
       )
+      .onConflict(`screen_name`)
+      .doUpdate(`updated_at`)
       .returning('*'),
   );
   exp(userA3, {created: time1, updated: time3});
@@ -303,4 +307,9 @@ test('queryOneRequired', async () => {
   ).rejects.toMatchInlineSnapshot(
     `[NoResultFoundError: No results matched this query on users.]`,
   );
+});
+
+test('ensure table API is cached', () => {
+  const api = defineTables<Schema>();
+  expect(api.users).toBe(api.users);
 });

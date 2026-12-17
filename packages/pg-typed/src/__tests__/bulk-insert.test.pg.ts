@@ -73,12 +73,13 @@ test('create multiple users per statement using non-bulk API', async () => {
   `);
   const [forbes2, martin, ellie2, john2] = await db.query(
     users
-      .insertOrIgnore(
+      .insert(
         {screen_name: 'Forbes'},
         {screen_name: 'Martin'},
         {screen_name: 'Ellie', age: 10},
         {screen_name: 'John', bio: 'Hello world'},
       )
+      .onConflictDoNothing()
       .returning('*'),
   );
   expect([forbes2, martin, ellie2, john2]).toMatchInlineSnapshot(`
@@ -98,13 +99,14 @@ test('create multiple users per statement using non-bulk API', async () => {
   `);
   const [forbes3, martin2, ellie3, john3] = await db.query(
     users
-      .insertOrUpdate(
-        ['screen_name'],
+      .insert(
         {screen_name: 'Forbes', age: 20},
         {screen_name: 'Martin'},
         {screen_name: 'Ellie', age: 5},
         {screen_name: 'John', bio: 'Whatever world'},
       )
+      .onConflict(`screen_name`)
+      .doUpdate()
       .returning('*'),
   );
   expect([forbes3, martin2, ellie3, john3]).toMatchInlineSnapshot(`
@@ -309,17 +311,19 @@ test('delete users in bulk', async () => {
   ).toEqual([{screen_name: `bulk_insert_name_17`, age: 42}]);
 });
 
-test('insertOrIgnore users in bulk', async () => {
+test('bulk insert users with onConflictDoNothing', async () => {
   await db.query(
-    users.bulkInsertOrIgnore({
-      columnsToInsert: [`age`],
-      records: [
-        {screen_name: `bulk_insert_name_18`, age: 56},
-        {screen_name: `bulk_insert_name_19`, age: 56},
-        {screen_name: `bulk_insert_name_20`, age: 56},
-        {screen_name: `bulk_insert_or_ignore_name_1`, age: 56},
-      ],
-    }),
+    users
+      .bulkInsert({
+        columnsToInsert: [`age`],
+        records: [
+          {screen_name: `bulk_insert_name_18`, age: 56},
+          {screen_name: `bulk_insert_name_19`, age: 56},
+          {screen_name: `bulk_insert_name_20`, age: 56},
+          {screen_name: `bulk_insert_or_ignore_name_1`, age: 56},
+        ],
+      })
+      .onConflictDoNothing(),
   );
   expect(
     await db.query(
@@ -343,23 +347,24 @@ test('insertOrIgnore users in bulk', async () => {
   ]);
 });
 
-test('insertOrUpdate users in bulk', async () => {
+test('bulk insert users with onConflict().doUpdate()', async () => {
   await db.query(
-    users.bulkInsertOrUpdate({
-      columnsToInsert: [`screen_name`, `age`, `bio`],
-      columnsThatConflict: [`screen_name`],
-      columnsToUpdate: [`bio`],
-      records: [
-        {screen_name: `bulk_insert_name_21`, age: 56, bio: `Updated in bulk`},
-        {screen_name: `bulk_insert_name_22`, age: 56, bio: `Updated in bulk`},
-        {screen_name: `bulk_insert_name_23`, age: 56, bio: `Updated in bulk`},
-        {
-          screen_name: `bulk_insert_or_update_name_1`,
-          age: 56,
-          bio: `Updated in bulk`,
-        },
-      ],
-    }),
+    users
+      .bulkInsert({
+        columnsToInsert: [`screen_name`, `age`, `bio`],
+        records: [
+          {screen_name: `bulk_insert_name_21`, age: 56, bio: `Updated in bulk`},
+          {screen_name: `bulk_insert_name_22`, age: 56, bio: `Updated in bulk`},
+          {screen_name: `bulk_insert_name_23`, age: 56, bio: `Updated in bulk`},
+          {
+            screen_name: `bulk_insert_or_update_name_1`,
+            age: 56,
+            bio: `Updated in bulk`,
+          },
+        ],
+      })
+      .onConflict(`screen_name`)
+      .doUpdate(`bio`),
   );
   expect(
     await db.query(
@@ -390,13 +395,13 @@ test('insertOrUpdate users in bulk', async () => {
 test('empty bulk operations do not run any query', () => {
   const emptyQueries = [
     users.bulkInsert({columnsToInsert: [`age`], records: []}),
-    users.bulkInsertOrIgnore({columnsToInsert: [`age`], records: []}),
-    users.bulkInsertOrUpdate({
-      columnsToInsert: [`screen_name`, `age`],
-      columnsThatConflict: [`screen_name`],
-      columnsToUpdate: [`age`],
-      records: [],
-    }),
+    users
+      .bulkInsert({columnsToInsert: [`age`], records: []})
+      .onConflictDoNothing(),
+    users
+      .bulkInsert({columnsToInsert: [`screen_name`, `age`], records: []})
+      .onConflict(`screen_name`)
+      .doUpdate(`age`),
     users.bulkUpdate({
       whereColumnNames: [`screen_name`],
       setColumnNames: [`age`],
