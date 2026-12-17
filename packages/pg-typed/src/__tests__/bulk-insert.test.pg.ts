@@ -14,6 +14,10 @@ afterAll(async () => {
 });
 
 test('create schema', async () => {
+  await db.query(sql`
+    DROP TABLE IF EXISTS typed_queries_bulk_insert.users;
+    DROP SCHEMA IF EXISTS typed_queries_bulk_insert;
+  `);
   await db.query(sql`CREATE SCHEMA typed_queries_bulk_insert`);
   await db.query(
     sql`

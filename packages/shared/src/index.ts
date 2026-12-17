@@ -12,6 +12,7 @@ import BaseTransaction from './BaseTransaction';
 import BaseConnection from './BaseConnection';
 import BaseConnectionPool, {PoolOptions} from './BaseConnectionPool';
 import StreamSource from './types/StreamSource';
+import {MultipleResultsFoundError, NoResultFoundError} from './errors';
 
 export type {StreamSource, Lock};
 
@@ -26,4 +27,10 @@ export type {
   ConnectionFactory,
   Factory,
 };
-export {BaseTransaction, BaseConnection, BaseConnectionPool};
+export {
+  BaseTransaction,
+  BaseConnection,
+  BaseConnectionPool,
+  NoResultFoundError,
+  MultipleResultsFoundError,
+};

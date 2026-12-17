@@ -17,6 +17,10 @@ afterAll(async () => {
 });
 
 test('create schema', async () => {
+  await dbNumber.query(sql`
+    DROP TABLE IF EXISTS typed_queries_count.users;
+    DROP SCHEMA IF EXISTS typed_queries_count;
+  `);
   await dbNumber.query(sql`CREATE SCHEMA typed_queries_count`);
   await dbNumber.query(
     sql`

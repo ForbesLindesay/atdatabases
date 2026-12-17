@@ -1,6 +1,6 @@
 import connect, {pgFormat, sql} from '@databases/pg';
 import Schema from './__generated__';
-import defineTables from '..';
+import defineTables, {anyOf} from '..';
 
 const {users, photos} = defineTables<Schema>({
   schemaName: 'typed_queries_tests',
@@ -13,6 +13,11 @@ afterAll(async () => {
 });
 
 test('create schema', async () => {
+  await db.query(sql`
+    DROP TABLE IF EXISTS typed_queries_tests.photos;
+    DROP TABLE IF EXISTS typed_queries_tests.users;
+    DROP SCHEMA IF EXISTS typed_queries_tests;
+  `);
   await db.query(sql`CREATE SCHEMA typed_queries_tests`);
   await db.query(
     sql`
@@ -238,12 +243,12 @@ test('use a default connection', async () => {
     screen_name: 'Inserted with default connection',
   });
   expect(inserted.screen_name).toBe('Inserted with default connection');
-  const defaultConnectionQuery = vi.fn().mockResolvedValue([]);
-  const transactionQuery = vi.fn().mockResolvedValue([]);
+  const defaultConnectionQuery = vi.fn().mockResolvedValue(undefined);
+  const transactionQuery = vi.fn().mockResolvedValue(undefined);
   const {users: mockUsers} = defineTables<Schema>({
     schemaName: 'typed_queries_tests',
     defaultConnection: {
-      query: defaultConnectionQuery,
+      queryOne: defaultConnectionQuery,
       sql,
     } as any,
   });
@@ -252,7 +257,7 @@ test('use a default connection', async () => {
   expect(transactionQuery.mock.calls.length).toBe(0);
 
   await mockUsers({
-    query: transactionQuery,
+    queryOne: transactionQuery,
     sql,
   } as any).findOne({id: 10});
   expect(defaultConnectionQuery.mock.calls.length).toBe(1);
@@ -324,4 +329,25 @@ test('insert or update', async () => {
   );
   exp(userA3, {created: time1, updated: time3});
   exp(userB3, {created: time2, updated: time3});
+});
+
+test('findOneRequired', async () => {
+  let findOneRequiredError: unknown;
+  try {
+    await users(db).findOneRequired({id: 10_000_000});
+  } catch (err) {
+    findOneRequiredError = err;
+  }
+  expect(findOneRequiredError).toMatchInlineSnapshot(
+    `[NoResultFoundError: No results matched this query on users.]`,
+  );
+  findOneRequiredError = undefined;
+  try {
+    await users(db).findOneRequired({id: anyOf([])});
+  } catch (err) {
+    findOneRequiredError = err;
+  }
+  expect(findOneRequiredError).toMatchInlineSnapshot(
+    `[NoResultFoundError: No results matched this query on users.]`,
+  );
 });

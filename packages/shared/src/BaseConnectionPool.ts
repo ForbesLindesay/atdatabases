@@ -9,6 +9,7 @@ import Driver from './Driver';
 import {queryInternal, taskInternal, txInternal} from './utils';
 import StreamSource from './types/StreamSource';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
+import {MultipleResultsFoundError, NoResultFoundError} from './errors';
 
 type TransactionOptions<TDriver extends Driver<any, any>> =
   TDriver extends Driver<infer TTransactionOptions, any>
@@ -105,6 +106,22 @@ export default class BaseConnectionPool<
     this._throwIfDisposed();
 
     return this._withDriverFromPool(queryInternal, splitSqlQuery(query));
+  }
+  async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
+    this._throwIfDisposed();
+    assertSqlQuery(query);
+    const results = await this._withDriverFromPool(
+      queryInternal,
+      splitSqlQuery(query),
+    );
+    if (!results.length) return undefined;
+    if (results.length > 1) throw new MultipleResultsFoundError(query);
+    return results[0];
+  }
+  async queryOneRequired<T>(query: SqlQuery<T>): Promise<T> {
+    const result = await this.queryOne(query);
+    if (result === undefined) throw new NoResultFoundError(query);
+    return result;
   }
 
   async addPostCommitStep(fn: () => Promise<void>): Promise<void> {

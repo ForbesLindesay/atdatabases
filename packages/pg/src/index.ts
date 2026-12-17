@@ -1,6 +1,10 @@
 import {readFileSync} from 'fs';
 import type {ConnectionOptions} from 'tls';
-import {QueryableType} from '@databases/shared';
+import {
+  MultipleResultsFoundError,
+  NoResultFoundError,
+  QueryableType,
+} from '@databases/shared';
 import parseConnectionString, {
   Configuration as ParsedConnectionString,
 } from '@databases/pg-connection-string';
@@ -56,6 +60,8 @@ export {
   isTransaction,
   isConnection,
   isConnectionPool,
+  MultipleResultsFoundError,
+  NoResultFoundError,
 };
 
 export interface ClientConfig {

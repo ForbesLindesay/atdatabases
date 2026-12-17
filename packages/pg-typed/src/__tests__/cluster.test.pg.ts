@@ -44,6 +44,10 @@ afterAll(async () => {
 });
 
 test('create schema', async () => {
+  await cluster.query(sql`
+    DROP TABLE IF EXISTS typed_cluster_queries_tests.users;
+    DROP SCHEMA IF EXISTS typed_cluster_queries_tests;
+  `);
   await cluster.query(sql`CREATE SCHEMA ${sql.ident(SCHEMA_NAME)}`);
   await cluster.query(
     sql`

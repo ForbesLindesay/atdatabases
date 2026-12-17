@@ -18,6 +18,9 @@ export default abstract class SqlQuery<T = any> {
   private _cachedFormatter: FormatConfig | undefined;
   private _cachedFormatResult: FormattedQuery | undefined;
 
+  public setTableName(tableName: string): SqlQuery<T> {
+    return new SimpleQuery(this.parts, this.isEmpty, tableName);
+  }
   public format(formatter: FormatConfig): FormattedQuery {
     if (this._cachedFormatter === formatter) return this._cachedFormatResult!;
     const result = format(this.parts, formatter);
@@ -124,4 +127,20 @@ function formatInternal(
     }
   }
   return text;
+}
+
+export class SimpleQuery extends SqlQuery {
+  public readonly isEmpty: boolean;
+  public readonly parts: readonly SqlPart[];
+  public readonly tableName: string | undefined;
+  constructor(
+    items: readonly SqlPart[],
+    isEmpty?: boolean,
+    tableName?: string,
+  ) {
+    super();
+    this.isEmpty = isEmpty ?? false;
+    this.parts = items;
+    this.tableName = tableName;
+  }
 }

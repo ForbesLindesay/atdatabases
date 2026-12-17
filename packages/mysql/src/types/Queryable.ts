@@ -7,6 +7,8 @@ export default interface Queryable {
   readonly type: QueryableType;
   readonly sql: SqlApi;
   query<T>(query: SqlQuery<T>): Promise<T[]>;
+  queryOne<T>(query: SqlQuery<T>): Promise<T | undefined>;
+  queryOneRequired<T>(query: SqlQuery<T>): Promise<T>;
   queryStream<T>(
     query: SqlQuery<T>,
     options?: QueryStreamOptions,

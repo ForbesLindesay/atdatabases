@@ -10,6 +10,7 @@ import Driver from './Driver';
 import {createLock, Lock} from '@databases/lock';
 import {executeAndReturnLast, queryStreamInternal} from './utils';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
+import {MultipleResultsFoundError, NoResultFoundError} from './errors';
 
 export default class BaseTransaction<
   TTransaction extends Disposable,
@@ -80,6 +81,27 @@ export default class BaseTransaction<
     } finally {
       this._lock.releaseLock();
     }
+  }
+  async queryOne<T>(query: SqlQuery<T>): Promise<T | undefined> {
+    this._throwIfDisposed();
+    await this._lock.acquireLock();
+    try {
+      assertSqlQuery(query);
+      const results = await executeAndReturnLast(
+        this._driver,
+        splitSqlQuery(query),
+      );
+      if (!results.length) return undefined;
+      if (results.length > 1) throw new MultipleResultsFoundError(query);
+      return results[0];
+    } finally {
+      this._lock.releaseLock();
+    }
+  }
+  async queryOneRequired<T>(query: SqlQuery<T>): Promise<T> {
+    const result = await this.queryOne(query);
+    if (result === undefined) throw new NoResultFoundError(query);
+    return result;
   }
 
   async addPostCommitStep(fn: () => Promise<void>): Promise<void> {

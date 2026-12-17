@@ -23,7 +23,7 @@ export default async function getTypeID(
     return types[0].typeID;
   }
   const searchPath = await getSearchPath(connection, {
-    includeNonExistantSchemas: true,
+    includeNonExistentSchemas: true,
   });
   for (const schemaName of searchPath) {
     const type = types.find((ty) => ty.schemaName === schemaName);

@@ -49,6 +49,11 @@ afterAll(async () => {
 });
 
 test('create schema', async () => {
+  await db.query(sql`
+    DROP TABLE IF EXISTS typed_queries_advanced_tests.photos;
+    DROP TABLE IF EXISTS typed_queries_advanced_tests.users;
+    DROP SCHEMA IF EXISTS typed_queries_advanced_tests;
+  `);
   await db.query(sql`CREATE SCHEMA typed_queries_advanced_tests`);
   await db.query(
     sql`
