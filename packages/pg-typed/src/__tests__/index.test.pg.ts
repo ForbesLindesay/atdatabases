@@ -93,7 +93,7 @@ test('create users', async () => {
   `);
 
   const photoRecordsDesc = await db.query(
-    photos(db).find({owner_user_id: forbes.id}).orderByDesc('cdn_url').limit(2),
+    photos.find({owner_user_id: forbes.id}).orderByDesc('cdn_url').limit(2),
   );
   expect(photoRecordsDesc.map((p) => p.cdn_url)).toMatchInlineSnapshot(`
     [
@@ -101,7 +101,7 @@ test('create users', async () => {
       "http://example.com/2",
     ]
   `);
-  expect(await users(db).findOne({id: ellie.id})).toEqual(ellie);
+  expect(await db.queryOne(users.find({id: ellie.id}))).toEqual(ellie);
 
   const updated = await photos(db).update(
     {cdn_url: 'http://example.com/1'},

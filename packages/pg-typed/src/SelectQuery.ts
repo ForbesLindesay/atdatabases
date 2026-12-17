@@ -1,5 +1,4 @@
 import {
-  Queryable,
   sql,
   SqlPart,
   SqlQuery,
@@ -98,14 +97,12 @@ export function createSelectQuery<TRecord>(
   tableName: string,
   value: (columnName: string, value: any) => unknown,
   whereCondition: SqlQuery | boolean,
-  db: Queryable,
 ): UnorderedSelectQuery<TRecord> {
   return new SelectQueryImplementation<TRecord>(
     tableId,
     tableName,
     value,
     whereCondition,
-    db,
   );
 }
 
@@ -117,7 +114,6 @@ class SelectQueryImplementation<TRecord>
   public readonly tableName: string;
   private readonly _value: (columnName: string, value: any) => unknown;
   private readonly _whereCondition: SqlQuery | boolean;
-  public readonly _db: Queryable;
 
   private _distinctColumnNames: string[] | undefined;
   private readonly _orderByQueries: {
@@ -133,14 +129,12 @@ class SelectQueryImplementation<TRecord>
     tableName: string,
     value: (columnName: string, value: any) => unknown,
     whereCondition: SqlQuery | boolean,
-    db: Queryable,
   ) {
     super();
     this._tableId = tableId;
     this.tableName = tableName;
     this._value = value;
     this._whereCondition = whereCondition;
-    this._db = db;
   }
 
   protected _build(): SqlQueryBuildResult {

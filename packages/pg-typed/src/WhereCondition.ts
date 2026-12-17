@@ -57,7 +57,7 @@ export class WhereCombinedCondition<TRecord> {
           throw new Error('Invalid SQL combiner type');
       }
     }
-    if (typeof sql.isSqlQuery === 'function' && sql.isSqlQuery(q)) {
+    if (sql.isSqlQuery(q)) {
       return q;
     }
 

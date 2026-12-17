@@ -1,6 +1,5 @@
 import {Queryable, sql} from '@databases/pg';
 import {FieldCondition} from './FieldCondition';
-import {inQueryResults} from './QueryUtilities';
 import {WhereCombinedCondition, WhereCondition} from './WhereCondition';
 import {
   isMultipleResultsFoundError,
@@ -16,7 +15,7 @@ import {
   UnorderedSelectQueryMethods,
 } from './SelectQuery';
 import {DatabaseSchemaColumn, DatabaseSchemaTable} from './DatabaseSchema';
-import {getBulkOperationOptionsBase, Table} from './Table';
+import {Table} from './Table';
 
 export type {
   DatabaseSchemaColumn,
@@ -54,73 +53,33 @@ export type {Table};
 
 function getTable<TRecord, TInsertParameters>(
   tableName: string,
-  defaultConnection: Queryable | undefined,
   schemaName: string | undefined,
   serializeValue: (columnName: string, value: unknown) => unknown,
-  tableSchema?: DatabaseSchemaTable,
-): TableHelper<TRecord, TInsertParameters> {
-  const cache = new WeakMap<Queryable, Table<TRecord, TInsertParameters>>();
+  _tableSchema?: DatabaseSchemaTable,
+): Table<TRecord, TInsertParameters> {
   const tableId = schemaName
     ? sql.ident(schemaName, tableName)
     : sql.ident(tableName);
-  const bulkOperationsBase = tableSchema
-    ? getBulkOperationOptionsBase<
-        keyof TRecord | keyof TInsertParameters,
-        keyof TInsertParameters
-      >(tableSchema, {
-        schemaName,
-        serializeValue,
-      })
-    : undefined;
-  return Object.assign(
-    (
-      queryable: Queryable | undefined = defaultConnection,
-    ): Table<TRecord, TInsertParameters> => {
-      if (!queryable) {
-        throw new Error(
-          'You must either provide a "defaultConnection" to pg-typed, or specify a connection when accessing the table.',
-        );
-      }
-      const cached = cache.get(queryable);
-      if (cached) return cached;
+  // const bulkOperationsBase = tableSchema
+  //   ? getBulkOperationOptionsBase<
+  //       keyof TRecord | keyof TInsertParameters,
+  //       keyof TInsertParameters
+  //     >(tableSchema, {
+  //       schemaName,
+  //       serializeValue,
+  //     })
+  //   : undefined;
 
-      const fresh = new Table<TRecord, TInsertParameters>(
-        queryable,
-        tableId,
-        tableName,
-        serializeValue,
-        bulkOperationsBase
-          ? {...bulkOperationsBase, database: queryable}
-          : undefined,
-      );
-      cache.set(queryable, fresh);
-
-      return fresh;
-    },
-    {
-      key: <TKey extends keyof TRecord>(
-        fieldName: TKey,
-        condition: WhereCondition<TRecord> = {},
-      ): FieldCondition<TRecord[TKey]> => {
-        const whereCondition = WhereCombinedCondition.query(
-          null,
-          condition,
-          serializeValue,
-        );
-        if (whereCondition === false) {
-          return FieldCondition.false();
-        }
-        const fieldId = sql.ident(fieldName);
-        if (whereCondition === true) {
-          return inQueryResults(sql`SELECT ${fieldId} FROM ${tableId}`);
-        } else {
-          return inQueryResults(
-            sql`SELECT ${fieldId} FROM ${tableId} WHERE ${whereCondition}`,
-          );
-        }
-      },
-    },
+  const fresh = new Table<TRecord, TInsertParameters>(
+    tableId,
+    tableName,
+    serializeValue,
+    // bulkOperationsBase
+    //   ? {...bulkOperationsBase, database: queryable}
+    //   : undefined,
   );
+
+  return fresh;
 }
 
 type TableHelperFunction<
@@ -130,10 +89,10 @@ type TableHelperFunction<
   ? (connectionOrTransaction: Queryable) => TResult
   : (connectionOrTransaction?: Queryable) => TResult;
 
-type AssertKeyOfTable<TKey extends keyof Table<any, any>> = TKey;
-type PropertiesThatRequireDbSchema = AssertKeyOfTable<
-  'bulkDelete' | 'bulkFind' | 'bulkInsert' | 'bulkUpdate'
->;
+// type AssertKeyOfTable<TKey extends keyof Table<any, any>> = TKey;
+// type PropertiesThatRequireDbSchema = AssertKeyOfTable<
+//   'bulkDelete' | 'bulkFind' | 'bulkInsert' | 'bulkUpdate'
+// >;
 export type TableHelper<
   TRecord,
   TInsertParameters,
@@ -145,9 +104,10 @@ export type TableHelper<
   ) => FieldCondition<TRecord[TKey]>;
 } & TableHelperFunction<
   TMissingOptions,
-  'databaseSchema' extends TMissingOptions
-    ? Omit<Table<TRecord, TInsertParameters>, PropertiesThatRequireDbSchema>
-    : Table<TRecord, TInsertParameters>
+  // 'databaseSchema' extends TMissingOptions
+  //   ? Omit<Table<TRecord, TInsertParameters>, PropertiesThatRequireDbSchema>
+  //   :
+  Table<TRecord, TInsertParameters>
 >;
 
 export interface PgTypedOptions {
@@ -158,48 +118,27 @@ export interface PgTypedOptions {
     value: unknown,
   ) => unknown;
   // TODO: easy aliasing of fields and easy parsing of fields using a similar API to the serializeValue?
-  defaultConnection: Queryable;
   databaseSchema: DatabaseSchemaTable[];
 }
 
-export default function defineTables<TTables>(options: PgTypedOptions): {
-  [TTableName in keyof TTables]: TableHelper<
-    PropertyOf<TTables[TTableName], 'record'>,
-    PropertyOf<TTables[TTableName], 'insert'>
-  >;
-};
+// export default function defineTables<TTables>(options: PgTypedOptions): {
+//   [TTableName in keyof TTables]: Table<
+//     PropertyOf<TTables[TTableName], 'record'>,
+//     PropertyOf<TTables[TTableName], 'insert'>
+//   >;
+// };
+// export default function defineTables<TTables>(
+//   options: Omit<PgTypedOptions, 'databaseSchema'>,
+// ): {
+//   [TTableName in keyof TTables]: Table<
+//     PropertyOf<TTables[TTableName], 'record'>,
+//     PropertyOf<TTables[TTableName], 'insert'>
+//   >;
+// };
 export default function defineTables<TTables>(
-  options: Omit<PgTypedOptions, 'defaultConnection'>,
+  options: Partial<PgTypedOptions> = {},
 ): {
-  [TTableName in keyof TTables]: TableHelper<
-    PropertyOf<TTables[TTableName], 'record'>,
-    PropertyOf<TTables[TTableName], 'insert'>,
-    'defaultConnection'
-  >;
-};
-export default function defineTables<TTables>(
-  options: Omit<PgTypedOptions, 'databaseSchema'>,
-): {
-  [TTableName in keyof TTables]: TableHelper<
-    PropertyOf<TTables[TTableName], 'record'>,
-    PropertyOf<TTables[TTableName], 'insert'>,
-    'databaseSchema'
-  >;
-};
-export default function defineTables<TTables>(
-  options?: Omit<PgTypedOptions, 'databaseSchema' | 'defaultConnection'>,
-): {
-  [TTableName in keyof TTables]: TableHelper<
-    PropertyOf<TTables[TTableName], 'record'>,
-    PropertyOf<TTables[TTableName], 'insert'>,
-    'databaseSchema' | 'defaultConnection'
-  >;
-};
-export default function defineTables<TTables>(
-  options: Partial<PgTypedOptions> &
-    Omit<PgTypedOptions, 'databaseSchema' | 'defaultConnection'> = {},
-): {
-  [TTableName in keyof TTables]: TableHelper<
+  [TTableName in keyof TTables]: Table<
     PropertyOf<TTables[TTableName], 'record'>,
     PropertyOf<TTables[TTableName], 'insert'>
   >;
@@ -210,7 +149,6 @@ export default function defineTables<TTables>(
         tableSchema.name,
         getTable(
           tableSchema.name,
-          options.defaultConnection,
           options.schemaName,
           options.serializeValue
             ? (column: string, value: unknown) =>
@@ -231,7 +169,6 @@ export default function defineTables<TTables>(
         const tableName = String(prop);
         return getTable(
           tableName,
-          options.defaultConnection,
           options.schemaName,
           options.serializeValue
             ? (column: string, value: unknown) =>
