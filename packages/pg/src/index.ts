@@ -6,7 +6,12 @@ import parseConnectionString, {
 } from '@databases/pg-connection-string';
 import DataTypeID from '@databases/pg-data-type-id';
 import {isSQLError, SQLError, SQLErrorCode} from '@databases/pg-errors';
-import sql, {isSqlQuery, SQL, SQLQuery} from '@databases/sql';
+import sql, {
+  FormattedQuery,
+  isSqlQuery,
+  SqlApi,
+  SqlQuery,
+} from '@databases/sql';
 import {getPgConfigSync} from '@databases/pg-config';
 import ConnectionPoolImplementation from './ConnectionPool';
 import IsolationLevel from './types/IsolationLevel';
@@ -28,9 +33,10 @@ import pgFormat from './format';
 const {connectionStringEnvironmentVariable} = getPgConfigSync();
 
 export type {
+  FormattedQuery,
   IsolationLevel,
-  SQL,
-  SQLQuery,
+  SqlApi,
+  SqlQuery,
   SQLError,
   Queryable,
   QueryableType,

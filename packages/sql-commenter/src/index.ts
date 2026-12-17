@@ -1,7 +1,7 @@
 import assertValidUnicode, {
   removeInvalidUnicode,
 } from '@databases/validate-unicode';
-import sql, {SQLItem, SQLItemType, SQLQuery} from '@databases/sql/web';
+import sql, {SqlPart, SqlPartType, SqlQuery} from '@databases/sql/web';
 
 /**
  * A set of key/value pairs to attach to a query as a
@@ -137,15 +137,11 @@ export function parseComment(comment: string): ContextComment | null {
   }
 }
 
-function toParts(items: readonly SQLItem[]) {
-  return items;
-}
-
-function hasCommentsFromParts(items: readonly SQLItem[]) {
+function hasCommentsFromParts(items: readonly SqlPart[]) {
   for (const item of items) {
-    if (item.type === SQLItemType.RAW) {
-      if (item.text.includes(`--`)) return true;
-      if (item.text.includes(`/*`)) return true;
+    if (item.type === SqlPartType.RAW) {
+      if (item.value.includes(`--`)) return true;
+      if (item.value.includes(`/*`)) return true;
     }
   }
   return false;
@@ -168,8 +164,8 @@ function hasCommentsFromParts(items: readonly SQLItem[]) {
  * from an untrusted source, validate them (e.g. with `isValidUnicode` from
  * `@databases/validate-unicode`) before calling `addContext`.
  */
-export function addContext(query: SQLQuery, comment: ContextComment): SQLQuery {
-  const parts = query.format(toParts);
+export function addContext(query: SqlQuery, comment: ContextComment): SqlQuery {
+  const parts = query.parts;
   if (!parts.length || hasCommentsFromParts(parts)) return query;
 
   const commentStr = serializeComment(comment);
@@ -177,15 +173,14 @@ export function addContext(query: SQLQuery, comment: ContextComment): SQLQuery {
 
   const lastPart = parts[parts.length - 1];
   return sql.__dangerous__constructFromParts(
-    lastPart.type === SQLItemType.RAW
+    lastPart.type === SqlPartType.RAW
       ? [
           ...parts.slice(0, -1),
-          {
-            type: SQLItemType.RAW,
-            text: `${lastPart.text.replace(/\s*;\s*$/, '')} ${commentStr}`,
-          },
+          sql.parts.__dangerous__raw(
+            `${lastPart.value.replace(/\s*;\s*$/, '')} ${commentStr}`,
+          ),
         ]
-      : [...parts, {type: SQLItemType.RAW, text: ` ${commentStr}`}],
+      : [...parts, sql.parts.__dangerous__raw(` ${commentStr}`)],
   );
 }
 

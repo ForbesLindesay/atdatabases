@@ -1,7 +1,7 @@
 import {codeFrameColumns} from '@babel/code-frame';
 import {escapeMySqlIdentifier} from '@databases/escape-identifier';
 import splitSqlQuery from '@databases/split-sql-query';
-import {assertSqlQuery, FormatConfig, SQLQuery} from '@databases/sql';
+import {assertSqlQuery, FormatConfig, SqlQuery} from '@databases/sql';
 import {Job, QueryResultsOptions} from '@google-cloud/bigquery';
 import BigQueryStreamOptions, {
   DEFAULT_PAGE_SIZE,
@@ -21,11 +21,8 @@ export default class BigQueryDriver {
     this._options = options;
   }
 
-  async query(
-    query: SQLQuery | SQLQuery[],
-    createQueryJob: CreateQueryJob,
-  ): Promise<any[]> {
-    const executeQuery = async (query: SQLQuery) => {
+  async query(query: SqlQuery, createQueryJob: CreateQueryJob): Promise<any[]> {
+    const executeQuery = async (query: SqlQuery) => {
       const {text, values} = query.format(bqFormat);
       const job = await handleError(
         async () => await createQueryJob({query: text, params: values}),
@@ -37,14 +34,6 @@ export default class BigQueryDriver {
       );
       return results[0];
     };
-    if (Array.isArray(query)) {
-      query.forEach(assertSqlQuery);
-      const results: any[][] = [];
-      for (const q of query) {
-        results.push(await executeQuery(q));
-      }
-      return results;
-    }
     assertSqlQuery(query);
     const queries = splitSqlQuery(query);
     if (queries.length === 0) {
@@ -58,7 +47,7 @@ export default class BigQueryDriver {
   }
 
   queryStream(
-    query: SQLQuery,
+    query: SqlQuery,
     options: BigQueryStreamOptions,
     createQueryJob: CreateQueryJob,
   ): ReadableStream {

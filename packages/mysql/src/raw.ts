@@ -22,7 +22,7 @@ export interface QueryCmd {
   stream(options?: ReadableOptions): NodeJS.ReadableStream;
 }
 export interface CoreConnection {
-  query(sql: string, args: any[]): QueryCmd;
+  query(sql: string, args: readonly unknown[]): QueryCmd;
   pause(): void;
   resume(): void;
 }

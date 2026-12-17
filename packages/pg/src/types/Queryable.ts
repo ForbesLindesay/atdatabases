@@ -1,19 +1,21 @@
 import {QueryableType} from '@databases/shared';
-import {SQL, SQLQuery} from '@databases/sql';
+import {SqlApi, SqlQuery} from '@databases/sql';
 import TransactionOptions from './TransactionOptions';
 import AdvisoryLockKey from './AdvisoryLockKey';
 import QueryStreamOptions from './QueryStreamOptions';
 
 export default interface Queryable {
   readonly type: QueryableType;
-  readonly sql: SQL;
-  query(query: SQLQuery): Promise<any[]>;
-  query(query: SQLQuery[]): Promise<any[][]>;
-  queryStream(
-    query: SQLQuery,
+  readonly sql: SqlApi;
+  query<T>(query: SqlQuery<T>): Promise<T[]>;
+  queryStream<T>(
+    query: SqlQuery<T>,
     options: QueryStreamOptions & {readonly emitBatches: true},
-  ): ReadableStream<any[]>;
-  queryStream(query: SQLQuery, options?: QueryStreamOptions): ReadableStream;
+  ): ReadableStream<T[]>;
+  queryStream<T>(
+    query: SqlQuery<T>,
+    options?: QueryStreamOptions,
+  ): ReadableStream<T>;
   task<T>(fn: (connection: Connection | Transaction) => Promise<T>): Promise<T>;
   tx<T>(
     fn: (connection: Transaction) => Promise<T>,

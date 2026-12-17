@@ -81,12 +81,12 @@ test('multiple-statements', () => {
       },
     ]
   `);
-  expect(
-    db.query([
-      sql`SELECT * FROM multiple_statements_test`,
+  expect([
+    db.query(sql`SELECT * FROM multiple_statements_test`),
+    db.query(
       sql`SELECT id, message AS aliased_message FROM multiple_statements_test`,
-    ]),
-  ).toMatchInlineSnapshot(`
+    ),
+  ]).toMatchInlineSnapshot(`
     [
       [
         {

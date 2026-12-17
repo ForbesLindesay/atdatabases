@@ -4,11 +4,11 @@ import sql, {
   assertSqlQuery,
   FormatConfig,
   isSqlQuery,
-  SQLQuery,
+  SqlQuery,
 } from '@databases/sql';
 import Mutex from './Mutex';
 
-export type {SQLQuery};
+export type {SqlQuery};
 export {sql, isSqlQuery};
 
 const sqliteFormat: FormatConfig = {
@@ -56,8 +56,8 @@ export interface DatabaseConnectionOptions {
 }
 
 export interface DatabaseTransaction {
-  query(query: SQLQuery): Promise<any[]>;
-  queryStream(query: SQLQuery): ReadableStream;
+  query<T>(query: SqlQuery<T>): Promise<T[]>;
+  queryStream<T>(query: SqlQuery<T>): ReadableStream<T>;
 }
 export interface DatabaseConnection extends DatabaseTransaction {
   tx<T>(fn: (db: DatabaseTransaction) => Promise<T>): Promise<T>;
@@ -68,11 +68,11 @@ class DatabaseTransactionImplementation implements DatabaseTransaction {
   constructor(database: sqlite.Database) {
     this._database = database;
   }
-  async query(query: SQLQuery) {
+  async query(query: SqlQuery) {
     assertSqlQuery(query);
     return runQuery(query, this._database, async (fn) => fn());
   }
-  queryStream(query: SQLQuery): ReadableStream {
+  queryStream(query: SqlQuery): ReadableStream {
     assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) => fn());
   }
@@ -91,13 +91,13 @@ class DatabaseConnectionImplementation implements DatabaseConnection {
       this._database.configure('busyTimeout', options.busyTimeout);
     }
   }
-  async query(query: SQLQuery) {
+  async query(query: SqlQuery) {
     assertSqlQuery(query);
     return runQuery(query, this._database, async (fn) =>
       this._mutex.readLock(fn),
     );
   }
-  queryStream(query: SQLQuery): ReadableStream {
+  queryStream(query: SqlQuery): ReadableStream {
     assertSqlQuery(query);
     return runQueryStream(query, this._database, async (fn) =>
       this._mutex.readLock(fn),
@@ -153,7 +153,7 @@ export default function connect(
 }
 
 async function runQuery(
-  query: SQLQuery,
+  query: SqlQuery,
   database: sqlite.Database,
   lock: <T>(fn: () => Promise<T>) => Promise<T>,
 ) {
@@ -169,7 +169,7 @@ async function runQuery(
 }
 
 function runQueryStream(
-  query: SQLQuery,
+  query: SqlQuery,
   database: sqlite.Database,
   lock: <T>(fn: () => Promise<T>) => Promise<T>,
 ): ReadableStream {

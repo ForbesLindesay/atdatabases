@@ -89,7 +89,7 @@ const db = connect(NAME);
 
 The expo `connect` function just takes the `name` of the database you would like to connect to as the only parameter, and returns a database connection.
 
-### `Database.query(SQLQuery, options?): Promise<any[]>`
+### `Database.query(SqlQuery, options?): Promise<any[]>`
 
 Run an SQL Query and get a promise for an array of results. If your query does not update any records, you can pass `{readOnly: true}` as the options so that only a read lock is taken out for the transaction.
 

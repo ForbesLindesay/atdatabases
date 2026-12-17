@@ -1,4 +1,4 @@
-import connect, {sql} from '@databases/pg';
+import connect, {FormattedQuery, sql} from '@databases/pg';
 import createCluster from '@databases/pg-cluster';
 import Schema from './__generated__';
 import defineTables from '..';
@@ -10,13 +10,8 @@ const {users} = defineTables<Schema>({
   schemaName: SCHEMA_NAME,
 });
 
-interface TestQuery {
-  text: string;
-  values: any[];
-}
-
-let primaryQueries: TestQuery[] = [];
-let replicaQueries: TestQuery[] = [];
+let primaryQueries: FormattedQuery[] = [];
+let replicaQueries: FormattedQuery[] = [];
 
 const primary = connect({
   bigIntMode: 'number',

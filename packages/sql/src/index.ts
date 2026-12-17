@@ -1,24 +1,20 @@
 import {readFileSync} from 'fs';
-import sqlBase, {
-  assertSqlQuery,
-  FormatConfig,
-  isSqlQuery,
-  SQL as SQLBase,
-  SQLItem,
-  SQLItemType,
-  SQLQuery,
-} from './web';
 
-export type {SQLQuery, SQLItem, FormatConfig};
-export {assertSqlQuery, isSqlQuery, SQLItemType};
-export interface SQL extends SQLBase {
-  file(filename: string): SQLQuery;
+import sqlBase, {SqlApi as SqlApiBase} from './api';
+import SqlQuery from './SqlQuery';
+
+export {assertSqlQuery, isSqlQuery} from './api';
+export type {SqlPart} from './SqlPart';
+export {SqlPartType} from './SqlPart';
+export type {default as SqlQuery} from './SqlQuery';
+export {default as SqlQueryBuilder} from './SqlQueryBuilder';
+export type {FormattedQuery, FormatConfig} from './types';
+
+export interface SqlApi extends SqlApiBase {
+  readonly file: (filename: string) => SqlQuery;
 }
-
-// Create the SQL interface we export.
-const sql: SQL = Object.assign(sqlBase, {
+const sql: SqlApi = Object.assign(sqlBase, {
   file: (filename: string) =>
-    sqlBase.__dangerous__rawValue(readFileSync(filename, 'utf8')),
+    sql.__dangerous__rawValue(readFileSync(filename, `utf8`)),
 });
-
 export default sql;

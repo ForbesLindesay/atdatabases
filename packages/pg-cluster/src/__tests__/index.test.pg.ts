@@ -1,4 +1,4 @@
-import connect, {sql} from '@databases/pg';
+import connect, {FormattedQuery, sql} from '@databases/pg';
 import createCluster from '..';
 
 const SCHEMA_NAME = 'cluster_test';
@@ -9,13 +9,8 @@ const USERS = [
   {screen_name: 'Jane', age: 29},
 ];
 
-interface TestQuery {
-  text: string;
-  values: any[];
-}
-
-let primaryQueries: TestQuery[] = [];
-let replicaQueries: TestQuery[] = [];
+let primaryQueries: FormattedQuery[] = [];
+let replicaQueries: FormattedQuery[] = [];
 
 const primary = connect({
   bigIntMode: 'number',
@@ -68,9 +63,12 @@ test('INSERT queries sent to primary', async () => {
     )}`,
   );
   await cluster.query(
-    USERS.map(
-      (user) =>
-        sql`INSERT INTO ${table} (screen_name, age) VALUES (${user.screen_name}, ${user.age})`,
+    sql.join(
+      USERS.map(
+        (user) =>
+          sql`INSERT INTO ${table} (screen_name, age) VALUES (${user.screen_name}, ${user.age})`,
+      ),
+      `;`,
     ),
   );
 

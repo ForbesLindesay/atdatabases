@@ -1,4 +1,4 @@
-import {Queryable, SQLQuery} from '@databases/pg';
+import {Queryable, SqlQuery} from '@databases/pg';
 import {
   bulkCondition,
   bulkDelete,
@@ -60,7 +60,7 @@ export type SelectQueryMethods =
   | 'first'
   | 'limit';
 export interface SelectQuery<TRecord, TMethods extends SelectQueryMethods> {
-  toSql(): SQLQuery;
+  toSql(): SqlQuery;
 
   one(): Promise<TRecord | null>;
   oneRequired(): Promise<TRecord>;
@@ -145,17 +145,17 @@ type SpecialFieldQuery<T> =
   | {type: 'not'; query: T | FieldQuery<T>};
 class FieldQuery<T> {
   protected readonly __query: (
-    columnName: SQLQuery,
+    columnName: SqlQuery,
     sql: Queryable['sql'],
     toValue: (value: unknown) => unknown,
-  ) => SQLQuery | 'TRUE' | 'FALSE';
+  ) => SqlQuery | 'TRUE' | 'FALSE';
   protected readonly __special: SpecialFieldQuery<T> | undefined;
   constructor(
     query: (
-      columnName: SQLQuery,
+      columnName: SqlQuery,
       sql: Queryable['sql'],
       toValue: (value: unknown) => unknown,
-    ) => SQLQuery | 'TRUE' | 'FALSE',
+    ) => SqlQuery | 'TRUE' | 'FALSE',
     special?: SpecialFieldQuery<T>,
   ) {
     this.__query = query;
@@ -167,12 +167,12 @@ class FieldQuery<T> {
     );
   }
   static query<T>(
-    columnName: SQLQuery,
+    columnName: SqlQuery,
     // oxlint-disable-next-line typescript/no-redundant-type-constituents
     q: FieldQuery<T> | unknown,
     sql: Queryable['sql'],
     toValue: (value: unknown) => unknown,
-  ): SQLQuery | 'TRUE' | 'FALSE' {
+  ): SqlQuery | 'TRUE' | 'FALSE' {
     if (q === null) {
       return sql`${columnName} IS NULL`;
     }
@@ -248,7 +248,7 @@ export function anyOf<T>(values: {
     }
   }
   return new FieldQuery<T>((columnName, sql, toValue) => {
-    const sqlParts: SQLQuery[] = [];
+    const sqlParts: SqlQuery[] = [];
     for (const p of parts) {
       const part = FieldQuery.query(columnName, p, sql, toValue);
       if (part === 'TRUE') return 'TRUE';
@@ -296,7 +296,7 @@ export function allOf<T>(values: {
     );
   }
   return new FieldQuery<T>((columnName, sql, toValue) => {
-    const sqlParts: SQLQuery[] = [];
+    const sqlParts: SqlQuery[] = [];
     for (const p of parts) {
       const part = FieldQuery.query(columnName, p, sql, toValue);
       if (part === 'FALSE') return 'FALSE';
@@ -325,7 +325,7 @@ export function not<T>(value: T | FieldQuery<T>): T | FieldQuery<T> {
 }
 
 function internalInQueryResults(
-  query: (sql: Queryable['sql']) => SQLQuery | 'FALSE',
+  query: (sql: Queryable['sql']) => SqlQuery | 'FALSE',
 ): FieldQuery<any> {
   return new FieldQuery<any>((columnName, sql) => {
     const subQuery = query(sql);
@@ -334,7 +334,7 @@ function internalInQueryResults(
   });
 }
 
-export function inQueryResults(query: SQLQuery): FieldQuery<any> {
+export function inQueryResults(query: SqlQuery): FieldQuery<any> {
   return internalInQueryResults(() => query);
 }
 
@@ -397,7 +397,7 @@ class WhereCombinedCondition<TRecord> {
     sql: Queryable['sql'],
     toValue: (columnName: string, value: unknown) => unknown,
     parentType?: 'AND' | 'OR',
-  ): SQLQuery | 'TRUE' | 'FALSE' {
+  ): SqlQuery | 'TRUE' | 'FALSE' {
     if (q instanceof WhereCombinedCondition) {
       const conditions = q.__conditions.map((c) =>
         WhereCombinedCondition.query(
@@ -408,7 +408,7 @@ class WhereCombinedCondition<TRecord> {
           q.__combiner,
         ),
       );
-      const significantConditions: SQLQuery[] = [];
+      const significantConditions: SqlQuery[] = [];
       switch (q.__combiner) {
         case 'AND': {
           for (const c of conditions) {
@@ -444,7 +444,7 @@ class WhereCombinedCondition<TRecord> {
     }
 
     const entries = Object.entries(q);
-    const fieldTests: SQLQuery[] = [];
+    const fieldTests: SqlQuery[] = [];
     for (const [columnName, value] of entries) {
       const sqlFieldTest = FieldQuery.query(
         recordIdentifier
@@ -474,7 +474,7 @@ export type WhereCondition<TRecord> =
       readonly [key in keyof TRecord]: TRecord[key] | FieldQuery<TRecord[key]>;
     }>
   | WhereCombinedCondition<TRecord>
-  | SQLQuery;
+  | SqlQuery;
 
 export function and<TRecord>(
   ...conditions: readonly WhereCondition<TRecord>[]
@@ -491,12 +491,12 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
   TRecord,
   SelectQueryMethods
 > {
-  private readonly _tableId: SQLQuery;
+  private readonly _tableId: SqlQuery;
   private readonly _tableName: string;
   private readonly _sql: Queryable['sql'];
   private readonly _value: (columnName: string, value: any) => unknown;
-  private readonly _whereCondition: SQLQuery | 'TRUE' | 'FALSE';
-  public readonly _executeQuery: (query: SQLQuery) => Promise<TRecord[]>;
+  private readonly _whereCondition: SqlQuery | 'TRUE' | 'FALSE';
+  public readonly _executeQuery: (query: SqlQuery) => Promise<TRecord[]>;
 
   private _distinctColumnNames: string[] | undefined;
   private readonly _orderByQueries: {
@@ -508,12 +508,12 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
   private readonly _whereAnd: WhereCondition<TRecord>[] = [];
 
   constructor(
-    tableId: SQLQuery,
+    tableId: SqlQuery,
     tableName: string,
     sql: Queryable['sql'],
     value: (columnName: string, value: any) => unknown,
-    whereCondition: SQLQuery | 'TRUE' | 'FALSE',
-    executeQuery: (query: SQLQuery) => Promise<TRecord[]>,
+    whereCondition: SqlQuery | 'TRUE' | 'FALSE',
+    executeQuery: (query: SqlQuery) => Promise<TRecord[]>,
   ) {
     this._tableId = tableId;
     this._tableName = tableName;
@@ -536,7 +536,7 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     return this._executeQuery(query);
   }
 
-  private _toSql(required: boolean): SQLQuery | undefined {
+  private _toSql(required: boolean): SqlQuery | undefined {
     const sql = this._sql;
 
     const selectFields = this._selectFields;
@@ -600,7 +600,7 @@ class SelectQueryImplementation<TRecord> implements SelectQuery<
     );
   }
 
-  public toSql(): SQLQuery {
+  public toSql(): SqlQuery {
     if (this._methodCalled) {
       throw new Error(
         `You cannot use the same query multiple times. ${this._methodCalled} has already been called on this query.`,
@@ -777,7 +777,7 @@ function getBulkOperationOptionsBase<
 }
 class Table<TRecord, TInsertParameters> {
   private readonly _underlyingDb: Queryable;
-  public readonly tableId: SQLQuery;
+  public readonly tableId: SqlQuery;
   public readonly tableName: string;
   private readonly _value: (columnName: string, value: any) => unknown;
   private readonly _bulkOperationOptions:
@@ -787,7 +787,7 @@ class Table<TRecord, TInsertParameters> {
     | undefined;
   constructor(
     underlyingDb: Queryable,
-    tableId: SQLQuery,
+    tableId: SqlQuery,
     tableName: string,
     serializeValue: (columnName: string, value: unknown) => unknown,
     bulkOperationOptions:
@@ -815,7 +815,7 @@ class Table<TRecord, TInsertParameters> {
   conditionToSql(
     condition: WhereCondition<TRecord>,
     tableAlias?: string,
-  ): SQLQuery {
+  ): SqlQuery {
     const query = WhereCombinedCondition.query(
       tableAlias ?? this.tableName,
       condition,
@@ -1021,7 +1021,7 @@ class Table<TRecord, TInsertParameters> {
   private async _insert<TRecordsToInsert extends readonly TInsertParameters[]>(
     onConflict:
       | null
-      | ((columnNames: (keyof TRecordsToInsert[number])[]) => SQLQuery),
+      | ((columnNames: (keyof TRecordsToInsert[number])[]) => SqlQuery),
     ...rows: TRecordsToInsert
   ): Promise<TRecord[]> {
     if (rows.length === 0) return [];
@@ -1213,7 +1213,7 @@ class Table<TRecord, TInsertParameters> {
   }
 
   private _findUntyped(
-    whereCondition: SQLQuery | 'TRUE' | 'FALSE',
+    whereCondition: SqlQuery | 'TRUE' | 'FALSE',
   ): UnorderedSelectQuery<TRecord> {
     const {sql} = this._underlyingDb;
     return new SelectQueryImplementation(
@@ -1222,7 +1222,7 @@ class Table<TRecord, TInsertParameters> {
       sql,
       this._value,
       whereCondition,
-      async (query: SQLQuery) => {
+      async (query: SqlQuery) => {
         return await this._underlyingDb.query(query);
       },
     );
@@ -1270,7 +1270,7 @@ class Table<TRecord, TInsertParameters> {
     }
   }
 
-  async untypedQuery(query: SQLQuery): Promise<TRecord[]> {
+  async untypedQuery(query: SqlQuery): Promise<TRecord[]> {
     return await this._underlyingDb.query(query);
   }
 }

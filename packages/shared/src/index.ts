@@ -1,4 +1,4 @@
-import type {SQLQuery} from '@databases/sql';
+import type {SqlQuery} from '@databases/sql';
 import {Lock} from '@databases/lock';
 import Factory, {
   ConnectionFactory,
@@ -15,7 +15,7 @@ import StreamSource from './types/StreamSource';
 
 export type {StreamSource, Lock};
 
-export type {SQLQuery, PoolOptions};
+export type {SqlQuery, PoolOptions};
 
 export type {
   Driver,

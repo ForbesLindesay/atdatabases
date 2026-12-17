@@ -6,11 +6,11 @@ sidebar_label: Client
 
 To access BigQuery, you will need to create a BigQueryClient.
 
-### `BigQueryClient.query(SQLQuery): Promise<any[]>`
+### `BigQueryClient.query<T>(SqlQuery<T>): Promise<T[]>`
 
 Run an SQL Query and get a promise for an array of results.
 
-### `BigQueryClient.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `BigQueryClient.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 

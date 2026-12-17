@@ -1,4 +1,4 @@
-import type {SQLQuery} from '@databases/sql';
+import type {SqlQuery} from '@databases/sql';
 import StreamSource from './types/StreamSource';
 
 export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
@@ -17,10 +17,9 @@ export default interface Driver<TTransactionOptions, TQueryStreamOptions> {
   releaseSavepoint(savepointName: string): Promise<void>;
   rollbackToSavepoint(savepointName: string): Promise<void>;
 
-  executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]>;
-  executeAndReturnLast(queries: SQLQuery[]): Promise<any[]>;
+  query(query: SqlQuery): Promise<any[]>;
   queryStream(
-    query: SQLQuery,
+    query: SqlQuery,
     onClose: (canReuse: boolean) => void,
     options: TQueryStreamOptions | undefined,
   ): StreamSource;

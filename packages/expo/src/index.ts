@@ -2,13 +2,13 @@ import {
   Database,
   isSqlQuery,
   sql,
-  SQLQuery,
+  SqlQuery,
   Transaction,
   websql,
 } from '@databases/websql-core';
 import {openDatabase} from 'expo-sqlite';
 
-export type {Database, SQLQuery, Transaction};
+export type {Database, SqlQuery, Transaction};
 export {sql, isSqlQuery};
 
 export default function connect(name: string): Database {

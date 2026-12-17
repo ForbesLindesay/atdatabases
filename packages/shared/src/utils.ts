@@ -1,5 +1,5 @@
 import {Lock} from '@databases/lock';
-import type {SQLQuery} from '@databases/sql';
+import type {SqlQuery} from '@databases/sql';
 import type Driver from './Driver';
 import {
   ConnectionFactory,
@@ -10,41 +10,29 @@ import {
 import StreamSource from './types/StreamSource';
 import {QueryStreamOptions} from './types/QueryStreamOptions';
 
-export async function executeAndReturnAll<TTransactionOptions>(
-  driver: Driver<TTransactionOptions, any>,
-  queries: SQLQuery[],
-): Promise<any[][]> {
-  return driver.executeAndReturnAll(queries);
-}
 export async function executeAndReturnLast<TTransactionOptions>(
   driver: Driver<TTransactionOptions, any>,
-  queries: SQLQuery[],
+  queries: SqlQuery[],
 ): Promise<any[]> {
-  return driver.executeAndReturnLast(queries);
+  if (queries.length === 0) return [];
+  for (let i = 0; i < queries.length - 1; i++) {
+    await driver.query(queries[i]);
+  }
+  return await driver.query(queries[queries.length - 1]);
 }
 
-export async function queryInternal<TTransactionOptions, TResult>(
+export async function queryInternal<TTransactionOptions>(
   driver: Driver<TTransactionOptions, any>,
-  queries: SQLQuery[],
-  fn: <TTransactionOptions>(
-    driver: Driver<TTransactionOptions, any>,
-    queries: SQLQuery[],
-  ) => Promise<TResult>,
-): Promise<TResult> {
+  queries: SqlQuery[],
+): Promise<any[]> {
   const hasTransaction = queries.length > 1;
   try {
-    if (hasTransaction) {
-      await driver.beginTransaction(undefined);
-    }
-    const results = await fn(driver, queries);
-    if (hasTransaction) {
-      await driver.commitTransaction();
-    }
+    if (hasTransaction) await driver.beginTransaction(undefined);
+    const results = await executeAndReturnLast(driver, queries);
+    if (hasTransaction) await driver.commitTransaction();
     return results;
   } catch (ex: any) {
-    if (hasTransaction) {
-      await driver.rollbackTransaction(ex);
-    }
+    if (hasTransaction) await driver.rollbackTransaction(ex);
     throw ex;
   }
 }
@@ -104,7 +92,7 @@ export function queryStreamInternal<TDriver extends Driver<any, any>>(
   driver: TDriver,
   factories: StreamFactory<TDriver>,
   lock: Lock,
-  query: SQLQuery,
+  query: SqlQuery,
   options: QueryStreamOptions<TDriver> | undefined,
 ): ReadableStream {
   let source: StreamSource;

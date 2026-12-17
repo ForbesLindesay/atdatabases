@@ -1,6 +1,6 @@
 /* oxlint-disable typescript/no-confusing-void-expression */
 
-import {FormatConfig, SQLQuery} from '@databases/sql/web';
+import {FormatConfig, FormattedQuery, SqlQuery} from '@databases/sql/web';
 import {Driver, StreamSource} from '@databases/shared';
 import TransactionOptions from './types/TransactionOptions';
 import EventHandlers from './types/EventHandlers';
@@ -19,7 +19,7 @@ const mockFormat: FormatConfig = {
 };
 
 interface MockDatabase {
-  exec(str: string, params: any[]): any[];
+  exec(str: string, params: readonly unknown[]): any[];
 }
 
 export default class MockDbDriver implements Driver<
@@ -74,7 +74,7 @@ export default class MockDbDriver implements Driver<
     throw new Error(`Savepoints are not supported by mock-db`);
   }
 
-  private async _executeQuery(rawQuery: SQLQuery): Promise<any[]> {
+  async query(rawQuery: SqlQuery): Promise<any[]> {
     const query = this._handlers.prepareQuery
       ? this._handlers.prepareQuery(rawQuery)
       : rawQuery;
@@ -95,25 +95,8 @@ export default class MockDbDriver implements Driver<
     }
     return results;
   }
-  async executeAndReturnAll(queries: SQLQuery[]): Promise<any[][]> {
-    const results: any[][] = [];
-    for (const query of queries) {
-      results.push(await this._executeQuery(query));
-    }
-    return results;
-  }
-  async executeAndReturnLast(queries: SQLQuery[]): Promise<any[]> {
-    if (queries.length === 0) {
-      return [];
-    }
-    for (let i = 0; i < queries.length - 1; i++) {
-      await this._executeQuery(queries[i]);
-    }
-    return await this._executeQuery(queries[queries.length - 1]);
-  }
-
   queryStream(
-    _query: SQLQuery,
+    _query: SqlQuery,
     onClose: (canReuse: boolean) => void,
     _options: QueryStreamOptions = {},
   ): StreamSource {
@@ -131,8 +114,8 @@ async function execute(client: MockDatabase, query: string): Promise<void> {
 }
 async function executeQueryInternal(
   client: MockDatabase,
-  query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  query: SqlQuery,
+  q: FormattedQuery,
   handlers: EventHandlers,
 ): Promise<any[]> {
   try {
@@ -145,8 +128,8 @@ async function executeQueryInternal(
 
 function handleError(
   ex: unknown,
-  query: SQLQuery,
-  q: {text: string; values: unknown[]},
+  query: SqlQuery,
+  q: FormattedQuery,
   handlers: EventHandlers,
 ): never {
   const err = Object.assign(

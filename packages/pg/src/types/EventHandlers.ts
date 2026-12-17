@@ -1,30 +1,18 @@
-import {SQLQuery} from '@databases/sql';
+import {FormattedQuery, SqlQuery} from '@databases/sql';
 
 export default interface EventHandlers {
-  prepareQuery?: (query: SQLQuery) => SQLQuery;
+  prepareQuery?: (query: SqlQuery) => SqlQuery;
   onConnectionOpened?: () => void;
   onConnectionClosed?: () => void;
-  onQueryStart?: (
-    query: SQLQuery,
-    formattedQuery: {
-      readonly text: string;
-      readonly values: readonly unknown[];
-    },
-  ) => void;
+  onQueryStart?: (query: SqlQuery, formattedQuery: FormattedQuery) => void;
   onQueryResults?: (
-    query: SQLQuery,
-    formattedQuery: {
-      readonly text: string;
-      readonly values: readonly unknown[];
-    },
+    query: SqlQuery,
+    formattedQuery: FormattedQuery,
     results: unknown[],
   ) => void;
   onQueryError?: (
-    query: SQLQuery,
-    formattedQuery: {
-      readonly text: string;
-      readonly values: readonly unknown[];
-    },
+    query: SqlQuery,
+    formattedQuery: FormattedQuery,
     error: Error,
   ) => void;
 }

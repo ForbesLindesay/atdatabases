@@ -1,5 +1,5 @@
 import connect from '..';
-import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
+import sql, {isSqlQuery, SqlQuery} from '@databases/sql';
 
 vi.setConfig({testTimeout: 30_000});
 
@@ -7,10 +7,10 @@ test('logging', async () => {
   const events: string[] = [];
   const eventCatcher =
     (name: string) =>
-    (query: SQLQuery, ...args: any[]) => {
+    (query: SqlQuery, ...args: any[]) => {
       expect(isSqlQuery(query)).toBe(true);
       events.push(
-        `${name}(SQLQuery, ${args
+        `${name}(SqlQuery, ${args
           .map((a) =>
             a instanceof Error ? a.message : JSON.stringify(a, null, '  '),
           )
@@ -59,10 +59,10 @@ test('logging', async () => {
     );
   });
   await db.tx(async (db) => {
-    await db.query([
-      sql`UPDATE logging.accounts SET balance=${100} WHERE email=${'forbes@lindesay.co.uk'}`,
-      sql`UPDATE logging.accounts SET balance=${200} WHERE email=${'dee@lindesay.co.uk'}`,
-    ]);
+    await db.query(sql`
+      UPDATE logging.accounts SET balance=${100} WHERE email=${'forbes@lindesay.co.uk'};
+      UPDATE logging.accounts SET balance=${200} WHERE email=${'dee@lindesay.co.uk'};
+    `);
   });
   await db.tx(async (db) => {
     await db.query(sql`
@@ -71,11 +71,9 @@ test('logging', async () => {
     `);
   });
   await db
-    .query([
-      sql`
-        UPDATE logging.accounts SET bal=${100} WHERE email=${'forbes@lindesay.co.uk'};
-      `,
-    ])
+    .query(
+      sql`UPDATE logging.accounts SET bal=${100} WHERE email=${'forbes@lindesay.co.uk'};`,
+    )
     .then(
       () => {
         throw new Error('Expected an error to be thrown');
@@ -87,23 +85,23 @@ test('logging', async () => {
 
   expect(events).toMatchInlineSnapshot(`
     [
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'CREATE SCHEMA logging',
         'values': []
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'CREATE SCHEMA logging',
         'values': []
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'CREATE TABLE logging.accounts (\\n  email TEXT NOT NULL PRIMARY KEY,\\n  balance BIGINT NOT NULL\\n);',
         'values': []
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'CREATE TABLE logging.accounts (\\n  email TEXT NOT NULL PRIMARY KEY,\\n  balance BIGINT NOT NULL\\n);',
         'values': []
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'INSERT INTO logging.accounts (email, balance)\\nVALUES\\n  (\\n    $1,\\n    $2\\n  ),\\n  (\\n    $3,\\n    $4\\n  );',
         'values': [
           'forbes@lindesay.co.uk',
@@ -112,7 +110,7 @@ test('logging', async () => {
           200
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'INSERT INTO logging.accounts (email, balance)\\nVALUES\\n  (\\n    $1,\\n    $2\\n  ),\\n  (\\n    $3,\\n    $4\\n  );',
         'values': [
           'forbes@lindesay.co.uk',
@@ -121,98 +119,98 @@ test('logging', async () => {
           200
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           200,
           'forbes@lindesay.co.uk'
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           200,
           'forbes@lindesay.co.uk'
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           100,
           'dee@lindesay.co.uk'
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           100,
           'dee@lindesay.co.uk'
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           100,
           'forbes@lindesay.co.uk'
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           100,
           'forbes@lindesay.co.uk'
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           200,
           'dee@lindesay.co.uk'
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           200,
           'dee@lindesay.co.uk'
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           100,
           'forbes@lindesay.co.uk'
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           100,
           'forbes@lindesay.co.uk'
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           200,
           'dee@lindesay.co.uk'
         ]
       })",
-      "onQueryResults(SQLQuery, {
+      "onQueryResults(SqlQuery, {
         'text': 'UPDATE logging.accounts SET balance=$1 WHERE email=$2',
         'values': [
           200,
           'dee@lindesay.co.uk'
         ]
       }, [])",
-      "onQueryStart(SQLQuery, {
+      "onQueryStart(SqlQuery, {
         'text': 'UPDATE logging.accounts SET bal=$1 WHERE email=$2;',
         'values': [
           100,
           'forbes@lindesay.co.uk'
         ]
       })",
-      "onQueryError(SQLQuery, {
+      "onQueryError(SqlQuery, {
         'text': 'UPDATE logging.accounts SET bal=$1 WHERE email=$2;',
         'values': [
           100,
@@ -274,7 +272,7 @@ test('docs examples - simple', async () => {
 
 test('docs examples - timing', async () => {
   const console = mockConsole;
-  const startTimes = new Map<SQLQuery, number>();
+  const startTimes = new Map<SqlQuery, number>();
   const db = connect({
     bigIntMode: 'bigint',
     onQueryStart: (query) => {

@@ -1,4 +1,4 @@
-import sql, {isSqlQuery, SQLQuery} from '@databases/sql';
+import sql, {isSqlQuery, SqlQuery} from '@databases/sql';
 import {
   BigQuery,
   BigQueryDate,
@@ -67,7 +67,7 @@ function shouldWrapIntegers(bigIntMode: ConnectionOptions['bigIntMode']) {
 
 export {sql, isSqlQuery};
 export type {
-  SQLQuery,
+  SqlQuery,
   Queryable,
   BigQueryClient,
   BigQueryDataset,

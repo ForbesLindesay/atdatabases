@@ -6,7 +6,7 @@ sidebar_label: Connection
 
 The `Connection` object represents a single physical connection to the underlying database. You can use it to execute queries, or start transactions. Only one query or transaction at a time can run on a single connection. If you need to run multiple queries in parallel, you will need to get multiple connections from the ConnectionPool.
 
-### `Connection.query(SQLQuery): Promise<any[]>`
+### `Connection.query<T>(SqlQuery<T>): Promise<T[]>`
 
 Run an SQL Query and get a promise for an array of results. If your query contains multiple statements, only the results of the final statement are returned.
 
@@ -16,20 +16,7 @@ result[0].a;
 // => 2
 ```
 
-### `Connection.query(SQLQuery[]): Promise<any[]>`
-
-If you pass an array of SQLQueries, you will get an array in response where each element of the array is the results of one of the queries.
-
-```ts
-const [resultA, resultB] = await task.query([
-  sql`SELECT 1 + 1 AS a`,
-  sql`SELECT 1 + 1 AS b`,
-]);
-resultA[0].a + resultB[0].b;
-// => 4
-```
-
-### `Connection.queryStream(SQLQuery, options?): ReadableStream<any>`
+### `Connection.queryStream<T>(SqlQuery<T>, options?): ReadableStream<T>`
 
 Run an SQL Query and get a readable stream of the results. e.g.
 

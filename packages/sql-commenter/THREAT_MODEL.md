@@ -5,7 +5,7 @@ For `addContext`, given a function like:
 ```typescript
 import {isValidUnicode} from '@databases/validate-unicode';
 
-function prepareQuery(query: SQLQuery, contextJson: string) {
+function prepareQuery(query: SqlQuery, contextJson: string) {
   if (typeof contextJson !== 'string') {
     return query;
   }

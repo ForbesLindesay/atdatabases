@@ -1,4 +1,4 @@
-import sql, {SQL, SQLQuery} from '@databases/sql';
+import sql, {SqlApi, SqlQuery} from '@databases/sql';
 import {Dataset, TableMetadata} from '@google-cloud/bigquery';
 import BigQueryDriver from './BigQueryDriver';
 import BigQueryDataset from '../types/BigQueryDataset';
@@ -111,7 +111,7 @@ function getTableMetadata(options: CreateTableOptions): TableMetadata {
 }
 
 export default class BigQueryDatasetImplementation implements BigQueryDataset {
-  public readonly sql: SQL = sql;
+  public readonly sql: SqlApi = sql;
   private readonly _client: Dataset;
   private readonly _driver: BigQueryDriver;
   constructor(client: Dataset, driver: BigQueryDriver) {
@@ -126,14 +126,14 @@ export default class BigQueryDatasetImplementation implements BigQueryDataset {
     return job;
   };
 
-  async query(query: SQLQuery | SQLQuery[]): Promise<any[]> {
+  async query<T>(query: SqlQuery<T>): Promise<T[]> {
     return await this._driver.query(query, this._createQueryJob);
   }
 
-  queryStream(
-    query: SQLQuery,
+  queryStream<T>(
+    query: SqlQuery<T>,
     options: BigQueryStreamOptions = {},
-  ): ReadableStream {
+  ): ReadableStream<T> {
     return this._driver.queryStream(query, options, this._createQueryJob);
   }
 
