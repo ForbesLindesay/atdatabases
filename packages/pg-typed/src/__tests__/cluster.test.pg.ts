@@ -64,7 +64,9 @@ test('create schema', async () => {
 });
 
 test('insert query', async () => {
-  await users(cluster).insert({screen_name: 'John'}, {screen_name: 'Jane'});
+  await cluster.query(
+    users.insert({screen_name: 'John'}, {screen_name: 'Jane'}).returning('*'),
+  );
 
   expect(primaryQueries).toHaveLength(1);
   expect(primaryQueries).toContainEqual({
@@ -76,11 +78,8 @@ test('insert query', async () => {
 
 test('select query', async () => {
   expect(
-    (
-      await cluster.queryOne(
-        users(cluster).find().orderByAsc('screen_name').first(),
-      )
-    )?.screen_name,
+    (await cluster.queryOne(users.find().orderByAsc('screen_name').first()))
+      ?.screen_name,
   ).toBe('Jane');
 
   expect(primaryQueries).toHaveLength(0);

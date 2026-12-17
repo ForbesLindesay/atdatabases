@@ -79,20 +79,21 @@ test('create schema', async () => {
 });
 
 test('create users', async () => {
-  const [forbes, ellie] = await users(db).insert(
-    {screen_name: 'Forbes'},
-    {screen_name: 'Ellie'},
-  );
-  await expect(users(db).findOne({screen_name: not('Ellie')})).resolves.toEqual(
-    forbes,
+  const [forbes, ellie] = await db.query(
+    users
+      .insert({screen_name: 'Forbes'}, {screen_name: 'Ellie'})
+      .returning('*'),
   );
   await expect(
-    users(db).findOne({screen_name: not('Forbes')}),
+    db.queryOne(users.find({screen_name: not('Ellie')})),
+  ).resolves.toEqual(forbes);
+  await expect(
+    db.queryOne(users.find({screen_name: not('Forbes')})),
   ).resolves.toEqual(ellie);
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({screen_name: anyOf(['Forbes', 'Ellie'])})
         .orderByDesc('screen_name'),
     ),
@@ -100,7 +101,7 @@ test('create users', async () => {
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({screen_name: anyOf(new Set(['Forbes', 'Ellie']))})
         .orderByDesc('screen_name'),
     ),
@@ -108,53 +109,45 @@ test('create users', async () => {
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({screen_name: not(anyOf(['Forbes', 'Ellie']))})
         .orderByDesc('screen_name'),
     ),
   ).resolves.toEqual([]);
 
   await expect(
-    db.query(
-      users(db)
-        .find({screen_name: anyOf([])})
-        .orderByDesc('screen_name'),
-    ),
+    db.query(users.find({screen_name: anyOf([])}).orderByDesc('screen_name')),
   ).resolves.toEqual([]);
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({screen_name: greaterThan('Forbes')})
         .orderByDesc('screen_name'),
     ),
   ).resolves.toEqual([]);
   await expect(
     db.query(
-      users(db)
-        .find({screen_name: lessThan('Forbes')})
-        .orderByDesc('screen_name'),
+      users.find({screen_name: lessThan('Forbes')}).orderByDesc('screen_name'),
     ),
   ).resolves.toEqual([ellie]);
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({screen_name: greaterThan('Ellie')})
         .orderByDesc('screen_name'),
     ),
   ).resolves.toEqual([forbes]);
   await expect(
     db.query(
-      users(db)
-        .find({screen_name: lessThan('Ellie')})
-        .orderByDesc('screen_name'),
+      users.find({screen_name: lessThan('Ellie')}).orderByDesc('screen_name'),
     ),
   ).resolves.toEqual([]);
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({
           screen_name: anyOf([greaterThan('Ellie'), lessThan('Forbes')]),
         })
@@ -164,7 +157,7 @@ test('create users', async () => {
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({
           screen_name: anyOf([lessThan('Ellie'), greaterThan('Forbes')]),
         })
@@ -174,7 +167,7 @@ test('create users', async () => {
 
   await expect(
     db.query(
-      users(db)
+      users
         .find({
           id: inQueryResults(
             sql`SELECT id FROM typed_queries_advanced_tests.users WHERE screen_name = 'Ellie'`,
@@ -185,7 +178,7 @@ test('create users', async () => {
   ).resolves.toEqual([ellie]);
   await expect(
     db.query(
-      users(db)
+      users
         .find({
           id: not(
             inQueryResults(
@@ -199,7 +192,7 @@ test('create users', async () => {
 
   // Pick<User, "screen_name" | "age">[]
   const subsetOfFields = await db.query(
-    users(db).find().select('screen_name', 'age').orderByDesc('screen_name'),
+    users.find().select('screen_name', 'age').orderByDesc('screen_name'),
   );
   expect(subsetOfFields).toEqual([
     {screen_name: 'Forbes', age: null},
@@ -208,43 +201,52 @@ test('create users', async () => {
 });
 
 test('JSON values can be of any type', async () => {
-  const [user] = await users(db).insert({screen_name: 'photo-owner'});
-  const inserted = await photos(db).insert(
-    {
-      cdn_url: 'http://example.com/a',
-      metadata: 'A " string',
-      owner_user_id: user.id,
-    },
-    {
-      cdn_url: 'http://example.com/b',
-      metadata: 42,
-      owner_user_id: user.id,
-    },
-    {
-      cdn_url: 'http://example.com/c',
-      metadata: true,
-      owner_user_id: user.id,
-    },
-    {
-      cdn_url: 'http://example.com/d',
-      metadata: [1, 2, 3],
-      owner_user_id: user.id,
-    },
-    {
-      cdn_url: 'http://example.com/e',
-      metadata: ['foo', 'bar', 'baz'],
-      owner_user_id: user.id,
-    },
-    {
-      cdn_url: 'http://example.com/f',
-      metadata: {whatever: 'this is GREAT'},
-      owner_user_id: user.id,
-    },
-    {
-      cdn_url: 'http://example.com/g',
-      metadata: {whatever: 'this is GREAT', also: {this: 'is super GREAT'}},
-      owner_user_id: user.id,
-    },
+  const [user] = await db.query(
+    users.insert({screen_name: 'photo-owner'}).returning('*'),
+  );
+  const inserted = await db.query(
+    photos
+      .insert(
+        {
+          cdn_url: 'http://example.com/a',
+          metadata: 'A " string',
+          owner_user_id: user.id,
+        },
+        {
+          cdn_url: 'http://example.com/b',
+          metadata: 42,
+          owner_user_id: user.id,
+        },
+        {
+          cdn_url: 'http://example.com/c',
+          metadata: true,
+          owner_user_id: user.id,
+        },
+        {
+          cdn_url: 'http://example.com/d',
+          metadata: [1, 2, 3],
+          owner_user_id: user.id,
+        },
+        {
+          cdn_url: 'http://example.com/e',
+          metadata: ['foo', 'bar', 'baz'],
+          owner_user_id: user.id,
+        },
+        {
+          cdn_url: 'http://example.com/f',
+          metadata: {whatever: 'this is GREAT'},
+          owner_user_id: user.id,
+        },
+        {
+          cdn_url: 'http://example.com/g',
+          metadata: {
+            whatever: 'this is GREAT',
+            also: {this: 'is super GREAT'},
+          },
+          owner_user_id: user.id,
+        },
+      )
+      .returning('*'),
   );
   expect(inserted.map((img) => [img.cdn_url, img.metadata])).toEqual([
     ['http://example.com/a', 'A " string'],
@@ -261,7 +263,7 @@ test('JSON values can be of any type', async () => {
 
   expect(
     await db.query(
-      photos(db)
+      photos
         .find({
           metadata: anyOf([
             jsonPath(['1'], 2),
@@ -290,7 +292,7 @@ test('JSON values can be of any type', async () => {
 
   expect(
     await db.query(
-      photos(db)
+      photos
         .find(
           or(
             {
@@ -322,13 +324,13 @@ test('JSON values can be of any type', async () => {
 });
 
 test('sub queries', async () => {
-  const expectedUser = await users(db).findOneRequired({
-    screen_name: 'photo-owner',
-  });
+  const expectedUser = await db.queryOneRequired(
+    users.find({screen_name: 'photo-owner'}),
+  );
 
   await expectQueries(async () => {
     const usersWithPhotos = await db.query(
-      users(db).find({
+      users.find({
         id: photos.key(`owner_user_id`, {}),
       }),
     );
@@ -342,7 +344,7 @@ test('sub queries', async () => {
 
   await expectQueries(async () => {
     const noUsersWithQuery = await db.query(
-      users(db).find({
+      users.find({
         id: photos.key(`owner_user_id`, {id: -1}),
       }),
     );
@@ -356,7 +358,7 @@ test('sub queries', async () => {
 
   await expectQueries(async () => {
     const noUsersWithoutNeedingQuery = await db.query(
-      users(db).find({
+      users.find({
         id: photos.key(`owner_user_id`, {id: allOf([1, 2])}),
       }),
     );
@@ -367,21 +369,25 @@ test('sub queries', async () => {
 test('case insensitive', async () => {
   const USER_NAME_A = `USERwithMIXEDcaseNAME_A`;
   const USER_NAME_B = `USERwithMIXEDcaseNAME_B`;
-  const [USER_A, USER_B] = await users(db).insert(
-    {screen_name: 'userWITHmixedCASEname_A', age: 1},
-    {screen_name: 'userWITHmixedCASEname_B', age: 2},
+  const [USER_A, USER_B] = await db.query(
+    users
+      .insert(
+        {screen_name: 'userWITHmixedCASEname_A', age: 1},
+        {screen_name: 'userWITHmixedCASEname_B', age: 2},
+      )
+      .returning('*'),
   );
 
   expect(
     await db.query(
-      users(db).find({screen_name: anyOf([USER_NAME_A, USER_NAME_B])}),
+      users.find({screen_name: anyOf([USER_NAME_A, USER_NAME_B])}),
     ),
   ).toEqual([]);
 
   await expectQueries(async () => {
     expect(
       await db.query(
-        users(db).find({
+        users.find({
           screen_name: anyOf([
             caseInsensitive(USER_NAME_A),
             caseInsensitive(USER_NAME_B),
@@ -399,7 +405,7 @@ test('case insensitive', async () => {
   await expectQueries(async () => {
     expect(
       await db.query(
-        users(db).find({
+        users.find({
           screen_name: caseInsensitive(anyOf([USER_NAME_A, USER_NAME_B])),
         }),
       ),
@@ -414,7 +420,7 @@ test('case insensitive', async () => {
   await expectQueries(async () => {
     expect(
       await db.query(
-        users(db).find({
+        users.find({
           screen_name: anyOf([
             caseInsensitive(USER_NAME_A),
             caseInsensitive(USER_NAME_B),
@@ -436,7 +442,7 @@ test('case insensitive', async () => {
   await expectQueries(async () => {
     expect(
       await db.query(
-        users(db).find(
+        users.find(
           and<User>(
             {
               screen_name: anyOf([
