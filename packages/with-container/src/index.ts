@@ -79,9 +79,13 @@ export async function pullDockerImage(
     return;
   }
   console.warn('Pulling Docker Image ' + options.image);
-  await spawnBuffered('docker', ['pull', options.image], {
-    debug: options.debug,
-  }).getResult();
+  await spawnBuffered(
+    'docker',
+    ['pull', '--platform', 'linux/amd64', options.image],
+    {
+      debug: options.debug,
+    },
+  ).getResult();
 }
 
 export function startDockerContainer(options: NormalizedOptions): ChildProcess {
