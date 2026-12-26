@@ -1035,6 +1035,19 @@ class Table<TRecord, TInsertParameters> {
     }
     // oxlint-disable-next-line typescript/require-array-sort-compare
     const columnNames = [...columnNamesSet].sort();
+    if (columnNames.length === 0) {
+      // DEFAULT VALUES inserts one row. A zero-column SELECT lets PostgreSQL
+      // apply the same defaults to multiple rows in a single statement.
+      const defaults =
+        rows.length === 1
+          ? sql`DEFAULT VALUES`
+          : sql`SELECT FROM pg_catalog.generate_series(1, ${rows.length}::int)`;
+      return this._underlyingDb.query(
+        onConflict
+          ? sql`INSERT INTO ${this.tableId} ${defaults} ${onConflict(columnNames)} RETURNING *`
+          : sql`INSERT INTO ${this.tableId} ${defaults} RETURNING *`,
+      );
+    }
     const columnNamesSql = sql.join(
       columnNames.map((columnName) => sql.ident(columnName)),
       sql`, `,
