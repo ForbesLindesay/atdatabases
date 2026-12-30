@@ -27,17 +27,38 @@ export function hasSemicolonBeforeEnd(query: SqlQuery): boolean {
   });
 }
 
+function isIdentifierStart(char: string): boolean {
+  // we allow letters with diacritical marks
+  return char === '_' || char.toLowerCase() !== char.toUpperCase();
+}
+
+function isIdentifierChar(char: string): boolean {
+  return isIdentifierStart(char) || /[0-9$]/.test(char);
+}
+
 function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
   let parts: SqlPart[] = [];
   const queries: SqlPart[][] = [parts];
   let quoteChar: undefined | string;
+  // In a PostgreSQL escape string constant (E'...'), a backslash escapes
+  // the following character, so \' does not end the literal.
+  let isEscapeString = false;
+  let isEscapedChar = false;
   let lineCommentStart = false;
   let isLineComment = false;
   let blockCommentStart = false;
   let isBlockComment = false;
   let isBlockCommentPrinted = false;
   let isBlockCommentFirstChar = false;
-  let isBlockCommentEnd = false;
+  // Block comments nest in PostgreSQL, so track how deep we are.
+  let blockCommentDepth = 0;
+  let blockCommentPrevChar = '';
+  // The previous characters, used to spot an E'...' prefix and to avoid
+  // starting a dollar-quoted string in the middle of an identifier
+  // ($ is allowed inside unquoted identifiers after the first character).
+  let prevChar = '';
+  let prevPrevChar = '';
+  let isInIdentifier = false;
   // https://www.postgresql.org/docs/current/sql-syntax-lexical.html#SQL-SYNTAX-DOLLAR-QUOTING
   // The tag, if any, of a dollar-quoted string follows the same rules as an unquoted identifier,
   // except that it cannot contain a dollar sign. Tags are case sensitive, so $tag$String content$tag$
@@ -62,6 +83,8 @@ function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
           if (char === '*') {
             isBlockCommentFirstChar = true;
             isBlockComment = true;
+            blockCommentDepth = 1;
+            blockCommentPrevChar = '*';
           } else {
             str += '/';
           }
@@ -72,6 +95,9 @@ function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
             dollarQuote = `${dollarQuoteStart}$`;
             dollarQuoteStart = ``;
             str += char;
+            prevPrevChar = prevChar;
+            prevChar = char;
+            isInIdentifier = false;
             continue;
           } else if (
             /[0-9_]/i.test(char) ||
@@ -86,32 +112,41 @@ function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
 
         if (isBlockCommentFirstChar) {
           isBlockCommentFirstChar = false;
-          if (char === '*') {
-            isBlockCommentEnd = true;
-          } else if (!/\s/.test(char)) {
+          if (char !== '*' && !/\s/.test(char)) {
             isBlockCommentPrinted = true;
             str += '/*' + char;
           }
+          // The '*' of the opening /* cannot pair with a following '/'
+          // to close the comment (/*/ is not a complete comment).
+          blockCommentPrevChar = '';
         } else if (isBlockComment) {
           if (isBlockCommentPrinted) {
             str += char;
           }
-          if (isBlockCommentEnd) {
-            isBlockCommentEnd = false;
-            if (char === '/') {
+          if (blockCommentPrevChar === '/' && char === '*') {
+            blockCommentDepth++;
+          } else if (blockCommentPrevChar === '*' && char === '/') {
+            blockCommentDepth--;
+            if (blockCommentDepth === 0) {
               isBlockComment = false;
               isBlockCommentPrinted = false;
             }
-          } else if (char === '*') {
-            isBlockCommentEnd = true;
           }
+          blockCommentPrevChar = char;
         } else if (isLineComment) {
           if (char === '\n') {
             str += '\n';
             isLineComment = false;
           }
+        } else if (quoteChar && isEscapeString && isEscapedChar) {
+          isEscapedChar = false;
+          str += char;
+        } else if (quoteChar && isEscapeString && char === '\\') {
+          isEscapedChar = true;
+          str += char;
         } else if (char === quoteChar) {
           quoteChar = undefined;
+          isEscapeString = false;
           str += char;
         } else if (quoteChar) {
           str += char;
@@ -130,13 +165,24 @@ function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
         } else {
           switch (char) {
             case `'`:
+              quoteChar = char;
+              // E'...' (but not an identifier ending in e, e.g. name'...')
+              isEscapeString =
+                (prevChar === 'e' || prevChar === 'E') &&
+                !isIdentifierChar(prevPrevChar);
+              str += char;
+              break;
             case `"`:
             case '`':
               quoteChar = char;
               str += char;
               break;
             case `$`:
-              dollarQuoteStart = `$`;
+              // A dollar quote can only start where a new token starts,
+              // not in the middle of an identifier like a$b$c.
+              if (!isInIdentifier) {
+                dollarQuoteStart = `$`;
+              }
               str += char;
               break;
             case `-`:
@@ -160,6 +206,16 @@ function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
               break;
           }
         }
+        isInIdentifier =
+          !quoteChar &&
+          !isBlockComment &&
+          !isLineComment &&
+          !dollarQuote &&
+          !dollarQuoteStart &&
+          (isIdentifierStart(char) ||
+            (isInIdentifier && isIdentifierChar(char)));
+        prevPrevChar = prevChar;
+        prevChar = char;
       }
       if (lineCommentStart) {
         str += '-';
@@ -172,6 +228,9 @@ function splitSqlQueryParts(query: readonly SqlPart[]): SqlPart[][] {
       }
     } else {
       parts.push(part);
+      prevChar = '';
+      prevPrevChar = '';
+      isInIdentifier = false;
     }
   }
   return queries.filter((parts) => parts.length);
