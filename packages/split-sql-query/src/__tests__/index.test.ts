@@ -104,6 +104,45 @@ test('regression - 1', () => {
   ).toBe(6);
 });
 
+test('regression - 3 (escape strings, nested comments, $ in identifiers)', () => {
+  const texts = (s: string) =>
+    splitSqlQuery(sql.__dangerous__rawValue(s)).map((q) =>
+      q.format(testFormatter).text.trim(),
+    );
+  // In an E'...' escape string, \' does not end the literal
+  expect(texts("SELECT E'a\\\\';b'; SELECT 2")).toEqual([
+    "SELECT E'a\\\\';b'",
+    'SELECT 2',
+  ]);
+  expect(texts("SELECT e'a\\\\';b'; SELECT 2")).toEqual([
+    "SELECT e'a\\\\';b'",
+    'SELECT 2',
+  ]);
+  // ...but an escaped backslash before the closing quote still ends it
+  expect(texts("SELECT E'a\\\\\\\\'; SELECT 2")).toEqual([
+    "SELECT E'a\\\\\\\\'",
+    'SELECT 2',
+  ]);
+  // Block comments nest in PostgreSQL
+  const nested = texts('SELECT /* a; /* nested */ ; */ 1; SELECT 2');
+  expect(nested).toHaveLength(2);
+  expect(nested[0]).toMatch(/^SELECT\s+1$/);
+  expect(nested[1]).toBe('SELECT 2');
+  const nestedNoSpace = texts('SELECT /*x; /*y;*/ z;*/ 1; SELECT 2');
+  expect(nestedNoSpace).toHaveLength(2);
+  expect(nestedNoSpace[0]).toMatch(/^SELECT\s+1$/);
+  expect(nestedNoSpace[1]).toBe('SELECT 2');
+  // /*/ is not a complete comment, but /**/ is
+  expect(texts('SELECT /*/;*/ 1; SELECT 2')).toEqual(['SELECT  1', 'SELECT 2']);
+  expect(texts('SELECT /**/ 1; SELECT 2')).toEqual(['SELECT  1', 'SELECT 2']);
+  // $ is allowed inside unquoted identifiers after the first character,
+  // so a$b$c must not start a dollar-quoted string
+  expect(texts('SELECT a$b$c, 1; SELECT 2')).toEqual([
+    'SELECT a$b$c, 1',
+    'SELECT 2',
+  ]);
+});
+
 test('regression - 2', () => {
   expect(
     splitSqlQuery(sql`
